@@ -2778,6 +2778,9 @@ function curGrind__SK(){if(INTRO&&INTRO.g)return INTRO.g;if(S.gNoSl&&SK.L.id===n
  if(sl){if(d===2)return RSL.up;if(d===6)return RSL.down;if(d===1||d===3)return RSL.nb;if(d===5||d===7)return RSL.bl;return GN[sl>0?'Boardslide':'Lipslide'];}
  return d===0?GN[half?'Suski Grind':'Salad Grind']:d===4?(G_WILLY?GN[half?'Over Willy':'Willy Grind']:half?RSL.nb:RSL.bl):d===2?GN['Nosegrind']:d===6?GN['5-0']:d===7?GN['Smith Grind']:d===5?GN['Feeble Grind']:d===1?GN['Crooked Grind']:d===3?GN['Overcrook']:G0;}
 function curGrind(){return(__VK==='sk'?curGrind__SK:curGrind__BX).apply(this,arguments);}
+/* v218 locked grinds (every ride): the grind you land in is the grind you ride until you pop out, flip out or roll off the end - moving the sticks
+   mid-grind no longer swaps it for another one (or turns it into a manual). To change grinds on the same obstacle, pop out and land in the new one. */
+var G_GLOCK2=true;
 function toast(t,sub,bad){if(INTRO)return;const e=$('toast');e.className='hud'+(bad?' bad':'');e.innerHTML=t+(sub?'<small>'+sub+'</small>':'');void e.offsetWidth;e.className+=' show';}
 function hud(){$('score').textContent=S.fun?'JUST FOR FUN':fmt(S.score);$('mult').textContent=S.cp>0?'COMBO '+fmt(S.cp)+'  ×'+S.mult:'';}
 const feedEl=$('feed'),BAL=$('bal'),BALI=BAL.firstChild;
@@ -2865,7 +2868,7 @@ function manWin(){const n=performance.now();return n-(S.manEndT||-1e9)<700;}   /
 function endManual(){if(!S.man)return;if(S.man.t>=.5&&S.mode!=='bail')multUp();S.manEndT=performance.now();ev('manualT',{v:S.man.t});MANU.t0=0;S.man=null;leaveGrind();BAL.classList.remove('on');}
 function rgArmStep(){if(!G_RGARM||MENU)return;const R=SK.R,act=S.mode==='grind'||!!S.man;if(!act||R.id===null){RGA.t=0;return;}const r=Math.hypot(R.x,R.y);if(r<.2){RGA.t=0;return;}const a=Math.atan2(R.y,R.x),now=performance.now();if(!RGA.t||Math.abs(wrapA(a-RGA.a))>.45){RGA.t=now;RGA.a=a;RGA.armed=false;return;}if(!RGA.armed&&now-RGA.t>=90&&(RG.done||!RG.on)){rgArm();RGA.armed=true;}}const RGA={t:0,a:0,armed:false};   /* a grind or manual hold kept steady for a moment becomes the wind-up for the flick out (moving the stick to change grinds never fires a trick) */
 function manStep__BX(dt){rgArmStep();const h=manHeld();{const hs=manSoft();if(hs){if(!MANU.st||MANU.sd!==hs){MANU.st=performance.now();MANU.sd=hs;}}else MANU.st=0;}
- if(S.mode==='grind'&&S.on&&MANBOTH.includes(S.on.kind)&&h&&leftHeld()===h&&S.bailT<=0){const now=performance.now();if(!MANU.t0)MANU.t0=now;else if(now-MANU.t0>=90){const o=S.on;leaveGrind();S.on=null;S.ride=o;S.mode='ground';const gs=gsurf(S.x);S.h=REST+gs[0];S.gyp=gs[0];S.gyl=gs[1];startManual(h);}return;}   /* grinding a wide top: both sticks back/forward turns it into a manual */
+ if(!G_GLOCK2&&S.mode==='grind'&&S.on&&MANBOTH.includes(S.on.kind)&&h&&leftHeld()===h&&S.bailT<=0){const now=performance.now();if(!MANU.t0)MANU.t0=now;else if(now-MANU.t0>=90){const o=S.on;leaveGrind();S.on=null;S.ride=o;S.mode='ground';const gs=gsurf(S.x);S.h=REST+gs[0];S.gyp=gs[0];S.gyl=gs[1];startManual(h);}return;}   /* grinding a wide top: both sticks back/forward turns it into a manual */
  if(S.man){const m=S.man;if(G_MREV&&!S.rv)manRevStep(m);if(S.mode!=='ground'||h!==(m.hd!=null?m.hd:m.d)){endManual();return;}
   const lx=SK.L.id!==null?(REG?-SK.L.x:SK.L.x):0;m.t+=dt;const k=1+m.t*.1,w=(.6*Math.sin(m.t*1.7+m.ph)+.4*Math.sin(m.t*3.1+m.ph*2))*k;
   m.v+=(m.b*1.8*k+w*1.1+lx*4.4)*dt;m.v*=Math.pow(.3,dt);m.b+=m.v*dt;BALI.style.left=(50+48*clamp(m.b,-1,1))+'%';
@@ -2875,7 +2878,7 @@ function manStep__BX(dt){rgArmStep();const h=manHeld();{const hs=manSoft();if(hs
  if(S.mode!=='ground'||!h||S.bailT>0||leftHeld()!==h||!manWin()){MANU.t0=0;return;}   /* both sticks back = manual, both forward = nose manual; after that only the right one has to stay held */
  const now=performance.now();if(!MANU.t0)MANU.t0=now;else if(now-MANU.t0>=60)startManual(h);}
 function manStep__SK(dt){rgArmStep();const h=manHeld();{const hs=manSoft();if(hs){if(!MANU.st||MANU.sd!==hs){MANU.st=performance.now();MANU.sd=hs;}}else MANU.st=0;}
- if(S.mode==='grind'&&S.on&&MANBOTH.includes(S.on.kind)&&h&&leftHeld()===h&&S.bailT<=0){const now=performance.now();if(!MANU.t0)MANU.t0=now;else if(now-MANU.t0>=90){const o=S.on;leaveGrind();S.on=null;S.ride=o;S.mode='ground';const gs=gsurf(S.x);S.h=REST+gs[0];S.gyp=gs[0];S.gyl=gs[1];startManual(h);}return;}   /* grinding a wide top: both sticks back/forward turns it into a manual */
+ if(!G_GLOCK2&&S.mode==='grind'&&S.on&&MANBOTH.includes(S.on.kind)&&h&&leftHeld()===h&&S.bailT<=0){const now=performance.now();if(!MANU.t0)MANU.t0=now;else if(now-MANU.t0>=90){const o=S.on;leaveGrind();S.on=null;S.ride=o;S.mode='ground';const gs=gsurf(S.x);S.h=REST+gs[0];S.gyp=gs[0];S.gyl=gs[1];startManual(h);}return;}   /* grinding a wide top: both sticks back/forward turns it into a manual */
  if(S.man){const m=S.man;if(G_MREV&&!S.rv)manRevStep(m);if(S.mode!=='ground'||h!==(m.hd!=null?m.hd:m.d)){endManual();return;}
   const lx=SK.L.id!==null?(REG?-SK.L.x:SK.L.x):0;m.t+=dt;const k=1+m.t*.1,w=(.6*Math.sin(m.t*1.7+m.ph)+.4*Math.sin(m.t*3.1+m.ph*2))*k;
   m.v+=(m.b*1.8*k+w*1.1+lx*4.4)*dt;m.v*=Math.pow(.3,dt);m.b+=m.v*dt;BALI.style.left=(50+48*clamp(m.b,-1,1))+'%';
@@ -3192,7 +3195,7 @@ function update__BX(dt){
   if(!done&&S.mode==='air'&&S.h<=REST+gsurf(S.x)[0])land(null);
   if(S.mode==='air'){const gq=gsurf(S.x);if(gq[3]==='gap'&&S.h<gq[4]-.3){bail('Fell off the desk');S.bailT=1.05;}}}
  else if(S.mode==='grind'){const o=S.on,gg=curGrind();
-  if(gg[0]!==(S.gg?S.gg[0]:'')&&!(S.dkg&&Math.hypot(SK.L.x,SK.L.y)<.45)){S.gsw+=dt;if(S.gsw>.15){S.gsw=0;const lg=S.gtT;leaveGrind();if(lg<.3)multUp();startGrind(gg,60*S.mult);}}else S.gsw=0;   /* short hold before switching, so a flick to pop out doesn't count as a switch */
+  if(!G_GLOCK2&&gg[0]!==(S.gg?S.gg[0]:'')&&!(S.dkg&&Math.hypot(SK.L.x,SK.L.y)<.45)){S.gsw+=dt;if(S.gsw>.15){S.gsw=0;const lg=S.gtT;leaveGrind();if(lg<.3)multUp();startGrind(gg,60*S.mult);}}else S.gsw=0;   /* short hold before switching, so a flick to pop out doesn't count as a switch */
   S.cy=contact();S.h+=(gLift(o)+.002-S.h)*Math.min(1,30*dt);
   S.gtT=(S.gtT||0)+dt;const add=S.gr*S.mult*dt;S.gp+=add;S.cp+=add;S.ge.lastChild.textContent='+'+fmt(S.gp);
   if(METALK.includes(o.kind))emit(typeof sparkX==='function'?sparkX():S.x+rnd(-.25,.25),o.top,rnd(-.03,.03),2);else if(Math.random()<.35)dust(S.x-.2,o.top-.03,1);hud();   /* sparks off metal, a little dust off wood, card and plastic */
@@ -3247,7 +3250,7 @@ function update__SK(dt){
   if(!done&&S.mode==='air'&&S.h<=REST+gsurf(S.x)[0])land(null);
   if(S.mode==='air'){const gq=gsurf(S.x);if(gq[3]==='gap'&&S.h<gq[4]-.3){bail('Fell off the desk');S.bailT=1.05;}}}
  else if(S.mode==='grind'){const o=S.on,gg=curGrind();
-  if(gg[0]!==(S.gg?S.gg[0]:'')&&!(S.dkg&&Math.hypot(SK.L.x,SK.L.y)<.45)){S.gsw+=dt;if(S.gsw>.15){S.gsw=0;const lg=S.gtT;leaveGrind();if(lg<.3)multUp();startGrind(gg,60*S.mult);}}else S.gsw=0;   /* short hold before switching, so a flick to pop out doesn't count as a switch */
+  if(!G_GLOCK2&&gg[0]!==(S.gg?S.gg[0]:'')&&!(S.dkg&&Math.hypot(SK.L.x,SK.L.y)<.45)){S.gsw+=dt;if(S.gsw>.15){S.gsw=0;const lg=S.gtT;leaveGrind();if(lg<.3)multUp();startGrind(gg,60*S.mult);}}else S.gsw=0;   /* short hold before switching, so a flick to pop out doesn't count as a switch */
   S.cy=contact();S.h+=(gLift(o)+.002-S.h)*Math.min(1,30*dt);
   S.gtT=(S.gtT||0)+dt;const add=S.gr*S.mult*dt;S.gp+=add;S.cp+=add;S.ge.lastChild.textContent='+'+fmt(S.gp);
   if(METALK.includes(o.kind))emit(S.x+rnd(-.25,.25),o.top,rnd(-.03,.03),2);else if(Math.random()<.35)dust(S.x-.2,o.top-.03,1);hud();   /* sparks off metal, a little dust off wood, card and plastic */
@@ -6210,7 +6213,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
  const mkVol=(id,lab,get,set)=>{const e=document.createElement('div');e.className='vrow';e.id=id;e.innerHTML='<span>'+lab+'</span><input type="range" min="0" max="100" step="1" aria-label="'+lab+'"><b></b>';
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
- const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (50)';
+ const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (51)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
