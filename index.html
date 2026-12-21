@@ -5444,7 +5444,9 @@ function menuLayout(w,h){const lb=$('logo').getBoundingClientRect(),mb=$('mbtns'
  return[0,oy];}
 /* ===== menu hero set: a fingerboarder's corner of the desk around the menu board (fingerboard scale: the board is 9.6 cm long) —
    quarter pipe with steel coping, a deck rack showing graphics, wax, skate mags, spare wheels and a warm LED strip along the back ===== */
-const HERO=new THREE.Group();scene.add(HERO);
+const HERO=new THREE.Group(),HMAG=[];scene.add(HERO);
+/* v216: the fanned skate mags lie across the regular-stance intro line (the goofy clip runs on the other half of the desk), so they're put away while that clip plays */
+const heroMags=on=>HMAG.forEach(m=>m.visible=on);
 (function(){const A=(geo,m,x,y,z)=>add(HERO,geo,m,x,y,z);
  const plyM=new THREE.MeshStandardMaterial({map:woodTex(512,256,[196,150,98],[228,188,132],[1,1],10),roughness:.62}),rideM=new THREE.MeshStandardMaterial({color:0x232326,roughness:.8,metalness:.05});
  /* quarter pipe: ply sides, dark painted transition, steel coping */
@@ -5462,7 +5464,7 @@ const HERO=new THREE.Group();scene.add(HERO);
  [['FLATGROUND','#ff5a1f'],['GRIPS & PEGS','#19d3c5'],['SESSION','#ffd23a']].forEach(([t,c],i)=>{const cv=tex(360,480,(g,w,h)=>{g.fillStyle='#111';g.fillRect(0,0,w,h);g.fillStyle=c;g.fillRect(0,0,w,92);g.fillStyle='#111';g.font='900 54px Impact,sans-serif';g.fillText(t,16,68);
    const gr=g.createLinearGradient(0,100,0,h);gr.addColorStop(0,'#3a3f48');gr.addColorStop(1,'#0e0f12');g.fillStyle=gr;g.fillRect(0,100,w,h-100);g.fillStyle=c;g.save();g.translate(w*.5,h*.62);g.rotate(-.5);g.fillRect(-120,-12,240,24);[-80,80].forEach(x=>{g.beginPath();g.arc(x,22,12,0,TAU);g.fill();});g.restore();
    g.fillStyle='#fff';g.font='700 22px Arial';g.fillText('ISSUE '+(40+i*3),16,h-24);});
-  const m=A(new THREE.BoxGeometry(2,.03,2.7),[paperM,paperM,new THREE.MeshStandardMaterial({map:cv,roughness:.5}),paperM,paperM,paperM],-25+i*.25,.015+i*.031,-1.6+i*.1);m.rotation.y=.25-i*.2;});
+  const m=A(new THREE.BoxGeometry(2,.03,2.7),[paperM,paperM,new THREE.MeshStandardMaterial({map:cv,roughness:.5}),paperM,paperM,paperM],-25+i*.25,.015+i*.031,-1.6+i*.1);m.rotation.y=.25-i*.2;HMAG.push(m);});
  /* spare fingerboard wheels and a skate tool up front */
  const wl=new THREE.LatheGeometry([[.012,0],[.03,0],[.036,.004],[.04,.012],[.04,.03],[.036,.038],[.03,.042],[.012,.042]].map(p=>new THREE.Vector2(p[0],p[1])),28),wm=new THREE.MeshStandardMaterial({color:0xf3efe4,roughness:.42});
  
@@ -5478,7 +5480,7 @@ const HERO=new THREE.Group();scene.add(HERO);
 var INTRO=null,IDONE=0;const IRAIL=makeObs('rail',-21,{len:2.4},0),IRM=new THREE.Group(),IFLIP=new THREE.Group();HERO.add(IRM);IRM.add(IRAIL.g);scene.add(IFLIP);IFLIP.position.x=-32;IFLIP.rotation.y=Math.PI;
 /* v215: the intro set is laid out for the stance the clip is about to play in (it used to be fixed when the page loaded, so a stance picked or synced after that
    left the desk clutter on the camera's side of the line - the board looked like it rode through the pencil cup and books) */
-let IRMK=null;function irmBuild(){if(IRMK===REG)return;IRMK=REG;IRM.children.slice().forEach(c=>{if(c!==IRAIL.g)IRM.remove(c);});IRM.position.x=REG?0:-32;IRM.rotation.y=REG?0:Math.PI;
+let IRMK=null;function irmBuild(){try{heroMags(!(typeof INTRO!=='undefined'&&INTRO&&!INTRO.mir));}catch(e){}if(IRMK===REG)return;IRMK=REG;IRM.children.slice().forEach(c=>{if(c!==IRAIL.g)IRM.remove(c);});IRM.position.x=REG?0:-32;IRM.rotation.y=REG?0:Math.PI;
  const fz=REG?-1:1;[[12,-29.8,1.9],[5,-29.15,1.55],[2,-28.9,0],[4,-28.3,2.25],[15,-27.5,1.85],[13,-27.0,1.45],[11,-26.7,2.45],[17,-26.2,1.95],[14,-30.6,2.3]].forEach(([i,x,z])=>{try{const g=new THREE.Group();IRM.add(g);DECO[i][1](g,x,z*fz,fz);g.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;}});}catch(e){}});}
 irmBuild();   /* the bedroom desk along the far side of the line, behind the skater as the filmer follows: speaker, pencils, lamp, plant, mags, candle, photo, succulent, headphones */   /* goofy: the whole clip is turned half round the menu spot (x=-16), so the rider faces the lens, comes in from the right and stops on the menu spot nose-first the way the goofy menu shows the board */
 const IW=v=>INTRO&&INTRO.mir?v.set(-32-v.x,v.y,-v.z):v,introPut=on=>{const p=on?IFLIP:scene;p.add(deck);p.add(blob);};IRAIL.g.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;}});
@@ -5506,7 +5508,7 @@ function introMenu(){MS.tt=0;MS.k=-1;MS.bo=null;MS.lb=null;try{AU.scene('menu');
 /* the clip finished: the board is on its spot, the camera glides into the menu shot while the menu comes in */
 function introEnd(){const I=INTRO;if(I.rv)S.yaw=S.yawT=I.rv.a1;I.ph='end';I.bt=0;I.P0.copy(cam.position);I.L0.copy(IW(I.look.clone()));MS.y0=(((S.yaw+(I.mir?Math.PI:0))%TAU)+TAU)%TAU;S.yaw=S.yawT=MS.y0;if(I.mir){introPut(false);S.zo=-S.zo;}introOut();}
 /* a tap skips straight to the menu behind a quick fade */
-function introSkip(){if(!INTRO)return;introGearOff(false);unseed();IDONE=performance.now();leaveGrind();if(INTRO.mir)introPut(false);INTRO=null;MS.y0=REG?0:Math.PI;introOut();introMenu();MS.off='';cam.fov=FOVM();cam.updateProjectionMatrix();S.speed=0;SHAKE=0;
+function introSkip(){if(!INTRO)return;introGearOff(false);unseed();IDONE=performance.now();leaveGrind();if(INTRO.mir)introPut(false);INTRO=null;heroMags(true);MS.y0=REG?0:Math.PI;introOut();introMenu();MS.off='';cam.fov=FOVM();cam.updateProjectionMatrix();S.speed=0;SHAKE=0;
  const mf=$('mfade');if(mf){mf.style.animation='none';void mf.offsetWidth;mf.style.animation='mfade .7s ease forwards';}}
 function introStep(dt){const I=INTRO;if(typeof tskipUI==='function'&&(I.t*4|0)!==I.hk){I.hk=I.t*4|0;tskipUI();}if(I.ph==='wait'){const n=performance.now(),raw=I.lt?n-I.lt:99;I.lt=n;I.ok=raw<26?I.ok+1:0;I.w=I.w||n;   /* stay on black while everything uploads; roll once 15 frames in a row are smooth */
   if(!I.pre){I.pre=1;const sx=S.x;S.x=IXEND;spawn();S.x=sx;}
@@ -5552,7 +5554,7 @@ function frameGuard(dt){dt=dt||1/60;deck.updateWorldMatrix(true,true);cam.update
 function introCam(dt){const I=INTRO,por=cam.aspect<1;
  if(I.ph==='end'){I.bt+=dt;const u=clamp(I.bt/2.2,0,1),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;if(TITLE&&I.bt>1.1)titleGo();menuCam();const P=cam.position.clone(),L=camLook.clone();cam.position.lerpVectors(I.P0,P,e);I.look.lerpVectors(I.L0,L,e);cam.lookAt(I.look);
   const w=innerWidth,h=innerHeight,off=I.mo||(I.mo=por?menuLayout(w,h):[-w*.17,-h*.03]);cam.setViewOffset(w,h,off[0]*e,off[1]*e,w,h);const f=IFV()+(FOVM()-IFV())*e;if(Math.abs(cam.fov-f)>.01){cam.fov=f;cam.updateProjectionMatrix();}
-  {const z=.022*Math.sin(I.t*.55)*(1-e);if(z)cam.rotateZ(z);}tagPos();if(I.bt>=2.2){XF=2;XFT=performance.now();INTRO=null;unseed();IDONE=performance.now();MS.off='';cam.fov=FOVM();cam.updateProjectionMatrix();introMenu();}return;}
+  {const z=.022*Math.sin(I.t*.55)*(1-e);if(z)cam.rotateZ(z);}tagPos();if(I.bt>=2.2){XF=2;XFT=performance.now();INTRO=null;heroMags(true);unseed();IDONE=performance.now();MS.off='';cam.fov=FOVM();cam.updateProjectionMatrix();introMenu();}return;}
  /* the filmer: a second skater with a fisheye. He chases from behind on the roll-in, comes up alongside for the flat 360 flip, sprints ahead and plants beside
     the rail for the hardflip, pans as the grind comes past and watches the board roll away. Every move is a spring, so the camera has weight like a person. */
  const bx=S.x,lift=Math.max(0,S.h-REST),lp=lift+(S.mode==='air'&&S.vy>0?S.vy*S.vy/(2*G):0),cs=I.mir?-1:1,kz=por?1.45:1,kx=por?1.15:1,hh=I.t,RX=IRAIL.x0,sm=(a,b2,k)=>-k*Math.log(Math.exp(-a/k)+Math.exp(-b2/k));let T0;
@@ -6124,7 +6126,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
  const mkVol=(id,lab,get,set)=>{const e=document.createElement('div');e.className='vrow';e.id=id;e.innerHTML='<span>'+lab+'</span><input type="range" min="0" max="100" step="1" aria-label="'+lab+'"><b></b>';
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
- const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (48)';
+ const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (49)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
@@ -7551,7 +7553,7 @@ if(VEH==='sc'||VEH==='sk'){scLists(VEH);try{for(const k in GEAR){const L=TABS[k]
 const IGR={sk:{shape:0,deck:12},bmx:{shape:0,deck:12,truck:1,grip:6,bush:1,tstyle:0,wheel:10,wstyle:15,bolt:0},sc:{shape:0,deck:13,truck:1,grip:8,wheel:0,wstyle:10,bush:0,bolt:0,tstyle:0}};
 function rideIG(v){try{Object.assign(IG,IGR[v]||IGR.bmx);}catch(e){}}
 try{if(RIDE!==VEH)setVeh(RIDE);}catch(e){}   /* the app closed while browsing another ride in the shop: back to your ride */
-try{rideIG(VEH);if(typeof INTRO!=='undefined'&&INTRO&&INTRO.ph==='wait'){if(INTRO.mir)introPut(false);const ix=obs.indexOf(IRAIL);if(ix>=0)obs.splice(ix,1);INTRO=null;if(!introStart()){unseed();AU.scene('menu');}}}catch(e){console.warn('intro restart',e);}
+try{rideIG(VEH);if(typeof INTRO!=='undefined'&&INTRO&&INTRO.ph==='wait'){if(INTRO.mir)introPut(false);const ix=obs.indexOf(IRAIL);if(ix>=0)obs.splice(ix,1);INTRO=null;try{heroMags(true);}catch(e){}if(!introStart()){unseed();AU.scene('menu');}}}catch(e){console.warn('intro restart',e);}
 {const _sv2=setVeh;setVeh=function(v,quiet){if(quiet)scLists(VEH);return _sv2.apply(this,arguments);};}
 /* the shop's two sections */
 try{const st=document.createElement('style');st.textContent='#sxVeh{display:flex;gap:0;justify-content:center;margin:6px auto 4px;width:max-content;border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.25)}#sxVeh button{font:inherit;font-size:13px;letter-spacing:.1em;padding:6px 14px;border:0;background:rgba(0,0,0,.35);color:#fff}#sxVeh button.on{background:#ff5a1f;color:#111}';document.head.appendChild(st);
