@@ -2947,11 +2947,16 @@ function rplRec(){if(!G_RPL||MENU||S.paused||RPL.on||(typeof INTRO!=='undefined'
    3) FILMER cam: a ghost filmer skating behind you with a fisheye, lagging a touch on pops and turns with a little handheld sway. It's the default view. */
 const RBQ=[new THREE.Vector3(),new THREE.Quaternion(),new THREE.Vector3(1,1,1)],RBM=new THREE.Matrix4();
 function rplBkParts(){if(__VK==='sk'||!BK||!BK.model||!BK.pose)return null;const U=BK.model.userData;return U&&U.frame&&U.front&&U.fw&&U.rw?[BK.pose,U.frame,U.front]:null;}
-function rplBkRec(b){const P=rplBkParts();if(!P)return;b.push(7777);for(const o of P){o.matrix.decompose(RBQ[0],RBQ[1],RBQ[2]);b.push(RBQ[0].x,RBQ[0].y,RBQ[0].z,RBQ[1].x,RBQ[1].y,RBQ[1].z,RBQ[1].w);}const U=BK.model.userData;b.push(U.fw.rotation.z,U.rw.rotation.z);}
-function rplBkApply(A,B,u,k){const P=rplBkParts();RPL.bkOn=false;if(!P||A[k]!==7777||B[k]!==7777)return;k++;const L=j=>A[j]+(B[j]-A[j])*u;
+function rplBkRec(b){const P=rplBkParts();if(!P)return;b.push(RPL.bkSh?7778:7777);for(const o of P){o.matrix.decompose(RBQ[0],RBQ[1],RBQ[2]);b.push(RBQ[0].x,RBQ[0].y,RBQ[0].z,RBQ[1].x,RBQ[1].y,RBQ[1].z,RBQ[1].w);}const U=BK.model.userData;b.push(U.fw.rotation.z,U.rw.rotation.z);if(RPL.bkSh)b.push(...RPL.bkSh);}
+/* v56: the shoes on a bike or scooter are placed on the pedals / deck right before each draw, after the rest of the frame has run - so they're saved from that
+   exact moment (not earlier in the frame, when they were still in the skateboard spot) and put back the same way in the replay */
+function rplBkSnap(){if(RPL.on||__VK==='sk'||typeof SHG==='undefined'||!FEET.length||SHG.parent!==BK.pose){RPL.bkSh=null;return;}const a=[SHG.visible?1:0];for(const o of [SHG,...FEET])a.push(o.position.x,o.position.y,o.position.z,o.quaternion.x,o.quaternion.y,o.quaternion.z,o.quaternion.w,o.scale.x,o.scale.y,o.scale.z);RPL.bkSh=a;}
+function rplBkShoes(){const a=RPL.bkShC;if(!a||typeof SHG==='undefined'||SHG.parent!==BK.pose)return;SHG.visible=a[0]>.5;let k=1;for(const o of [SHG,...FEET]){if(k+10>a.length)break;o.position.set(a[k],a[k+1],a[k+2]);o.quaternion.set(a[k+3],a[k+4],a[k+5],a[k+6]).normalize();o.scale.set(a[k+7],a[k+8],a[k+9]);k+=10;}}
+function rplBkApply(A,B,u,k){const P=rplBkParts();RPL.bkOn=false;RPL.bkShC=null;if(!P||A[k]<7777||B[k]<7777)return;const sh=A[k]===7778&&B[k]===7778;k++;const L=j=>A[j]+(B[j]-A[j])*u;
  for(const o of P){RBQ[0].set(L(k),L(k+1),L(k+2));const sg=A[k+3]*B[k+3]+A[k+4]*B[k+4]+A[k+5]*B[k+5]+A[k+6]*B[k+6]<0?-1:1,q=j=>A[k+j]+(sg*B[k+j]-A[k+j])*u;RBQ[1].set(q(3),q(4),q(5),q(6)).normalize();
   o.matrix.compose(RBQ[0],RBQ[1],RBQ[2]);o.matrixWorldNeedsUpdate=true;k+=7;}
- const U=BK.model.userData;U.fw.rotation.z=A[k]+(B[k]-A[k])*u;U.rw.rotation.z=A[k+1]+(B[k+1]-A[k+1])*u;RPL.bkOn=true;}
+ const U=BK.model.userData;U.fw.rotation.z=A[k]+(B[k]-A[k])*u;U.rw.rotation.z=A[k+1]+(B[k+1]-A[k+1])*u;RPL.bkOn=true;k+=2;
+ if(sh&&A.length===B.length&&A.length>k){const c=[A[k]];k++;for(let j=k;j+9<A.length;j+=10){for(let i=0;i<3;i++)c.push(A[j+i]+(B[j+i]-A[j+i])*u);const s=A[j+3]*B[j+3]+A[j+4]*B[j+4]+A[j+5]*B[j+5]+A[j+6]*B[j+6]<0?-1:1;for(let i=3;i<7;i++)c.push(A[j+i]+(s*B[j+i]-A[j+i])*u);for(let i=7;i<10;i++)c.push(A[j+i]+(B[j+i]-A[j+i])*u);}RPL.bkShC=c;rplBkShoes();}}
 /* trick names on the replay: the newest one big in the middle for about 1.6 s, plus a short list of the line so far */
 function rplTk(){const el=$('rtk');if(!el)return;const t=RPL.tm[0]+RPL.pt,E=RPL.ev;let i=E.length-1;while(i>=0&&E[i].t>t)i--;const cur=i>=0&&t-E[i].t<1.6?E[i]:null;
  const key=cur?cur.t+cur.n:'';if(el.dataset.k!==key){el.dataset.k=key;el.innerHTML=cur?`<b>${lbEsc(cur.n)}</b>`:'';if(cur){el.classList.remove('in');void el.offsetWidth;el.classList.add('in');}}RPL.tk=cur?{n:cur.n,a:clamp(1.6-(t-cur.t),0,1)}:null;}
@@ -6375,7 +6380,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
  const mkVol=(id,lab,get,set)=>{const e=document.createElement('div');e.className='vrow';e.id=id;e.innerHTML='<span>'+lab+'</span><input type="range" min="0" max="100" step="1" aria-label="'+lab+'"><b></b>';
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
- const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (55)';
+ const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (56)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
@@ -6819,7 +6824,7 @@ function bk180(n,sg){const d=sg>0?'180':'Opposite 180';if(!n||/^(Bunny Hop|Nose 
 /* ---------- per-frame pose ---------- */
 const BKV={M:new THREE.Matrix4(),A:new THREE.Matrix4(),B:new THREE.Matrix4(),C:new THREE.Matrix4(),last:0};
 function bkPoseAmp(){const td=S.td;if(!td||!td.pose||S.mode!=='air')return 0;let al=0;try{al=airLeft();}catch(e){}const up=S.popT||0,u=clamp(up/Math.max(.05,up+al),0,1);return Math.pow(Math.max(0,Math.sin(Math.PI*u)),.7);}
-function bkSync(dt){if(__VK==='sk'||!BK.model)return;if(typeof RPL!=='undefined'&&RPL.on&&RPL.bkOn)return;   /* v55: in a replay the recorded bike pose, whip, bars and wheels play back instead */{const iv=bkIntro();if(iv!==BK.introOn){BK.introOn=iv;try{bkTint();}catch(e){}}}const I=BK.model.userData.I,sc=BK.model.scale.x,wb=sc,wr=I.wr*sc,ground=-REST;
+function bkSync(dt){if(__VK==='sk'||!BK.model)return;if(typeof RPL!=='undefined'&&RPL.on&&RPL.bkOn){try{rplBkShoes();}catch(e){}return;}   /* v55: in a replay the recorded bike pose, whip, bars and wheels play back instead */{const iv=bkIntro();if(iv!==BK.introOn){BK.introOn=iv;try{bkTint();}catch(e){}}}const I=BK.model.userData.I,sc=BK.model.scale.x,wb=sc,wr=I.wr*sc,ground=-REST;
  const f=flipG.rotation.x,a=pitchG.rotation.z;
  const bodyT=S.td&&(S.td.sc==='bt'||S.td.sc==='ft');
  let whip=(S.ya&&S.td&&S.td.y&&!bodyT&&S.mode!=='ground'&&S.mode!=='grind')?(S.yaw-S.ya.a0):0;const whipRaw=whip;
@@ -7009,7 +7014,7 @@ function bkSolve(dt){const q=BK.pp;if(!q)return;let V=[];
  const k=Math.min(1,dt*(V.length?10:6));BKFIX.a+=(BKT.a-BKFIX.a)*k;BKFIX.z+=(BKT.z-BKFIX.z)*k;BKFIX.y+=(BKT.y-BKFIX.y)*k;BKFIX.t+=(BKT.t-BKFIX.t)*k;
  bkSetPose(q,BKFIX.a,BKFIX.z,BKFIX.y,BKFIX.t);}
 /* the bike pose is set right before every draw of the game scene or the shop */
-{const _rr=R.render.bind(R);let fid=-1;R.render=function(s,c){if((s===scene||(typeof STUDIO!=='undefined'&&s===STUDIO))){const n=performance.now();if(n-fid>4){const dt=fid<0?.016:Math.min(.05,(n-fid)/1000);fid=n;try{if(!flipG.visible&&(!MENU||(typeof SPLHF!=='undefined'&&!SPLHF)))flipG.visible=true;}catch(e){}try{bkSync(dt);}catch(e){}if(window.__bkCam&&s===scene){const q=window.__bkCam,d=new THREE.Vector3();deck.getWorldPosition(d);c.position.set(d.x+q[0],d.y+q[1],d.z+q[2]);c.lookAt(d.x,d.y+.15,d.z);c.updateMatrixWorld();}}}return _rr(s,c);};}
+{const _rr=R.render.bind(R);let fid=-1;R.render=function(s,c){if((s===scene||(typeof STUDIO!=='undefined'&&s===STUDIO))){const n=performance.now();if(n-fid>4){const dt=fid<0?.016:Math.min(.05,(n-fid)/1000);fid=n;try{if(!flipG.visible&&(!MENU||(typeof SPLHF!=='undefined'&&!SPLHF)))flipG.visible=true;}catch(e){}try{bkSync(dt);}catch(e){}try{rplBkSnap();}catch(e){}if(window.__bkCam&&s===scene){const q=window.__bkCam,d=new THREE.Vector3();deck.getWorldPosition(d);c.position.set(d.x+q[0],d.y+q[1],d.z+q[2]);c.lookAt(d.x,d.y+.15,d.z);c.updateMatrixWorld();}}}return _rr(s,c);};}
 bkApply();
 /* ---------- shop: every section shows the whole bike, standing level ---------- */
 try{Object.keys(PVC).forEach(k=>{PVC[k]={m:'board',e:.22,r:0};});PVC.truck=PVC.grip={m:'board',e:.3,r:0,z:1.6};PVC.wheel=PVC.wstyle=PVC.bush={m:'board',e:.12,r:0,z:1.5};PVC.bolt={m:'board',e:.35,r:0,z:1.5};Object.keys(SRD).forEach(k=>SRD[k]=1.95);SRD.wheel=SRD.wstyle=SRD.bush=SRD.bolt=1.5;}catch(e){}
