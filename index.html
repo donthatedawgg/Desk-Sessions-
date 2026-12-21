@@ -2784,7 +2784,7 @@ var G_GLOCK2=true;
 function toast(t,sub,bad){if(INTRO)return;const e=$('toast');e.className='hud'+(bad?' bad':'');e.innerHTML=t+(sub?'<small>'+sub+'</small>':'');void e.offsetWidth;e.className+=' show';}
 function hud(){$('score').textContent=S.fun?'JUST FOR FUN':fmt(S.score);$('mult').textContent=S.cp>0?'COMBO '+fmt(S.cp)+'  ×'+S.mult:'';}
 const feedEl=$('feed'),BAL=$('bal'),BALI=BAL.firstChild;
-function feed(n,p,live,grind){if(INTRO){const z=document.createElement('div');z.innerHTML='<span></span><b></b>';return z;}const d=document.createElement('div');d.className='fi'+(live?' live':'')+(grind?' g':'');d.innerHTML='<span></span><b></b>';
+function feed(n,p,live,grind){try{if(typeof RPL!=='undefined'&&!RPL.on&&!MENU&&n)RPL.ev.push({t:RPL.clk,n:String(n),g:!!grind});}catch(e){}if(INTRO){const z=document.createElement('div');z.innerHTML='<span></span><b></b>';return z;}const d=document.createElement('div');d.className='fi'+(live?' live':'')+(grind?' g':'');d.innerHTML='<span></span><b></b>';
  d.firstChild.textContent=n;d.lastChild.textContent='+'+fmt(p);feedEl.appendChild(d);while(feedEl.children.length>4)feedEl.firstChild.remove();if(!live)setTimeout(()=>d.remove(),3700);return d;}
 
 /* trick book panel: every trick and grind the game recognises; entries light up once landed (saved on this device) */
@@ -2923,8 +2923,8 @@ function dkHold(dt){S.dkh=false;if(!G_DARK||MENU||S.mode!=='air'||!S.fa||!S.td||
    Cameras: GAME (what you saw), FREE (drag anywhere to swing the camera a full 360 round the rider, pinch to zoom, double-tap to reset), TRIPOD (a filmer
    standing on the desk panning with you), FOLLOW and LOW. The timeline scrubs, and its two handles trim the part that loops and goes into a saved clip.
    The desk you rode stays built behind you (packed away out of the scene until a replay needs it), so the whole 45 s plays back on the real set. */
-const G_RPL=true,RPL={buf:[],tm:[],on:false,pt:0,sp:1,max:45,cm:1,from:'',play:true,clk:0,lt:0,in:0,out:0,yaw:.75,pit:.32,dist:3.2,zm:1,tri:null,clip:false,drag:0};
-const RPL_CAMS=['GAME','FREE','TRIPOD','FOLLOW','LOW'];
+const G_RPL=true,RPL={buf:[],tm:[],ev:[],on:false,pt:0,sp:1,max:45,cm:5,from:'',play:true,clk:0,lt:0,in:0,out:0,yaw:.75,pit:.32,dist:3.2,zm:1,tri:null,clip:false,drag:0};
+const RPL_CAMS=['GAME','FREE','TRIPOD','FOLLOW','LOW','FILMER'];
 function rplDur(){const n=RPL.tm.length;return n>1?RPL.tm[n-1]-RPL.tm[0]:0;}
 function rplKeep(){const n=RPL.buf.length;return n?Math.min(260,Math.max(30,S.x-RPL.buf[0][0]+20)):30;}   /* how much desk stays built behind you: back to where the replay starts */
 function rplWorld(x,live){if(typeof PARK!=='undefined'&&PARK)return;const lo=x-(live?32:45),hi=live?1e9:x+75;
@@ -2933,24 +2933,55 @@ function rplWorld(x,live){if(typeof PARK!=='undefined'&&PARK)return;const lo=x-(
  try{f(obs);f(DESKS);f(WALLS);}catch(e){}}   /* off-screen pieces are taken out of the scene (not thrown away), so keeping 45 s of desk costs nothing while you ride */
 function rplRec(){if(!G_RPL||MENU||S.paused||RPL.on||(typeof INTRO!=='undefined'&&INTRO)){RPL.lt=0;return;}
  const now=performance.now()/1000,d=RPL.lt?Math.min(.1,now-RPL.lt):0;RPL.lt=now;RPL.clk+=d;const n=RPL.tm.length;
- if(n&&Math.abs(deck.position.x-RPL.buf[n-1][0])>6){RPL.buf.length=0;RPL.tm.length=0;}   /* a new run (or a respawn far away) starts a fresh replay */
+ if(n&&Math.abs(deck.position.x-RPL.buf[n-1][0])>6){RPL.buf.length=0;RPL.tm.length=0;RPL.ev.length=0;}   /* a new run (or a respawn far away) starts a fresh replay */
  if(RPL.tm.length&&RPL.clk-RPL.tm[RPL.tm.length-1]<1/60-.002)return;
  const b=[];const P=o=>b.push(o.position.x,o.position.y,o.position.z),Q=o=>{const q=o.quaternion;b.push(q.x,q.y,q.z,q.w);};
- P(deck);Q(deck);Q(yawG);P(prG);Q(prG);Q(pitchG);P(flipG);Q(flipG);P(SHG);Q(SHG);FEET.forEach(f=>{P(f);Q(f);});P(cam);Q(cam);b.push(cam.fov,deck.visible?1:0,SHG.visible?1:0);P(blob);b.push(blob.scale.x,blob.scale.y,blob.material.opacity,WROT.a);
- RPL.buf.push(b);RPL.tm.push(RPL.clk);while(RPL.tm.length>2&&RPL.clk-RPL.tm[0]>RPL.max){RPL.buf.shift();RPL.tm.shift();}
+ P(deck);Q(deck);Q(yawG);P(prG);Q(prG);Q(pitchG);P(flipG);Q(flipG);P(SHG);Q(SHG);FEET.forEach(f=>{P(f);Q(f);});P(cam);Q(cam);b.push(cam.fov,deck.visible?1:0,SHG.visible?1:0);P(blob);b.push(blob.scale.x,blob.scale.y,blob.material.opacity,WROT.a);try{rplBkRec(b);}catch(e){}
+ RPL.buf.push(b);RPL.tm.push(RPL.clk);while(RPL.tm.length>2&&RPL.clk-RPL.tm[0]>RPL.max){RPL.buf.shift();RPL.tm.shift();}while(RPL.ev.length&&RPL.ev[0].t<RPL.tm[0]-1)RPL.ev.shift();
  rplWorld(S.x,true);}
+
+/* ===== v55 replay upgrades =====
+   1) BMX and scooter: the bike's own pose, the frame whip, the bars and both wheels are recorded every frame, so tailwhips, barspins and 360s play back
+      exactly (before, only the outer body was recorded and the bike parts stayed frozen at the moment you paused).
+   2) Trick names: every trick and grind that showed in the feed is logged with its time and pops up in the replay - and in saved clips - at the same moment.
+   3) FILMER cam: a ghost filmer skating behind you with a fisheye, lagging a touch on pops and turns with a little handheld sway. It's the default view. */
+const RBQ=[new THREE.Vector3(),new THREE.Quaternion(),new THREE.Vector3(1,1,1)],RBM=new THREE.Matrix4();
+function rplBkParts(){if(__VK==='sk'||!BK||!BK.model||!BK.pose)return null;const U=BK.model.userData;return U&&U.frame&&U.front&&U.fw&&U.rw?[BK.pose,U.frame,U.front]:null;}
+function rplBkRec(b){const P=rplBkParts();if(!P)return;b.push(7777);for(const o of P){o.matrix.decompose(RBQ[0],RBQ[1],RBQ[2]);b.push(RBQ[0].x,RBQ[0].y,RBQ[0].z,RBQ[1].x,RBQ[1].y,RBQ[1].z,RBQ[1].w);}const U=BK.model.userData;b.push(U.fw.rotation.z,U.rw.rotation.z);}
+function rplBkApply(A,B,u,k){const P=rplBkParts();RPL.bkOn=false;if(!P||A[k]!==7777||B[k]!==7777)return;k++;const L=j=>A[j]+(B[j]-A[j])*u;
+ for(const o of P){RBQ[0].set(L(k),L(k+1),L(k+2));const sg=A[k+3]*B[k+3]+A[k+4]*B[k+4]+A[k+5]*B[k+5]+A[k+6]*B[k+6]<0?-1:1,q=j=>A[k+j]+(sg*B[k+j]-A[k+j])*u;RBQ[1].set(q(3),q(4),q(5),q(6)).normalize();
+  o.matrix.compose(RBQ[0],RBQ[1],RBQ[2]);o.matrixWorldNeedsUpdate=true;k+=7;}
+ const U=BK.model.userData;U.fw.rotation.z=A[k]+(B[k]-A[k])*u;U.rw.rotation.z=A[k+1]+(B[k+1]-A[k+1])*u;RPL.bkOn=true;}
+/* trick names on the replay: the newest one big in the middle for about 1.6 s, plus a short list of the line so far */
+function rplTk(){const el=$('rtk');if(!el)return;const t=RPL.tm[0]+RPL.pt,E=RPL.ev;let i=E.length-1;while(i>=0&&E[i].t>t)i--;const cur=i>=0&&t-E[i].t<1.6?E[i]:null;
+ const key=cur?cur.t+cur.n:'';if(el.dataset.k!==key){el.dataset.k=key;el.innerHTML=cur?`<b>${lbEsc(cur.n)}</b>`:'';if(cur){el.classList.remove('in');void el.offsetWidth;el.classList.add('in');}}RPL.tk=cur?{n:cur.n,a:clamp(1.6-(t-cur.t),0,1)}:null;}
+const RFL={p:new THREE.Vector3(),l:new THREE.Vector3(),pt:0,v:new THREE.Vector3()};
+function rplFilmer(z){const d=deck.position,sd=Math.sin(RPL.yaw)>=0?1:-1,gy=d.y-(typeof REST!=='undefined'?REST:0);
+ const tx=RPT.x-1.8*z,ty=Math.max(gy+.24,RPT.y+.2)+.06*z,tz=RPT.z+sd*.42*z;   /* about a board and a half back, hip height on the desk, a little off to the side */
+ const jump=!RPL.fl||Math.abs(RPL.pt-RFL.pt)>.35||RPL.drag;const dt=Math.abs(RPL.pt-RFL.pt);RFL.pt=RPL.pt;
+ if(jump){RFL.p.set(tx,ty,tz);RFL.l.copy(RPT);RPL.fl=1;}
+ else{const kx=1-Math.exp(-dt*7),ky=1-Math.exp(-dt*3.2),kz=1-Math.exp(-dt*2.5);RFL.p.x+=(tx-RFL.p.x)*kx;RFL.p.y+=(ty-RFL.p.y)*ky;RFL.p.z+=(tz-RFL.p.z)*kz;   /* the filmer keeps pace but can't jump with you: height and side follow slowly */
+  RFL.p.x=Math.min(RFL.p.x,RPT.x-.55);const kl=1-Math.exp(-dt*12);RFL.l.x+=(RPT.x+.35-RFL.l.x)*kl;RFL.l.y+=(RPT.y-.02-RFL.l.y)*kl;RFL.l.z+=(RPT.z-RFL.l.z)*kl;}
+ const T=RPL.tm[0]+RPL.pt,sw=.012;cam.position.set(RFL.p.x+sw*.5*Math.sin(T*1.7),RFL.p.y+sw*Math.sin(T*2.3+1)+.006*Math.sin(T*5.1),RFL.p.z+sw*Math.sin(T*1.3+2));   /* handheld sway */
+ rplCol();cam.lookAt(RFL.l);cam.rotateZ(.035*Math.sin(T*.9)+.012*Math.sin(T*2.7));cam.fov=clamp(78/z,20,100);}
+{const st=document.createElement('style');st.textContent=`#rtk{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 27%);z-index:30;text-align:center;pointer-events:none;display:none}
+body.rpl #rtk{display:block}#rtk b{display:inline-block;max-width:88vw;padding:6px 14px 5px;font:400 clamp(22px,7vw,34px)/1.05 var(--disp,Impact);letter-spacing:.06em;text-transform:uppercase;color:#fff;
+ text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.45);background:linear-gradient(90deg,transparent,rgba(255,90,31,.85) 12%,rgba(255,90,31,.85) 88%,transparent);transform:skewX(-8deg)}
+#rtk.in b{animation:rtkIn 1.6s ease-out both}@keyframes rtkIn{0%{opacity:0;transform:skewX(-8deg) scale(.7)}10%{opacity:1;transform:skewX(-8deg) scale(1.06)}18%{transform:skewX(-8deg) scale(1)}80%{opacity:1}100%{opacity:0}}`;document.head.appendChild(st);
+ const d=document.createElement('div');d.id='rtk';document.body.appendChild(d);}
 function rplIdx(t){const T=RPL.tm;let lo=0,hi=T.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(T[m]<=t)lo=m;else hi=m-1;}return lo;}
 const RPV=new THREE.Vector3(),RPT=new THREE.Vector3();
 function rplApply(){const n=RPL.buf.length;if(n<2)return;const t=RPL.tm[0]+RPL.pt,i0=Math.min(n-2,rplIdx(t)),t0=RPL.tm[i0],t1=RPL.tm[i0+1],u=t1>t0?clamp((t-t0)/(t1-t0),0,1):0,A=RPL.buf[i0],B=RPL.buf[i0+1];let k=0;
  const L=j=>A[j]+(B[j]-A[j])*u,P=o=>{o.position.set(L(k),L(k+1),L(k+2));k+=3;},
   Q=o=>{const s=A[k]*B[k]+A[k+1]*B[k+1]+A[k+2]*B[k+2]+A[k+3]*B[k+3]<0?-1:1,q=j=>A[k+j]+(s*B[k+j]-A[k+j])*u;o.quaternion.set(q(0),q(1),q(2),q(3)).normalize();k+=4;};   /* the short way round, so a flip never spins backwards between samples */
- P(deck);Q(deck);Q(yawG);P(prG);Q(prG);Q(pitchG);P(flipG);Q(flipG);P(SHG);Q(SHG);FEET.forEach(f=>{P(f);Q(f);});P(cam);Q(cam);cam.fov=L(k);k++;deck.visible=L(k++)>.5;SHG.visible=L(k++)>.5;P(blob);blob.scale.set(L(k),L(k+1),1);blob.material.opacity=L(k+2);if(A.length>k+3)wheelSet(L(k+3));
+ P(deck);Q(deck);Q(yawG);P(prG);Q(prG);Q(pitchG);P(flipG);Q(flipG);P(SHG);Q(SHG);FEET.forEach(f=>{P(f);Q(f);});P(cam);Q(cam);cam.fov=L(k);k++;deck.visible=L(k++)>.5;SHG.visible=L(k++)>.5;P(blob);blob.scale.set(L(k),L(k+1),1);blob.material.opacity=L(k+2);if(A.length>k+3)wheelSet(L(k+3));k+=4;try{rplBkApply(A,B,u,k);}catch(e){}try{rplTk();}catch(e){}
  const d=deck.position;RPT.set(d.x,d.y+.12,d.z);const z=RPL.zm;
  if(RPL.cm===0){cam.fov=clamp(cam.fov/z,12,100);}
  else if(RPL.cm===1){const r=RPL.dist,cp=Math.cos(RPL.pit);cam.position.set(RPT.x-r*cp*Math.cos(RPL.yaw),RPT.y+r*Math.sin(RPL.pit),RPT.z+r*cp*Math.sin(RPL.yaw));rplCol();cam.lookAt(RPT);cam.fov=50;}
  else if(RPL.cm===2){const tr=RPL.tri;if(!tr||RPV.copy(tr).sub(RPT).length()>9||RPT.x-tr.x>2.5){const sd=Math.sin(RPL.yaw)>=0?1:-1;RPL.tri=new THREE.Vector3(RPT.x+5.2,d.y+.55,RPT.z+sd*2.4);}   /* the filmer steps ahead down the desk when you've passed */
   cam.position.copy(RPL.tri);rplCol();cam.lookAt(RPT);cam.fov=clamp(34/z,8,80);}
  else if(RPL.cm===3){const sd=Math.sin(RPL.yaw)>=0?1:-1;cam.position.set(RPT.x-2.1*z,RPT.y+.55*z,RPT.z+sd*.85*z);rplCol();cam.lookAt(RPT.x+.5,RPT.y,RPT.z);cam.fov=50;}
+ else if(RPL.cm===5){rplFilmer(z);}
  else{const sd=Math.sin(RPL.yaw)>=0?1:-1;cam.position.set(RPT.x+1.5*z,d.y-.02,RPT.z+sd*.4*z);rplCol();cam.lookAt(RPT.x,RPT.y-.05,RPT.z);cam.fov=56;}
  cam.updateProjectionMatrix();rplWorld(d.x,false);rplUI();}
 /* replay camera collision: the camera never sits inside a desk, a box, a wall or a rail, and nothing ends up between it and the rider - it slides in along
@@ -2968,11 +2999,11 @@ function rplCol(){const cp=cam.position,L0=RDIR.copy(cp).sub(RPT).length();if(L0
 function rplUI(){const D=rplDur()||1,pc=v=>(100*clamp(v/D,0,1)).toFixed(2)+'%';$('rbar').style.left=pc(RPL.in);$('rbar').style.width=(100*clamp((RPL.out-RPL.in)/D,0,1)).toFixed(2)+'%';
  $('rin').style.left=pc(RPL.in);$('rout').style.left=pc(RPL.out);$('rhead').style.left=pc(RPL.pt);const f=v=>v.toFixed(1);$('rtime').textContent=f(Math.max(0,RPL.pt-RPL.in))+' / '+f(RPL.out-RPL.in)+' s';}
 function rplStep(dt){if(!RPL.play||RPL.drag)return;RPL.pt+=dt*RPL.sp;if(RPL.pt>=RPL.out||RPL.pt<RPL.in){RPL.pt=RPL.in;RPL.tri=null;}}
-function rplStart(from){if(!G_RPL||rplDur()<1)return;RPL.on=true;const D=rplDur();RPL.out=D;RPL.in=Math.max(0,D-10);RPL.pt=RPL.in;RPL.play=true;RPL.tri=null;RPL.zm=1;RPL.cd=1e9;RPL.from=from;S.paused=true;skEnd(SK.L);skEnd(SK.R);
+function rplStart(from){if(!G_RPL||rplDur()<1)return;RPL.on=true;const D=rplDur();RPL.out=D;RPL.in=0;RPL.pt=RPL.in;RPL.play=true;RPL.tri=null;RPL.fl=null;RPL.cm=5;RPL.zm=1;RPL.cd=1e9;RPL.from=from;S.paused=true;skEnd(SK.L);skEnd(SK.R);
  $('optp').classList.remove('open','game');$('rplc').classList.remove('on');$('rpl').classList.add('on');document.body.classList.add('rpl');rplBtns();}   /* opens on the last 10 s; drag the left handle back for up to 45 s */
 function rplStop(){RPL.on=false;RPL.drag=0;$('rpl').classList.remove('on');document.body.classList.remove('rpl');cam.fov=FOV0;cam.updateProjectionMatrix();rplWorld(S.x,true);if(RPL.from==='pause'){S.paused=false;pauseOpen();}else S.paused=false;}
 function rplBtns(){$('rspd').textContent='SPEED '+({2:'2X',1:'1X',.5:'0.5X',.25:'0.25X'})[RPL.sp];$('rcam').textContent='CAM: '+RPL_CAMS[RPL.cm];$('rply').textContent=RPL.play?'❚❚ PAUSE':'▶ PLAY';$('rhint').style.opacity=RPL.cm===0?0:1;
- $('rhint').textContent=RPL.cm===1?'Drag to orbit 360° · Pinch to zoom · Double-tap to reset':'Pinch to zoom · Drag to orbit freely';}
+ $('rhint').textContent=RPL.cm===1?'Drag to orbit 360° · Pinch to zoom · Double-tap to reset':RPL.cm===5?'Filmer cam · Pinch to zoom · Drag to orbit freely':'Pinch to zoom · Drag to orbit freely';}
 /* touch on the replay: one finger swings the camera round the rider (any view becomes FREE from where it is), two fingers pinch the zoom */
 (()=>{const T=new Map();let pd=0,lastTap=0;const cvE=()=>R.domElement;
  const toFree=()=>{if(RPL.cm===1)return;const o=RPV.copy(cam.position).sub(RPT),r=Math.max(.4,o.length());RPL.dist=r;RPL.pit=Math.asin(clamp(o.y/r,-1,1));RPL.yaw=Math.atan2(o.z,-o.x);RPL.zm=1;RPL.cm=1;rplBtns();clipReset();};
@@ -3185,8 +3216,8 @@ function update__BX(dt){
  if(S.mode==='air'){const gq=gsurf(S.x);if(gq[3]!=='gap'){const nr=clamp(1-(S.h-REST-gq[0])/.55,0,1);pt+=(gq[2]-pt)*nr;}}   /* line the board up with a ramp as it comes down onto it */S.pitch+=(pt-S.pitch)*Math.min(1,(S.mode==='ground'?20:10)*dt);
  if(S.mode==='air'){S.popT+=dt;S.vy-=G*dt;S.h+=S.vy*dt;
   dkHold(dt);if(S.fa){S.fa.t+=dt;S.flip=S.fa.a0+(S.fa.a1-S.fa.a0)*styE(clamp(S.fa.t/S.fa.d,0,1));}
-  if(S.ya){S.ya.t+=dt;S.yaw=S.ya.a0+(S.ya.a1-S.ya.a0)*styY(clamp(S.ya.t/S.ya.d,0,1));}
-  if(S.bya){S.bya.t+=dt;S.by=S.bya.a0+(S.bya.a1-S.bya.a0)*ease(clamp(S.bya.t/S.bya.d,0,1));}
+  if(S.ya){S.ya.t+=dt;S.yaw=S.ya.a0+(S.ya.a1-S.ya.a0)*(S.ya.h!=null?hrm(clamp(S.ya.t/S.ya.d,0,1),S.ya.h):styY(clamp(S.ya.t/S.ya.d,0,1)));}
+  if(S.bya){S.bya.t+=dt;S.by=S.bya.a0+(S.bya.a1-S.bya.a0)*(S.bya.h!=null?hrm(clamp(S.bya.t/S.bya.d,0,1),S.bya.h):ease(clamp(S.bya.t/S.bya.d,0,1)));}
   if(S.pa){S.pa.t+=dt;S.pr=S.pa.a0+(S.pa.a1-S.pa.a0)*styE(clamp(S.pa.t/S.pa.d,0,1));}
   S.lean=S.td&&S.td.lean&&S.ya?SGN()*S.td.lean*Math.sin(Math.PI*clamp(S.ya.t/S.ya.d,0,1)):0;if(S.bya)S.lean+=.3*S.bsg*SPD()*Math.sin(Math.PI*clamp(S.bya.t/S.bya.d,0,1));
   S.cy=contact();let done=false;
@@ -3240,8 +3271,8 @@ function update__SK(dt){
  if(S.mode==='air'){const gq=gsurf(S.x);if(gq[3]!=='gap'){const nr=clamp(1-(S.h-REST-gq[0])/.55,0,1);pt+=(gq[2]-pt)*nr;}}   /* line the board up with a ramp as it comes down onto it */S.pitch+=(pt-S.pitch)*Math.min(1,(S.mode==='ground'?20:10)*dt);
  if(S.mode==='air'){S.popT+=dt;S.vy-=G*dt;S.h+=S.vy*dt;
   dkHold(dt);if(S.fa){S.fa.t+=dt;S.flip=S.fa.a0+(S.fa.a1-S.fa.a0)*styE(clamp(S.fa.t/S.fa.d,0,1));}
-  if(S.ya){S.ya.t+=dt;S.yaw=S.ya.a0+(S.ya.a1-S.ya.a0)*styY(clamp(S.ya.t/S.ya.d,0,1));}
-  if(S.bya){S.bya.t+=dt;S.by=S.bya.a0+(S.bya.a1-S.bya.a0)*ease(clamp(S.bya.t/S.bya.d,0,1));}
+  if(S.ya){S.ya.t+=dt;S.yaw=S.ya.a0+(S.ya.a1-S.ya.a0)*(S.ya.h!=null?hrm(clamp(S.ya.t/S.ya.d,0,1),S.ya.h):styY(clamp(S.ya.t/S.ya.d,0,1)));}
+  if(S.bya){S.bya.t+=dt;S.by=S.bya.a0+(S.bya.a1-S.bya.a0)*(S.bya.h!=null?hrm(clamp(S.bya.t/S.bya.d,0,1),S.bya.h):ease(clamp(S.bya.t/S.bya.d,0,1)));}
   if(S.pa){S.pa.t+=dt;S.pr=S.pa.a0+(S.pa.a1-S.pa.a0)*styE(clamp(S.pa.t/S.pa.d,0,1));}
   S.lean=S.td&&S.td.lean&&S.ya?SGN()*S.td.lean*Math.sin(Math.PI*clamp(S.ya.t/S.ya.d,0,1)):0;if(S.bya)S.lean+=.3*S.bsg*SPD()*Math.sin(Math.PI*clamp(S.bya.t/S.bya.d,0,1));
   S.cy=contact();let done=false;
@@ -3539,10 +3570,15 @@ function can360(sg){const td=S.td;if(S.mode!=='air'||S.b360||!td||airLeft()<.22)
  const a=S.b180?S.bya:S.ya;if(!a||!S.reArm)return false;return['o','n','bt','ft',undefined].includes(td.sc)&&!!to360(td.n);}   /* a fresh push (or flick) after the 180 = the second half */
 function to360__BX(n){return /(^|\s)180(\s|$)/.test(n)?n.replace(/(^|\s)180(?=\s|$)/,'$1360'):null;}
 function to360__SK(n){if(/ 180/.test(n))return n.replace(' 180',' 360');const m=n.match(/^(Nollie )?(Backside|Frontside) (Flip|Heelflip|Kickflip|Impossible)$/);return m?(m[1]||'')+(m[2]==='Backside'?'BS':'FS')+' 360 '+(m[3]==='Flip'?'Kickflip':m[3]):null;}
+/* v55 smooth 360s: the old second half started again from a standstill, so the bike or board stalled side-on in the middle of the spin and then had to rush
+   (sometimes still coming round as it landed). Now it carries on at the speed the first half was turning and eases out, always done before touchdown */
+const G_S360=true;function hrm(u,m){return m*(u*u*u-2*u*u+u)+(3*u*u-2*u*u*u);}
+function spinOn(o,a0,a1,E){const D=a1-a0,L=Math.max(.2,airLeft()-.06);let v=0;if(o&&o.d>0&&o.t<o.d){const u=clamp(o.t/o.d,0,1),e=.01,f=o.h!=null?(x=>hrm(x,o.h)):E;v=(o.a1-o.a0)*(f(Math.min(1,u+e))-f(Math.max(0,u-e)))/(Math.min(1,u+e)-Math.max(0,u-e))/o.d;}
+ if(!(v*D>0))return{a0,a1,t:0,d:clamp(airLeft()*.8,.2,L)};const d=clamp(1.7*Math.abs(D/v),.2,Math.max(.2,Math.min(L,.6)));return{a0,a1,t:0,d,h:clamp(v*d/D,0,2.8)};}
 function to360(){return(__VK==='sk'?to360__SK:to360__BX).apply(this,arguments);}
 function spin360(){const td=S.td,n=to360(td.n);if(!n)return;S.b360=true;const d=clamp(airLeft()*.8,.2,.5);   /* the second half-turn joins on to the first, so a 360 fits in a normal pop */
- if(S.b180){S.byT+=S.bsg*Math.PI*SPD();S.bya={a0:S.by,a1:S.byT,t:0,d};}
- else{const k=Math.sign(S.ya.a1-S.ya.a0)*Math.PI;S.yawT+=k;S.ryD=(S.ryD||0)+k;S.ya={a0:S.yaw,a1:S.yawT,t:0,d};}
+ if(S.b180){S.byT+=S.bsg*Math.PI*SPD();S.bya=G_S360?spinOn(S.bya,S.by,S.byT,ease):{a0:S.by,a1:S.byT,t:0,d};}
+ else{const k=Math.sign(S.ya.a1-S.ya.a0)*Math.PI;S.yawT+=k;S.ryD=(S.ryD||0)+k;S.ya=G_S360?spinOn(S.ya,S.yaw,S.yawT,styY):{a0:S.yaw,a1:S.yawT,t:0,d};}
  S.td=Object.assign({},td,{n,pts:td.pts+350});}
 /* revert: land, then flick the left stick sideways - the board scrubs round 180 on its wheels and you ride away the other way (keeps the combo alive) */
 /* skate-style grind transfer: pop out of a grind while holding the left stick toward another rail, ledge or bench and you hop across onto it.
@@ -5754,7 +5790,7 @@ const setOpen=()=>$('optp').classList.contains('game')||$('pause').classList.con
 $('pz').onclick=pauseOpen;$('presume').onclick=pauseClose;
 $('orpl').onclick=()=>{$('optp').classList.remove('open','game');rplStart('pause');};$('rplc').onclick=e=>{e.stopPropagation();rplStart('bail');};$('rx').onclick=rplStop;
 $('rspd').onclick=()=>{RPL.sp=RPL.sp===1?.5:RPL.sp===.5?.25:RPL.sp===.25?2:1;rplBtns();};
-$('rcam').onclick=()=>{RPL.cm=(RPL.cm+1)%RPL_CAMS.length;RPL.zm=1;RPL.tri=null;RPL.cd=1e9;rplBtns();};
+$('rcam').onclick=()=>{RPL.cm=(RPL.cm+1)%RPL_CAMS.length;RPL.zm=1;RPL.tri=null;RPL.fl=null;RPL.cd=1e9;rplBtns();};
 $('rply').onclick=()=>{RPL.play=!RPL.play;rplBtns();};
 /* the timeline: drag the playhead to scrub, drag the white handles to trim what loops and what a saved clip records */
 (()=>{const tt=$('rtt');let mode=null;const at=e=>{const r=tt.getBoundingClientRect();return clamp((e.clientX-r.left)/r.width,0,1)*rplDur();};
@@ -6339,7 +6375,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
  const mkVol=(id,lab,get,set)=>{const e=document.createElement('div');e.className='vrow';e.id=id;e.innerHTML='<span>'+lab+'</span><input type="range" min="0" max="100" step="1" aria-label="'+lab+'"><b></b>';
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
- const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (54)';
+ const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (55)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
@@ -6783,7 +6819,7 @@ function bk180(n,sg){const d=sg>0?'180':'Opposite 180';if(!n||/^(Bunny Hop|Nose 
 /* ---------- per-frame pose ---------- */
 const BKV={M:new THREE.Matrix4(),A:new THREE.Matrix4(),B:new THREE.Matrix4(),C:new THREE.Matrix4(),last:0};
 function bkPoseAmp(){const td=S.td;if(!td||!td.pose||S.mode!=='air')return 0;let al=0;try{al=airLeft();}catch(e){}const up=S.popT||0,u=clamp(up/Math.max(.05,up+al),0,1);return Math.pow(Math.max(0,Math.sin(Math.PI*u)),.7);}
-function bkSync(dt){if(__VK==='sk'||!BK.model)return;{const iv=bkIntro();if(iv!==BK.introOn){BK.introOn=iv;try{bkTint();}catch(e){}}}const I=BK.model.userData.I,sc=BK.model.scale.x,wb=sc,wr=I.wr*sc,ground=-REST;
+function bkSync(dt){if(__VK==='sk'||!BK.model)return;if(typeof RPL!=='undefined'&&RPL.on&&RPL.bkOn)return;   /* v55: in a replay the recorded bike pose, whip, bars and wheels play back instead */{const iv=bkIntro();if(iv!==BK.introOn){BK.introOn=iv;try{bkTint();}catch(e){}}}const I=BK.model.userData.I,sc=BK.model.scale.x,wb=sc,wr=I.wr*sc,ground=-REST;
  const f=flipG.rotation.x,a=pitchG.rotation.z;
  const bodyT=S.td&&(S.td.sc==='bt'||S.td.sc==='ft');
  let whip=(S.ya&&S.td&&S.td.y&&!bodyT&&S.mode!=='ground'&&S.mode!=='grind')?(S.yaw-S.ya.a0):0;const whipRaw=whip;
@@ -6791,7 +6827,7 @@ function bkSync(dt){if(__VK==='sk'||!BK.model)return;{const iv=bkIntro();if(iv!=
  if(inMenu&&!inShop&&typeof MS!=='undefined'&&MS.u>=0)whip=S.yaw-MS.y0;if(!isFinite(whip))whip=0;
  let myA=a,roll=f-(S.flip||0),px=0,py=ground+wr,yOff=0,zOff=0,bar=(S.flip||0);
  /* real riders pop first, then throw the bars or kick the whip as the bike levels out: the spin starts a beat after the pop and is caught on the same frame */
- if(!inShop&&!inMenu&&S.mode==='air'){const D=.075,rm=(v,kind)=>{if(!v||!v.d||v.t==null)return null;const d0=Math.min(kind==='b'&&I.scooter&&G_SCBARPK?.14:D,v.d*.3),u=clamp((v.t-d0)/Math.max(.05,v.d-d0),0,1);return v.a0+(v.a1-v.a0)*ease(u);};
+ if(!inShop&&!inMenu&&S.mode==='air'){const D=.075,rm=(v,kind)=>{if(!v||!v.d||v.t==null)return null;if(v.h!=null)return v.a0+(v.a1-v.a0)*hrm(clamp(v.t/v.d,0,1),v.h);const d0=Math.min(kind==='b'&&I.scooter&&G_SCBARPK?.14:D,v.d*.3),u=clamp((v.t-d0)/Math.max(.05,v.d-d0),0,1);return v.a0+(v.a1-v.a0)*ease(u);};
   const fb=rm(S.fa,'b');if(fb!=null&&!(inMenu)){roll=f-(S.flip||0);bar=fb;}
   if(whip&&S.ya){const wv=rm(S.ya);if(wv!=null)whip=wv-S.ya.a0;}}
  const whipV=(I.scooter&&!inMenu&&!inShop&&typeof bkScWhip==='function')?bkScWhip(whip):whip;if(I.scooter&&!inMenu&&!inShop&&typeof bkScBar==='function')bar=bkScBar(bar,whipV);   /* scooter: the deck whips the way the foot kicks it (the bars stay put either way) */
@@ -8125,6 +8161,15 @@ const BKP={q:new THREE.Quaternion(),z:new THREE.Vector3(0,0,1),pm:'ground',lt:-1
 var G_CLIP=true;
 const CLIP={rec:null,ch:[],busy:false,blob:null,type:'',dst:null};
 function clipMime(){for(const m of ['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm']){try{if(MediaRecorder.isTypeSupported(m))return m;}catch(e){}}return '';}
+/* v55: the saved clip is drawn through a second canvas so the trick names (and a small Desk Sessions tag) are burned into the video, exactly as the replay shows them */
+const G_CLIPTX=true;
+function clipCC(cv){const c=document.createElement('canvas');if(!c.captureStream)return null;const k=Math.min(1,1080/Math.max(1,cv.width));c.width=Math.round(cv.width*k/2)*2;c.height=Math.round(cv.height*k/2)*2;const g=c.getContext('2d');if(!g)return null;CLIP.cc={c,g};return c.captureStream(30);}
+function clipDraw(){const C=CLIP.cc;if(!C)return;const{c,g}=C,W=c.width,H=c.height;try{g.drawImage(R.domElement,0,0,W,H);}catch(e){return;}if(C.go){const f=C.go;C.go=null;setTimeout(f,0);}
+ const tk=RPL.tk;if(tk&&tk.a>0){const fs=Math.round(W*.09),y=H*.3;g.save();g.globalAlpha=Math.min(1,tk.a*2.5);g.font=`${fs}px Anton, Impact, sans-serif`;const t=tk.n.toUpperCase(),tw=Math.min(W*.86,g.measureText(t).width);
+  const gr=g.createLinearGradient(W/2-tw/2-fs,0,W/2+tw/2+fs,0);gr.addColorStop(0,'rgba(255,90,31,0)');gr.addColorStop(.12,'rgba(255,90,31,.85)');gr.addColorStop(.88,'rgba(255,90,31,.85)');gr.addColorStop(1,'rgba(255,90,31,0)');
+  g.setTransform(1,0,-.14,1,.14*y,0);g.fillStyle=gr;g.fillRect(W/2-tw/2-fs,y-fs*.95,tw+fs*2,fs*1.25);g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='rgba(0,0,0,.5)';g.fillText(t,W/2,y+fs*.04,W*.86);g.fillStyle='#fff';g.fillText(t,W/2,y-fs*.02,W*.86);g.restore();}
+ g.save();g.globalAlpha=.75;g.font=`${Math.round(W*.032)}px Anton, Impact, sans-serif`;g.textAlign='right';g.fillStyle='#fff';g.fillText('DESK SESSIONS',W*.95,H*.965);g.restore();}
+{const _r=R.render.bind(R);R.render=function(a,b){_r(a,b);try{if(CLIP.cc&&CLIP.busy&&R.getRenderTarget()===null)clipDraw();}catch(e){}};}
 function clipBtn(t){try{$('rclip').textContent=t;}catch(e){}}
 function clipName(){return 'desk-sessions-'+({sk:'skate',bmx:'bmx',sc:'scooter'}[VEH]||'clip')+'-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.'+(/mp4/.test(CLIP.type)?'mp4':'webm');}
 function clipShare(){/*ALL*/const blob=CLIP.blob;if(!blob)return;const type=CLIP.type,name=clipName();
@@ -8135,14 +8180,14 @@ function clipShare(){/*ALL*/const blob=CLIP.blob;if(!blob)return;const type=CLIP
 function clipStop(){/*ALL*/const r=CLIP.rec;if(r&&r.state!=='inactive')try{r.stop();}catch(e){}}
 function clipGo(){/*ALL*/if(!G_CLIP||!RPL.on)return;if(CLIP.busy){return;}if(CLIP.blob){clipShare();return;}
  const cv=R.domElement;if(!cv.captureStream||typeof MediaRecorder==='undefined'){toast('Clips not supported','on this device');return;}
- let st;try{st=cv.captureStream(30);}catch(e){toast('Clips not supported','on this device');return;}
+ let st;try{st=(G_CLIPTX&&clipCC(cv))||cv.captureStream(30);}catch(e){try{CLIP.cc=null;st=cv.captureStream(30);}catch(e2){toast('Clips not supported','on this device');return;}}
  const dst=AU.tap?AU.tap():null;if(dst)try{dst.stream.getAudioTracks().forEach(t=>st.addTrack(t));}catch(e){}
  const mime=clipMime();let rec;try{rec=new MediaRecorder(st,Object.assign({videoBitsPerSecond:6e6},mime?{mimeType:mime}:{}));}catch(e){try{rec=new MediaRecorder(st);}catch(e2){if(dst)AU.untap(dst);toast('Clips not supported','on this device');return;}}
  CLIP.busy=true;CLIP.ch=[];CLIP.rec=rec;CLIP.dst=dst;
  rec.ondataavailable=e=>{if(e.data&&e.data.size)CLIP.ch.push(e.data);};
- rec.onstop=()=>{if(CLIP.dst)AU.untap(CLIP.dst);CLIP.dst=null;try{st.getTracks().forEach(t=>t.stop());}catch(e){}CLIP.busy=false;RPL.clip=false;CLIP.type=(rec.mimeType||mime||'video/webm').split(';')[0];
-  CLIP.blob=CLIP.ch.length?new Blob(CLIP.ch,{type:CLIP.type}):null;clipBtn(CLIP.blob?'⇪ SHARE CLIP':'SAVE CLIP');if(CLIP.blob)toast('Clip ready','tap SHARE CLIP');};
- RPL.pt=RPL.in;RPL.play=true;RPL.tri=null;try{rplBtns();}catch(e){}RPL.clip=true;try{rec.start(250);}catch(e){CLIP.busy=false;RPL.clip=false;if(dst)AU.untap(dst);return;}clipBtn('● RECORDING');}
+ rec.onstop=()=>{CLIP.cc=null;if(CLIP.dst)AU.untap(CLIP.dst);CLIP.dst=null;try{st.getTracks().forEach(t=>t.stop());}catch(e){}CLIP.busy=false;RPL.clip=false;CLIP.type=(rec.mimeType||mime||'video/webm').split(';')[0];
+  CLIP.blob=CLIP.ch.length?new Blob(CLIP.ch,{type:CLIP.type}):null;clipBtn(CLIP.blob?'⇪ SAVE VIDEO':'SAVE CLIP');if(CLIP.blob)toast('Clip ready',window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.saveVideo?'tap SAVE VIDEO':'tap SAVE VIDEO, then Save Video');};
+ RPL.pt=RPL.in;RPL.play=true;RPL.tri=null;try{rplBtns();}catch(e){}RPL.clip=true;try{if(CLIP.cc)CLIP.cc.go=()=>{try{rec.start(250);}catch(e){}};else rec.start(250);}catch(e){CLIP.busy=false;RPL.clip=false;if(dst)AU.untap(dst);return;}clipBtn('● RECORDING');}
 /* the button sits in the replay bar; recording runs one full pass of the replay at the chosen speed, then stops by itself */
 try{const rb=document.querySelector('#rpl .rb'),x=$('rx');if(rb&&x&&!$('rclip')){const b=document.createElement('button');b.className='mb';b.id='rclip';b.type='button';b.textContent='SAVE CLIP';b.onclick=clipGo;rb.insertBefore(b,x);}}catch(e){}
 {const _rs=rplStep;rplStep=function(dt){/*ALL*/if(RPL.clip&&RPL.play&&!RPL.drag&&RPL.pt+dt*RPL.sp>=RPL.out){RPL.pt=RPL.out;clipStop();return;}return _rs.apply(this,arguments);};}
