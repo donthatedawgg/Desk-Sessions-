@@ -6391,7 +6391,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
  const mkVol=(id,lab,get,set)=>{const e=document.createElement('div');e.className='vrow';e.id=id;e.innerHTML='<span>'+lab+'</span><input type="range" min="0" max="100" step="1" aria-label="'+lab+'"><b></b>';
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
- const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (58)';
+ const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (59)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
@@ -8292,6 +8292,22 @@ function redShare(kind){const blob=CLIP.blob;if(!blob)return;const type=CLIP.typ
 {const _b=rplBtns;rplBtns=function(){const r=_b.apply(this,arguments);try{redSync();}catch(e){}return r;};}
 {const _u=rplUI;rplUI=function(){const r=_u.apply(this,arguments);try{redSync();}catch(e){}return r;};}
 {const _s=rplStart;rplStart=function(){try{redBuild();}catch(e){}const r=_s.apply(this,arguments);try{redSync();}catch(e){}return r;};}
+/* v59 REPLAY HAND-BACK: the replay writes straight into the rider's transforms, as quaternions. three.js turns a quaternion back into angles its own way:
+   a board facing fakie (a turn past 90 degrees) comes out as "flipped 180 on two other axes" - and the live game only ever rewrites the turn angle, so after a
+   replay those two hidden flips stayed: the board was drawn mirrored, turning the wrong way and sliding sideways ("drifting instead of turning").
+   Now everything the replay touches is saved, exactly as the game had it, when the replay opens and put back, as angles, when it closes. */
+const G_RPLSNAP=true;
+function rplSnapTake(){const L=[deck,yawG,prG,pitchG,flipG,SHG,...FEET,cam,blob];const sn={o:L.map(o=>({o,p:o.position.clone(),r:o.rotation.clone(),s:o.scale.clone(),v:o.visible})),fov:cam.fov,op:blob.material.opacity,wr:WROT.a,bk:null};
+ try{const P=rplBkParts();if(P){const U=BK.model.userData;sn.bk={m:P.map(o=>[o,o.matrix.clone()]),fw:U.fw.rotation.clone(),rw:U.rw.rotation.clone()};}}catch(e){}RPL.snap=sn;}
+function rplSnapPut(){const sn=RPL.snap;if(!sn)return;RPL.snap=null;for(const e of sn.o){e.o.position.copy(e.p);e.o.rotation.copy(e.r);e.o.scale.copy(e.s);e.o.visible=e.v;}
+ cam.fov=sn.fov;cam.updateProjectionMatrix();blob.material.opacity=sn.op;try{wheelSet(sn.wr);}catch(e){}
+ if(sn.bk){for(const[o,m]of sn.bk.m){o.matrix.copy(m);o.matrixWorldNeedsUpdate=true;}const U=BK.model.userData;U.fw.rotation.copy(sn.bk.fw);U.rw.rotation.copy(sn.bk.rw);}RPL.bkOn=false;
+ try{if(BGS)BGS.position.copy(cam.position);}catch(e){}}
+{const _s=rplStart;rplStart=function(){if(G_RPLSNAP&&!RPL.on&&rplDur()>=1)try{rplSnapTake();}catch(e){}return _s.apply(this,arguments);};}
+{const _x=rplStop;rplStop=function(){const r=_x.apply(this,arguments);if(G_RPLSNAP)try{rplSnapPut();}catch(e){}return r;};}
+/* v59: the background panorama is centred on the camera. In a replay it was centred on the paused game's camera (set before the replay moved the camera),
+   so further back in the 45 s the panorama slid off-centre - the background lagged, and the photo's dark floor patch swung up as a big black circle */
+{const _a=rplApply;rplApply=function(){const r=_a.apply(this,arguments);try{if(BGS)BGS.position.copy(cam.position);}catch(e){}return r;};}
 {const _x=rplStop;rplStop=function(){try{redClose();}catch(e){}return _x.apply(this,arguments);};}
 /* stories are 9:16: the clip canvas is 1080x1920 and the game frame fills it (cropped at the edges, never stretched) */
 {const _cc=clipCC;clipCC=function(cv){if(!G_RED)return _cc(cv);const c=document.createElement('canvas');if(!c.captureStream)return null;c.width=1080;c.height=1920;const g=c.getContext('2d');if(!g)return null;CLIP.cc={c,g,cover:true};return c.captureStream(30);};}
