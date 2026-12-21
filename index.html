@@ -3655,7 +3655,7 @@ cv.addEventListener('pointermove',e=>{const s=SK.L.id===e.pointerId?SK.L:SK.R.id
 const skAll=()=>{[SK.L,SK.R].forEach(s=>{if(s.id!==null)skEnd(s);});};
 ['touchend','touchcancel'].forEach(n=>document.addEventListener(n,e=>{if(!e.touches||e.touches.length===0)skAll();else if(e.touches.length===1&&SK.L.id!==null&&SK.R.id!==null){const t=e.touches[0];skEnd(t.clientX<innerWidth/2?SK.R:SK.L);}},{passive:true,capture:true}));
 addEventListener('blur',skAll);document.addEventListener('visibilitychange',()=>{if(document.hidden)skAll();});
-['touchmove','gesturestart','contextmenu'].forEach(n=>document.addEventListener(n,e=>{if(!(e.target.closest&&e.target.closest('#bkp,#hwp,#opts,#optp,#iap,#modep,#resp,#sxPanel')))e.preventDefault();},{passive:false}));
+['touchmove','gesturestart','contextmenu'].forEach(n=>document.addEventListener(n,e=>{if(!(e.target.closest&&e.target.closest('#bkp,#hwp,#opts,#optp,#iap,#modep,#resp,#sxPanel,#lbp')))e.preventDefault();},{passive:false}));
 
 /* ===== shop: deck graphics, wheels, trucks and grip, saved on this device ===== */
 const DART=[['Flick',null],
@@ -6079,6 +6079,7 @@ function wlbName(){const P=$('lbp');let w=$('wlbnm');if(w)w.remove();w=document.
   try{if(WLB.on())await WLB.rpc('ds_rename',{p_player:WLB.pid(),p_name:n});Object.values(WLB.c).forEach(d=>d.t=0);w.remove();try{AU.sfx('tick');}catch(_){}if(P.classList.contains('open'))lbUI3();}catch(_){M.textContent='Saved on this phone - it updates on the board next time you\'re online';setTimeout(()=>{w.remove();lbUI3();},1400);}};}
 window.addEventListener('online',()=>wlbFlush());setTimeout(()=>{try{wlbFlush();}catch(e){}},5000);
 (function(){const st=document.createElement('style');st.textContent=`
+#lbp.lb3 #lbg{min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #lbp.lb3 .lb3rk{position:relative;margin-top:2px;font:800 9px/1 var(--ui);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:rgba(244,239,230,.5);white-space:nowrap}
 #lbp.lb3 .lb3rk.on{font:400 15px/1 var(--disp);letter-spacing:.04em;color:#fff;padding:3px 8px 2px;border-radius:999px;background:rgba(255,90,31,.2);border:1px solid rgba(255,90,31,.55)}
 #lbp.lb3 .lb3rk.on small{font:700 8px/1 var(--ui);letter-spacing:.1em;color:rgba(244,239,230,.6)}
@@ -6338,7 +6339,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
  const mkVol=(id,lab,get,set)=>{const e=document.createElement('div');e.className='vrow';e.id=id;e.innerHTML='<span>'+lab+'</span><input type="range" min="0" max="100" step="1" aria-label="'+lab+'"><b></b>';
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
- const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (53)';
+ const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (54)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
