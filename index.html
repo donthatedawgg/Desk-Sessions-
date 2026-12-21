@@ -2861,7 +2861,7 @@ const NARW=.75,narrowTop=o=>{const t=topZ(o);return!!t&&t[1]-t[0]<NARW;};   /* v
 function manTop(o){const mh=manHeld();if(!mh||!(MANK.includes(o.kind)||MANBOTH.includes(o.kind)))return 0;if(!MANK.includes(o.kind)&&narrowTop(o))return 0;if(MANK.includes(o.kind))return G_MAN2?(manSoft()===mh||leftHeld()===mh?mh:0):mh;return leftHeld()===mh?mh:0;}   /* v196: on a pad the manual needs the soft half-tilt (or both sticks) - a full pull to pop again just rides it */   /* pads: right stick back = manual, forward = nose manual. Ledges and benches: both sticks = manual, right stick alone = 5-0 / nosegrind */
 /* a manual is named by the end of the board that's down: tail wheels = Manual, nose wheels = Nose Manual (after a shuvit the board is turned round, so the same stick can mean the other end) */
 const manEnd=d=>((d<0?1:-1)*Math.cos(S.yaw+S.by))>=0?'Manual':'Nose Manual';
-function startManual(d){if(S.man||S.bailT>0)return;MANU.t0=0;S.man={d,b:rnd(-.12,.12),v:0,t:0,ph:rnd(0,6)};MANU.used=true;const nm=manEnd(d);if(S.cp>0)S.mult=Math.min(S.mult+1,8);
+function startManual(d){if(S.man||S.bailT>0||S.mode==='grind')return;if(G_GMAN&&SK.R.id!==null&&(S.lgT||0)>(S.trkAt||0)&&(SK.R.t0||0)<S.lgT)return;   /* v52: the stick you held for a 5-0 or nosegrind never turns into a manual when you roll off the end - let go and hold it again */MANU.t0=0;S.man={d,b:rnd(-.12,.12),v:0,t:0,ph:rnd(0,6)};MANU.used=true;const nm=manEnd(d);if(S.cp>0)S.mult=Math.min(S.mult+1,8);
  ev('manual');S.gn=nm;S.gr=nm==='Manual'?90:110;S.gp=0;S.ge=feed((REV()?'Fakie ':'')+nm,0,true,true);mark(nm);BAL.classList.add('on');}
 /* no manuals from a standing roll: only in a line - just after you land a pop or come off a grind, or straight out of another manual */
 function manWin(){const n=performance.now();return n-(S.manEndT||-1e9)<700;}   /* v210: rolling on flat never starts a manual, not even right after a landing (pulling back to load the next trick kept turning into a manual): you get into one by holding it as you land a pop or come off a grind, on a manual pad, or straight out of another manual */
@@ -2889,7 +2889,7 @@ function manStep__SK(dt){rgArmStep();const h=manHeld();{const hs=manSoft();if(hs
  const now=performance.now();if(!MANU.t0)MANU.t0=now;else if(now-MANU.t0>=60)startManual(h);}
 function manStep(){return(__VK==='sk'?manStep__SK:manStep__BX).apply(this,arguments);}
 const G_RGARM=true;function rgArm(){if(!G_RGARM||MENU)return;const R=SK.R;if(R.id===null){RG.done=false;RG.on=false;RG.cross=false;return;}const x=R.x,y=R.y,r=Math.hypot(x,y);if(r<.2){RG.done=false;RG.on=false;RG.cross=false;return;}const a=Math.atan2(y,x),uy=y/r;Object.assign(RG,{on:true,done:false,t0:performance.now(),g0:false,c0:true,cross:false,a,la:a,laF:1,sw:0,y0:uy,y1:uy,rp:Math.max(r,.62),fr:0,fx:0,fy:0,m1:wrapA(a+HP)*DEG,m2:wrapA(a-HP)*DEG});}   /* v197: the stick you're holding for the grind or manual becomes the wind-up - flick it through the middle and you pop out with that trick (no need to let go first) */
-function startGrind(g,b){ev('grind',{n:g[0]});S.gtT=0;S.gn=gName(g);S.gg=g;S.gr=g[1];S.gp=b;S.cp+=b;S.ge=feed((REV()?(S.st==='switch'?'Switch ':'Fakie '):'')+S.gn,b,true,true);mark(g[0]);}
+var G_GMAN=true;function startGrind(g,b){if(S.man){S.man=null;MANU.t0=0;}BAL.classList.remove('on');ev('grind',{n:g[0]});S.gtT=0;S.gn=gName(g);S.gg=g;S.gr=g[1];S.gp=b;S.cp+=b;S.ge=feed((REV()?(S.st==='switch'?'Switch ':'Fakie '):'')+S.gn,b,true,true);mark(g[0]);}
 function leaveGrind(){S.lgT=performance.now();if(S.dkg){S.dk=S.dkg==='d'?Math.sign(S.dk||1)*TAU:0;S.dkg=null;}   /* out of a darkslide the board rolls the rest of the way over; out of a primo it drops back flat */if(S.gg&&S.gtT)ev('grindT',{v:S.gtT});if(S.gg&&S.gtT>=.3&&S.mode!=='bail')multUp();S.gtT=0;if(S.ge){const d=S.ge;d.classList.remove('live');setTimeout(()=>d.remove(),3700);S.ge=null;}S.gn='';S.gg=null;}
 /* left stick bump: hop off the side of the rail and keep the combo alive */
 function bump(dir){const o=S.on;leaveGrind();S.mode='air';S.on=null;S.noRail=o;S.bz=dir*.32;S.vy=3.2;S.popT=0;S.popAt=S.trkAt=performance.now();S.td=null;S.b180=false;S.pop1=false;S.fa=null;S.flip=S.flipT=0;
@@ -3027,7 +3027,7 @@ function pop__SK(pw,nol){coyote();if(S.bailT>0||S.mode==='air')return;S.gapK=1;h
  S.yaw%=TAU;S.yawT=Math.round(S.yaw/Math.PI)*Math.PI;S.ya=Math.abs(S.yawT-S.yaw)>.02?{a0:S.yaw,a1:S.yawT,t:0,d:.25}:null;S.flip=S.flipT=0;S.fa=null;S.pr=S.prT=0;S.pa=null;}
 function pop(){return(__VK==='sk'?pop__SK:pop__BX).apply(this,arguments);}
 /* start the spins of a trick: the flip, the shuvit and the impossible each run on their own timeline and finish before you land */
-const G_TRK2=true;   /* v194: flips and spins use more of the air (about 3/4 of it, finishing just before you touch down) so they read clean instead of rushed on the lower pop settings, and a flick still counts a little later in the jump */
+const G_TRK2=true,G_SPD52=true;   /* v52: one timing for every style; 360 flips and doubles get a little more of the jump; body 180s no longer whip round */   /* v194: flips and spins use more of the air (about 3/4 of it, finishing just before you touch down) so they read clean instead of rushed on the lower pop settings, and a flick still counts a little later in the jump */
 function applyTrick__BX(td,skipYaw){const tr=airLeft();
  if((td.f||td.im)&&tr<(G_TRK2?.21:.28)){toast('Too late','',true);return;}
  const late=td.late?tr*.38:0,rot=Math.max(Math.abs(td.f||0),Math.abs(td.y||0)/2,Math.abs(td.im||0),1),dur=G_TRK2?Math.max(.2,Math.min(tr-late-.07,clamp(Math.min(tr-late-.07,(tr-late)*.74),.26+.06*(rot-1),.42+.1*(rot-1))*STQ().dk)):clamp((tr-late)*.66,.24+.06*(rot-1),.4+.1*(rot-1)),d0=(S.popT<.1?.04:0)+late;S.td=td;
@@ -3036,7 +3036,7 @@ function applyTrick__BX(td,skipYaw){const tr=airLeft();
  if(td.im){const fr=Math.cos(S.yaw+S.by-S.ry)>=0?1:-1,wb=td.im>0&&!td.nol;S.prT=S.pr+td.im*(td.nol?-1:1)*fr*TAU;S.ppx=td.dol?0:(wb?-.3:.3)*fr*(BOARD.L/.46);S.pa={a0:S.pr,a1:S.prT,t:-d0,d:dur};}   /* impossible: the nose flips up and back over while the tail sweeps under the back foot; front-foot and nollie impossibles wrap the front foot. Measured against the rider, so a board turned round still wraps the right foot */}
 function applyTrick__SK(td,skipYaw){const tr=airLeft();
  if((td.f||td.im)&&tr<(G_TRK2?.21:.28)){toast('Too late','',true);return;}
- const late=td.late?tr*.38:0,rot=Math.max(Math.abs(td.f||0),Math.abs(td.y||0)/2,Math.abs(td.im||0),1),dur=G_TRK2?Math.max(.2,Math.min(tr-late-.07,clamp(Math.min(tr-late-.07,(tr-late)*.74),.26+.06*(rot-1),.42+.1*(rot-1))*STQ().dk)):clamp((tr-late)*.66,.24+.06*(rot-1),.4+.1*(rot-1)),d0=(S.popT<.1?.04:0)+late;S.td=td;
+ const late=td.late?tr*.38:0,rot=Math.max(Math.abs(td.f||0),Math.abs(td.y||0)/2,Math.abs(td.im||0),1)+(G_SPD52&&td.f&&Math.abs(td.y||0)>=2?.35:0),dur=G_SPD52?Math.max(.2,Math.min(tr-late-.06,clamp((tr-late)*(.76+.04*(rot-1)),.3+.08*(rot-1),.46+.12*(rot-1)))):G_TRK2?Math.max(.2,Math.min(tr-late-.07,clamp(Math.min(tr-late-.07,(tr-late)*.74),.26+.06*(rot-1),.42+.1*(rot-1))*STQ().dk)):clamp((tr-late)*.66,.24+.06*(rot-1),.4+.1*(rot-1)),d0=(S.popT<.1?.04:0)+late;S.td=td;
  if(td.f){S.flipT=S.flip+td.f*TAU*SGR()*BFS();S.fa={a0:S.flip,a1:S.flipT,t:-d0,d:dur};}
  if(td.y&&!skipYaw){S.yawT+=td.y*Math.PI*SGN()*(S.st==='switch'?-1:1);S.ya={a0:S.yaw,a1:S.yawT,t:-d0,d:dur};if(td.sc==='bt'||td.sc==='ft')S.ryD=td.y*Math.PI*SGN()*(S.st==='switch'?-1:1);}   /* v81: shuvits spin rider-relative like flips and body 180s: riding switch or fakie the board turns the mirror way, so a switch bigspin really is board and body turning together */
  if(td.im){const fr=Math.cos(S.yaw+S.by-S.ry)>=0?1:-1,wb=td.im>0&&!td.nol;S.prT=S.pr+td.im*(td.nol?-1:1)*fr*TAU;S.ppx=td.dol?0:(wb?-.3:.3)*fr*(BOARD.L/.46);S.pa={a0:S.pr,a1:S.prT,t:-d0,d:dur};}   /* impossible: the nose flips up and back over while the tail sweeps under the back foot; front-foot and nollie impossibles wrap the front foot. Measured against the rider, so a board turned round still wraps the right foot */}
@@ -3286,12 +3286,15 @@ const STE=t=>t*t*t*(t*(6*t-15)+10);
 const STY={
  std:{n:'Standard',d:'Clean, natural, balanced.',fe:u=>STE(u),ye:u=>STE(u),dk:1,lift:.02,nose:0,wide:0,roll:0,zd:0,sq:1,shk:0,ft:{L:1,dy:1,dz:1,r:1},lean:1,steer:1,sway:0,
   sp:1,ta:0,man:1,msw:0,gw:1,gsw:0,bs:{p:0,fs:1},set:{a:0,f:0,d:1}},
- og:{n:'OG',d:'Classic style. Old-school feel.',fe:u=>STE(Math.min(1,u/.8)),ye:u=>STE(Math.min(1,u/.68)),dk:1,lift:.12,nose:.45,wide:0,roll:0,zd:0,sq:.6,shk:0,ft:{L:1.4,dy:1.6,dz:.7,r:.6},lean:.6,steer:.9,sway:0,
+ og:{n:'OG',d:'Classic style. Old-school feel.',fe:u=>u*u*(3-2*u),ye:u=>Math.pow(u*u*(3-2*u),.85),dk:1,lift:.03,nose:.45,wide:0,roll:0,zd:0,sq:.6,shk:0,ft:{L:1.4,dy:1.6,dz:.7,r:.6},lean:.6,steer:.9,sway:0,
   sp:.92,ta:-.07,man:1.35,msw:0,gw:1.2,gsw:0,bs:{p:.13,fs:1.25},set:{a:.018,f:10,d:11}},
- agg:{n:'Aggressive',d:'Hard hits. Powerful movement.',fe:u=>{const v=Math.min(1,u/.6);return 1-Math.pow(1-v,3);},ye:u=>{const v=Math.min(1,u/.62);return 1-Math.pow(1-v,3);},dk:.8,lift:0,nose:.12,wide:0,roll:0,zd:0,sq:1.9,shk:.35,ft:{L:.85,dy:.8,dz:1,r:1},lean:1.25,steer:1.3,sway:0,
+ agg:{n:'Aggressive',d:'Hard hits. Powerful movement.',fe:u=>.5*(1-(1-u)*(1-u))+.5*STE(u),ye:u=>.5*(1-(1-u)*(1-u))+.5*STE(u),dk:1,lift:.07,nose:.12,wide:0,roll:0,zd:0,sq:1.9,shk:.35,ft:{L:.85,dy:.8,dz:1,r:1},lean:1.25,steer:1.3,sway:0,
   sp:1.08,ta:.05,man:1.15,msw:0,gw:1.45,gsw:0,bs:{p:0,fs:1.12},set:{a:.03,f:15,d:9}},
- loose:{n:'Loose',d:'Relaxed movement. Effortless style.',fe:u=>STE(Math.min(1,u/.88)),ye:u=>Math.pow(STE(u),1.35),dk:1,lift:.04,nose:-.06,wide:.24,roll:.2,zd:.05,sq:1.05,shk:0,ft:{L:1.1,dy:1,dz:1.3,r:1.2},lean:1.5,steer:.8,sway:.035,
+ loose:{n:'Loose',d:'Relaxed movement. Effortless style.',fe:u=>(1-Math.cos(Math.PI*u))/2,ye:u=>Math.pow(STE(u),1.15),dk:1,lift:.04,nose:-.06,wide:.24,roll:.2,zd:.05,sq:1.05,shk:0,ft:{L:1.1,dy:1,dz:1.3,r:1.2},lean:1.5,steer:.8,sway:.035,
   sp:1.04,ta:.14,man:.9,msw:.06,gw:.8,gsw:.03,bs:{p:-.04,fs:1.05},set:{a:.045,f:5,d:4}}};
+/* v52: every style now spins the board over exactly the same time - no style is faster or slower. Standard = clean smooth turn; OG = an even, steady old-school
+   turn with the board kept low and flipped out in front (nose up, upright body, wide stance); Aggressive = a hard snap off the flick that settles into a firm catch,
+   board pulled high up to the knees, then a stomped landing; Loose = a lazy even turn with the shuvit coming round late, legs open and the board floating off to the side */
 /* v197 STEEZ PROFILES - one shared trick system, four looks. fe = how the flip turns, ye = how the shuvit / scoop turns (OG scoops first, Loose lets the
    shuv come round late after the flip), lift/nose/wide/roll = board pop shape, ft = flick-foot movement, sp/ta = stance width and toe angle,
    man/msw = manual lift and sway, gw/gsw = grind weight and sway, bs = boardslide pose, set = how the board settles after a landing */
@@ -3400,7 +3403,7 @@ var PEND=null;const G_GLOCK=true;function fire__BX(fam,sh,fl,pw){RG.done=true;if
  else if(!fl&&(bd==='i'||bd==='f'||bd==='d'))f=bd;
  const td=TT[sc+'|'+f]||TT[sc+'|'+fl]||TT[sc+'|'];if(!td)return;const dbw=SK.R.id!==null&&(sc==='o'||sc==='n')&&(td.fl==='k'||td.fl==='h');doTrick(td,pw,false);
  if(dbw&&S.mode==='air'){const t=performance.now();FT={td,c:t,t0:null,mv:0,lx:9,ly:9,pk:0,pa:0,sw:0,a:null,dip:false,mn:9,dd:0,dn:0,dbl:false,shv:false,sd:1,sg:Math.sign((RG.fx||1)*(RG.fy||1))||1};}}
-function fire__SK(fam,sh,fl,pw){RG.done=true;if(S.paused||S.bailT>0)return;coyote();if(S.mode==='air'){if(!G_SAFEPOP||airLeft()<.25)PEND={fam,sh,fl,pw,t:performance.now()};return;}
+function fire__SK(fam,sh,fl,pw){RG.done=true;if(S.paused||S.bailT>0)return;coyote();if(S.mode==='air'&&!sh&&fl&&dblTry(fl,fam==='n'?-1:1))return;if(S.mode==='air'){if(!G_SAFEPOP||airLeft()<.25)PEND={fam,sh,fl,pw,t:performance.now()};return;}
  if(G_GLOCK&&!MENU&&!RG.cross){const t0=RG.t0||0;if(S.mode==='grind'||(S.lgT&&t0<S.lgT))return;}   /* v187: the right stick picks your grind, so on a rail (and with a stick still held from the rail after you roll off) letting go or rolling the stick round never pops you - only a real flick through the middle pops out */const bd=S.mode==='grind'?'':bodyOf();   /* heading into a ledge, the held stick is your grind */let sc=fam,f=fl;if(sh&&(fam==='n'||REV()))sh=-sh;   /* nollie gestures start at the nose and fakie/switch ride facing the other way: the shuvit side is read so the board follows your thumb */
  if(sh)sc=(fam==='n'?'n':'')+(sh>0?'bs':'fs')+(Math.abs(sh)>1?'3':'');
  else if(fam==='o'&&(bd==='bt'||bd==='ft'))sc=bd;
@@ -3415,16 +3418,19 @@ var FT=null,MANU={t0:0,used:false,mx:0};
 function ftStep(x,y,now){const f=FT;if(!f)return;if(f.t0===null)f.t0=f.mv=now;const r=Math.hypot(x,y),a=Math.atan2(y,x);
  if(Math.hypot(x-f.lx,y-f.ly)>.04){f.mv=now;f.lx=x;f.ly=y;}
  if(!f.dip&&r>=f.pk){f.pk=r;f.pa=a;}
- if(r>=.5&&f.pk>=.8){if(f.a!==null)f.sw+=wrapA(a-f.a)*DEG;f.a=a;}else f.a=null;
+ if(r>=.5&&f.pk>=(G_DBL2?.7:.8)){if(f.a!==null)f.sw+=wrapA(a-f.a)*DEG;f.a=a;}else f.a=null;
  if(r<f.pk-.05){f.dd+=f.sg*(Math.cos(f.pa)*y-Math.sin(f.pa)*x);f.dn++;}
  if(f.pk>=.7&&r<=f.pk-.22){f.dip=true;f.mn=Math.min(f.mn,r);}
- if(f.dip&&f.mn>=.2&&r>=Math.max(.7,f.pk-.1)&&Math.abs(wrapA(a-f.pa))<.7&&Math.abs(f.sw)<90)f.dbl=true;
- if(Math.abs(f.sw)>=(f.shv?110:130)||f.dbl||(f.dip&&r<.2)||now-f.t0>330||now-f.mv>140)ftEnd();}
+ if(f.dip&&(G_DBL2||f.mn>=.2)&&r>=Math.max(G_DBL2?.62:.7,f.pk-(G_DBL2?.2:.1))&&Math.abs(wrapA(a-f.pa))<(G_DBL2?.9:.7)&&Math.abs(f.sw)<90)f.dbl=true;
+ if(Math.abs(f.sw)>=(f.shv?110:130)||f.dbl||(!G_DBL2&&f.dip&&r<.2)||now-f.t0>(G_DBL2?520:330)||now-f.mv>(G_DBL2?240:140))ftEnd();}
+/* v52 double flips: after a kickflip or heelflip, pump the thumb back and out again the same way (it can come all the way back to the middle), or flick the
+   same flip again a moment later - either one turns it into a double, as long as there's enough air left to spin it round */
+var G_DBL2=true;function dblTry(fl,up){if(!G_DBL2||__VK!=='sk'||S.mode!=='air'||!S.td||FT||S.popT>.5||airLeft()<.22)return false;const td=S.td;if(td.f!==1&&td.f!==-1||td.y||td.im||(td.sc!=='o'&&td.sc!=='n')||td.fl!==fl||(up!=null&&(td.nol?up>0:up<0)))return false;FT={td,dbl:true};ftEnd();return true;}
 function ftEnd__BX(){const f=FT;if(!f)return;FT=null;if(!f.dbl||S.mode!=='air'||!S.td)return;const td=f.td,nt=TT[(td.nol?'n':'o')+'|'+td.fl+'2'];if(!nt)return;   /* pulsed out a second time: the flip already spinning gets one more turn */
  if(S.fa&&typeof SGR==='function'){S.flipT+=(nt.f-td.f)*TAU*SGR()*BFS();S.fa={a0:S.flip,a1:S.flipT,t:0,d:clamp(airLeft()*.72,.22,.5)};}
  const b=S.b180;S.td=Object.assign({},nt);if(b){const t2=AIR[nt.n+'|'+S.bsg];S.td=t2?Object.assign({},t2,{y:0}):Object.assign({},nt,{n:bk180(nt.n,S.bsg),pts:nt.pts+250});}}
 function ftEnd__SK(){const f=FT;if(!f)return;FT=null;if(!f.dbl||S.mode!=='air'||!S.td)return;const td=f.td,nt=TT[(td.nol?'n':'o')+'|'+td.fl+'2'];if(!nt)return;   /* pulsed out a second time: the flip already spinning gets one more turn */
- if(S.fa&&typeof SGR==='function'){S.flipT+=(nt.f-td.f)*TAU*SGR()*BFS();S.fa={a0:S.flip,a1:S.flipT,t:0,d:clamp(airLeft()*.72,.22,.5)};}
+ if(S.fa&&typeof SGR==='function'){S.flipT+=(nt.f-td.f)*TAU*SGR()*BFS();S.fa={a0:S.flip,a1:S.flipT,t:0,d:G_SPD52?clamp(airLeft()*.8,.26,.55):clamp(airLeft()*.72,.22,.5)};}
  const b=S.b180;S.td=Object.assign({},nt);if(b){const t2=AIR[nt.n+'|'+S.bsg];S.td=t2?Object.assign({},t2,{y:0}):Object.assign({},nt,{n:(nt.nol?'Nollie ':'')+(S.bsg>0?'BS':'FS')+' 180 '+nt.n.replace('Nollie ',''),pts:nt.pts+250});}}
 function ftEnd(){return(__VK==='sk'?ftEnd__SK:ftEnd__BX).apply(this,arguments);}
 /* load at the rim, then either roll around the edge (shuvit) or flick through the middle (ollie / flips, with the last rim spot as the hook) */
@@ -3466,7 +3472,7 @@ function flick(fl){if(S.paused||S.bailT>0||S.mode!=='air')return;if(S.td&&(S.td.
 function rf(x,y,rel,now){const r=Math.hypot(x,y);if(!rel&&r<.3)RF.arm=now;
  if(!rel&&r>=.7){if(!RF.t0&&S.mode==='air'&&RF.arm>S.popAt){RF.t0=now;RF.peak=null;RF.held=false;RF.s1=0;}if(RF.t0){if(!RF.peak||r>RF.peak.r)RF.peak={x,y,r};if(now-RF.t0>380)RF.held=true;
   }}
- else if((rel||r<.4)&&RF.t0){if(!RF.held&&!RF.s1&&RF.peak){if(Math.abs(RF.peak.y)>=Math.abs(RF.peak.x)*.62)flick(flipOf(RF.peak));}RF.t0=0;RF.peak=null;RF.held=false;}}
+ else if((rel||r<.4)&&RF.t0){if(!RF.held&&!RF.s1&&RF.peak){if(Math.abs(RF.peak.y)>=Math.abs(RF.peak.x)*.62&&!dblTry(flipOf(RF.peak),RF.peak.y))flick(flipOf(RF.peak));}RF.t0=0;RF.peak=null;RF.held=false;}}
 /* skate-style late flips on top of any flip: once the first flip has come round, flick again for a late kickflip or heelflip (kickflip late flip, tre late heel...) */
 function lateAdd__BX(fl){const t=S.td;if(!t||t.lt||!(fl==='k'||fl==='h'))return;if((S.fa&&S.fa.t<S.fa.d)||(S.pa&&S.pa.t<S.pa.d))return;const tr=airLeft();if(tr<.3)return;
  S.flipT=S.flip+(fl==='k'?1:-1)*TAU*SGR()*BFS();S.fa={a0:S.flip,a1:S.flipT,t:0,d:clamp(tr*.62,.22,.36)};S.td=Object.assign({},t,{n:t.n+' Late '+(fl==='k'?'Barspin':'Opp Barspin'),pts:t.pts+400,lt:1});}
@@ -3590,10 +3596,10 @@ function grindAhead(){S.gAhO=null;if(MENU)return false;if(S.near){S.gAhO=S.nearO
   reach=air?Math.max(.5,S.speed*airLeft()+.5):S.speed*.66+1.1;
  for(const o of obs)if(o.grind&&o!==S.noRail&&o.x1>S.x-.1&&o.x0<S.x+reach&&gin(o,.14)&&(air?o.top<S.h+up:o.top>gh+.02)&&o.top-gh<up+.12&&!MANK.includes(o.kind)&&!(MANBOTH.includes(o.kind)&&manTop(o))&&gEdge(o)!==false){S.gAhO=o;return true;}return false;}
 /* body 180 in the air: its own rotation channel, so it stacks on flips and shuvits. Plain ollie/flip keep their real names (Backside 180, Frontside Flip...) */
-function air180__BX(sg){S.b180=true;S.bsg=sg;S.byT=S.by+sg*Math.PI*SPD();   /* backside / frontside are the rider's own turn, rolling forward or fakie (skate 3) */S.bya={a0:S.by,a1:S.byT,t:0,d:clamp(airLeft()*.55,.2,.36)};   /* v63: a crisper turn - it used to drift round over most of the jump */const td=S.td,d=sg>0?'Backside':'Frontside';
+function air180__BX(sg){S.b180=true;S.bsg=sg;S.byT=S.by+sg*Math.PI*SPD();   /* backside / frontside are the rider's own turn, rolling forward or fakie (skate 3) */S.bya={a0:S.by,a1:S.byT,t:0,d:G_SPD52?clamp(airLeft()*.78,.3,.5):clamp(airLeft()*.55,.2,.36)};if(G_SPD52&&S.ya&&S.ya.t>0&&S.ya.t<S.ya.d){const u=S.ya.t/S.ya.d,D=S.bya.d/Math.max(.05,1-u);if(D>S.ya.d){S.ya.t=u*D;S.ya.d=D;}}   /* v63: a crisper turn - it used to drift round over most of the jump */const td=S.td,d=sg>0?'Backside':'Frontside';
  if(!td){S.td={n:sg>0?'180':'Opposite 180',pts:250};return;}
  const t2=AIR[td.n+'|'+sg]||(td.sc==='o'?TT[(sg>0?'bt':'ft')+'|'+td.fl]:null);S.td=t2?Object.assign({},t2,{y:0}):Object.assign({},td,{n:bk180(td.n,sg),pts:td.pts+250});}
-function air180__SK(sg){S.b180=true;S.bsg=sg;S.byT=S.by+sg*Math.PI*SPD();   /* backside / frontside are the rider's own turn, rolling forward or fakie (skate 3) */S.bya={a0:S.by,a1:S.byT,t:0,d:clamp(airLeft()*.55,.2,.36)};   /* v63: a crisper turn - it used to drift round over most of the jump */const sgN=S.st==='switch'?-sg:sg,td=S.td,d=sgN>0?'Backside':'Frontside';   /* the turn is the way you push; switch names it the mirror way */
+function air180__SK(sg){S.b180=true;S.bsg=sg;S.byT=S.by+sg*Math.PI*SPD();   /* backside / frontside are the rider's own turn, rolling forward or fakie (skate 3) */S.bya={a0:S.by,a1:S.byT,t:0,d:G_SPD52?clamp(airLeft()*.78,.3,.5):clamp(airLeft()*.55,.2,.36)};if(G_SPD52&&S.ya&&S.ya.t>0&&S.ya.t<S.ya.d){const u=S.ya.t/S.ya.d,D=S.bya.d/Math.max(.05,1-u);if(D>S.ya.d){S.ya.t=u*D;S.ya.d=D;}}   /* v52: the body turn takes most of the jump, and a shuvit already going (bigspin, bigflip) is stretched to finish with it - same spot, just slower - so the board comes round 360 in one smooth motion instead of whipping */   /* v63: a crisper turn - it used to drift round over most of the jump */const sgN=S.st==='switch'?-sg:sg,td=S.td,d=sgN>0?'Backside':'Frontside';   /* the turn is the way you push; switch names it the mirror way */
  if(!td){S.td={n:d+' 180',pts:250};return;}
  const t2=AIR[td.n+'|'+sgN]||(td.sc==='o'?TT[(sgN>0?'bt':'ft')+'|'+td.fl]:null);S.td=t2?Object.assign({},t2,{y:0}):Object.assign({},td,{n:(td.nol&&!td.fl&&!td.y?'Nollie '+d+' 180':(td.nol?'Nollie ':'')+(sgN>0?'BS':'FS')+' 180 '+td.n.replace('Nollie ','')),pts:td.pts+250});}
 function air180(){return(__VK==='sk'?air180__SK:air180__BX).apply(this,arguments);}
@@ -6213,7 +6219,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
  const mkVol=(id,lab,get,set)=>{const e=document.createElement('div');e.className='vrow';e.id=id;e.innerHTML='<span>'+lab+'</span><input type="range" min="0" max="100" step="1" aria-label="'+lab+'"><b></b>';
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
- const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (51)';
+ const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (52)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
