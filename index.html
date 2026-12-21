@@ -24,7 +24,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #rpl .rl::after{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:#fff;margin-left:10px;vertical-align:middle;animation:rpb 1s steps(2) infinite}@keyframes rpb{50%{opacity:0}}
 #rpl .rb{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;gap:10px;justify-content:center;pointer-events:auto;flex-wrap:wrap;padding:0 16px}
 #rpl .rb .mb{width:auto!important;flex:0 0 auto;min-height:0!important;height:auto!important;padding:9px 16px!important;font-size:15px!important;margin:0!important}
-#rpl .rt{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);height:4px;background:rgba(255,255,255,.25)}#rpl .rt i{display:block;height:100%;width:0;background:var(--org)}
+#rpl .rtl{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 128px);display:flex;align-items:center;gap:10px;pointer-events:auto}#rpl .rtt{position:relative;flex:1;height:34px;touch-action:none;cursor:pointer}#rpl .rtt::before{content:'';position:absolute;left:0;right:0;top:15px;height:4px;border-radius:2px;background:rgba(255,255,255,.28)}#rpl .rtt i{position:absolute;top:13px;height:8px;border-radius:4px;background:var(--org)}#rpl .rtt b{position:absolute;top:5px;width:14px;height:24px;margin-left:-7px;border-radius:5px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.6)}#rpl .rtt s{position:absolute;top:1px;width:3px;height:32px;margin-left:-1.5px;background:#fff;box-shadow:0 0 6px rgba(0,0,0,.8)}#rpl #rtime{font:14px Anton,Impact,sans-serif;color:#fff;letter-spacing:.04em;min-width:86px;text-align:right;text-shadow:0 1px 3px #000}#rpl #rhint{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 64px);text-align:center;font:600 13px Inter,system-ui,sans-serif;color:#fff;text-shadow:0 1px 4px #000;transition:opacity .3s}
 body.rpl .stick,body.rpl #tb,body.rpl #feed,body.rpl #toast,body.rpl #mult,body.rpl #fuse,body.rpl #hint,body.rpl #stb{visibility:hidden}
 #rplc{position:fixed;z-index:5;top:calc(env(safe-area-inset-top,0px) + 60px);left:50%;transform:translateX(-50%) skewX(-8deg);display:none;font:16px Anton,Impact,sans-serif;letter-spacing:.06em;color:#fff;background:var(--org);border:2px solid #fff;padding:4px 14px;box-shadow:2px 2px 0 #000}#rplc.on{display:block}
 @keyframes fade{0%,78%{opacity:1}100%{opacity:0}}
@@ -678,7 +678,7 @@ body:has(#title:not(.gone)) #logo,body:has(#title:not(.gone)) #feat,body:has(#ti
 <div id="bL" class="stick L hud"><em>BODY</em><i></i></div>
 <div id="bal" class="hud"><i></i></div><div id="bR" class="stick R hud"><em>FLICK</em><i></i></div>
 <div id="tb"><button id="pcam" type="button" aria-label="Camera view"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.2l1.5-2h7.6l1.5 2h2.2A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg></button><button id="pz" type="button" aria-label="Home"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 2.6L1.9 11.4h3V21h5.4v-5.6h3.4V21h5.4v-9.6h3z" fill="#fff" stroke="#000" stroke-width="1.7" stroke-linejoin="round"/></svg></button></div>
-<div id="rpl"><div class="rl">REPLAY</div><div class="rb"><button class="mb" id="rspd" type="button">SPEED 1X</button><button class="mb" id="rcam" type="button">CAM: GAME</button><button class="mb big" id="rx" type="button">DONE</button></div><div class="rt"><i id="rbar"></i></div></div><button id="rplc" type="button">▶ REPLAY</button>
+<div id="rpl"><div class="rl">REPLAY</div><div id="rhint"></div><div class="rtl"><div class="rtt" id="rtt"><i id="rbar"></i><b id="rin"></b><b id="rout"></b><s id="rhead"></s></div><span id="rtime"></span></div><div class="rb"><button class="mb" id="rply" type="button">❚❚ PAUSE</button><button class="mb" id="rspd" type="button">SPEED 1X</button><button class="mb" id="rcam" type="button">CAM: FREE</button><button class="mb big" id="rx" type="button">DONE</button></div></div><button id="rplc" type="button">▶ REPLAY</button>
 <div id="pause"><div class="pp"><div class="ph">PAUSED</div><button class="mb big" id="presume" type="button">RESUME</button><button class="mb" id="st" type="button">STANCE: GOOFY</button><button class="mb" id="pmute" type="button">MUSIC: ON</button><button class="mb" id="popt" type="button">OPTIONS</button></div></div>
 <div id="optp"><div class="pp op2"><div class="ph" id="opth">OPTIONS</div><div class="og"><button class="mb" id="mstance" type="button">STANCE: GOOFY</button><button class="mb" id="ocam" type="button">CAMERA</button>
 <button class="mb" id="oang" type="button">CAMERA VIEW</button><button class="mb" id="ocht" type="button">CAMERA HEIGHT</button><button class="mb" id="ozoom" type="button" style="display:none">ZOOM</button><button class="mb" id="oshoe" type="button">SHOES</button><button class="mb" id="ospd" type="button">RIDE SPEED</button><button class="mb" id="oslo" type="button">SLOW-MO</button><button class="mb" id="opop" type="button">POP HEIGHT</button><button class="mb" id="osty" type="button">STYLE</button><button class="mb" id="onight" type="button">NIGHT</button><button class="mb" id="owx" type="button">WEATHER</button><button class="mb" id="ohap" type="button">HAPTICS</button><button class="mb" id="ogfx" type="button">GRAPHICS</button>
@@ -2605,9 +2605,9 @@ function spawn__BX(){if(PARK)return;gntStep();while(WALLON&&wallX<S.x+70){WALLS.
   const BR=!GP&&!MENU&&beat()==='breather';nextX=x+(GP?rnd(6,8.5):(MENU?1:THEMES[SECT.th].gk*(BR?1.45:1)*chainSF())*SEP(LAUNCH.includes(set[set.length-1][0])||(set[set.length-1][2]||{}).v==='kicker'));if(set._cg&&!GP&&!MENU)nextX=x+normGap(set._cg,set[set.length-1][0]);CHN.prev=!!set._cg;const sx0=placed[0].x0;const TM=THEMES[SECT.th];if(!set._cg&&!GP&&!MENU&&!BR&&Math.random()<Math.min(1,(PAR[MK()]||.3)/.8*TM.p*(beat()==='feature'?1.3:1))){const pe=parLine(placed[0].x0,LZ,null,set);if(pe){nextX=Math.max(nextX,pe+TM.gk*SEP());if(Math.random()<Math.min(1,(PAR3[MK()]||0)/.3*TM.p3)&&catOf(set)!=='launch'){const used=[LZ,PL.z],free=LANES.find(l=>used.every(u=>Math.abs(u-l)>.9));if(free!=null){const p3=parLine(placed[0].x0,LZ,free,set);if(p3)nextX=Math.max(nextX,p3+TM.gk*SEP());}}}}if(!GP&&!MENU&&!set._cg)scatter(sx0+.5,nextX-.5,TM.sc);   /* lines come closer together the further you go */}   /* a few seconds of flat between features: set up, or flip on flat ground */
  if(G_TIDY&&!MENU)for(const o of obs){if(o._td||o.kind==='gap')continue;o._td=1;let z=zr(o);const lim=DW/2-.04;if(!o.grp&&z[1]-z[0]<DW-.3&&(z[0]<-lim||z[1]>lim)){const sh=z[0]<-lim?-lim-z[0]:lim-z[1];placeZ(o,sh);if(obs.some(q=>fpHit(o,q,.05,.08))||(o.oz!=null&&Math.abs(o.oz)>DW/2-.3))placeZ(o,-sh);z=zr(o);}for(const d of DESKS){const L=d.g.userData.deco;if(!L||d.x1<o.x0||d.x0>o.x1)continue;for(const it of L)if(!it.h&&it.x0<o.x1+.12&&it.x1>o.x0-.12&&it.z0<z[1]+.12&&it.z1>z[0]-.12){it.h=1;(it.c||[]).forEach(c=>c.visible=false);}}}   /* v201: nothing hangs off the side of the desk, and desk clutter (mugs, cups, speakers) never sits inside a skate piece */
  if(YARD)for(const o of obs)if(!o.ydp){o.ydp=1;ydPaint(o);}
- while(obs.length&&obs[0].x1<S.x-(G_RPL?30:12))drop(obs.shift().g);
- while(DESKS.length>1&&DESKS[0].x1<S.x-(G_RPL?33:15))drop(DESKS.shift().g);
- while(WALLS.length&&WALLS[0].x1<S.x-(G_RPL?32:14))drop(WALLS.shift().g);}
+ while(obs.length&&obs[0].x1<S.x-(G_RPL?rplKeep():12))drop(obs.shift().g);
+ while(DESKS.length>1&&DESKS[0].x1<S.x-(G_RPL?rplKeep()+3:15))drop(DESKS.shift().g);
+ while(WALLS.length&&WALLS[0].x1<S.x-(G_RPL?rplKeep()+2:14))drop(WALLS.shift().g);}
 function spawn__SK(){if(PARK)return;gntStep();while(WALLON&&wallX<S.x+70){WALLS.push(buildWall(wallX));wallX+=12;}
  while(nextX<S.x+34){
   if(nextX+5>D.x1-1.5&&MODE==='grind'&&!MENU){D=addDesk(D.x1,D.y,rnd(30,42));continue;}   /* Grind Practice: one long flat desk, no gaps or drops */
@@ -2639,9 +2639,9 @@ function spawn__SK(){if(PARK)return;gntStep();while(WALLON&&wallX<S.x+70){WALLS.
   const BR=!GP&&!MENU&&beat()==='breather';nextX=x+(GP?rnd(6,8.5):(MENU?1:THEMES[SECT.th].gk*(BR?1.45:1)*chainSF())*SEP(LAUNCH.includes(set[set.length-1][0])||(set[set.length-1][2]||{}).v==='kicker'));if(set._cg&&!GP&&!MENU)nextX=x+normGap(set._cg,set[set.length-1][0]);CHN.prev=!!set._cg;const sx0=placed[0].x0;const TM=THEMES[SECT.th];if(!set._cg&&!GP&&!MENU&&!BR&&Math.random()<Math.min(1,(PAR[MK()]||.3)/.8*TM.p*(beat()==='feature'?1.3:1))){const pe=parLine(placed[0].x0,LZ,null,set);if(pe){nextX=Math.max(nextX,pe+TM.gk*SEP());if(Math.random()<Math.min(1,(PAR3[MK()]||0)/.3*TM.p3)&&catOf(set)!=='launch'){const used=[LZ,PL.z],free=LANES.find(l=>used.every(u=>Math.abs(u-l)>.9));if(free!=null){const p3=parLine(placed[0].x0,LZ,free,set);if(p3)nextX=Math.max(nextX,p3+TM.gk*SEP());}}}}if(!GP&&!MENU&&!set._cg)scatter(sx0+.5,nextX-.5,TM.sc);   /* lines come closer together the further you go */}   /* a few seconds of flat between features: set up, or flip on flat ground */
  if(G_TIDY&&!MENU)for(const o of obs){if(o._td||o.kind==='gap')continue;o._td=1;let z=zr(o);const lim=DW/2-.04;if(!o.grp&&z[1]-z[0]<DW-.3&&(z[0]<-lim||z[1]>lim)){const sh=z[0]<-lim?-lim-z[0]:lim-z[1];placeZ(o,sh);if(obs.some(q=>fpHit(o,q,.05,.08))||(o.oz!=null&&Math.abs(o.oz)>DW/2-.3))placeZ(o,-sh);z=zr(o);}for(const d of DESKS){const L=d.g.userData.deco;if(!L||d.x1<o.x0||d.x0>o.x1)continue;for(const it of L)if(!it.h&&it.x0<o.x1+.12&&it.x1>o.x0-.12&&it.z0<z[1]+.12&&it.z1>z[0]-.12){it.h=1;(it.c||[]).forEach(c=>c.visible=false);}}}   /* v201: nothing hangs off the side of the desk, and desk clutter (mugs, cups, speakers) never sits inside a skate piece */
  if(YARD)for(const o of obs)if(!o.ydp){o.ydp=1;ydPaint(o);}
- while(obs.length&&obs[0].x1<S.x-(G_RPL?30:12))drop(obs.shift().g);
- while(DESKS.length>1&&DESKS[0].x1<S.x-(G_RPL?33:15))drop(DESKS.shift().g);
- while(WALLS.length&&WALLS[0].x1<S.x-(G_RPL?32:14))drop(WALLS.shift().g);}
+ while(obs.length&&obs[0].x1<S.x-(G_RPL?rplKeep():12))drop(obs.shift().g);
+ while(DESKS.length>1&&DESKS[0].x1<S.x-(G_RPL?rplKeep()+3:15))drop(DESKS.shift().g);
+ while(WALLS.length&&WALLS[0].x1<S.x-(G_RPL?rplKeep()+2:14))drop(WALLS.shift().g);}
 function spawn(){return(__VK==='sk'?spawn__SK:spawn__BX).apply(this,arguments);}   /* v73: the last stretch stays built so the replay has something to skate */
 
 /* ===== the trick book: Skate's Flick-It on the RIGHT stick, body on the LEFT stick =====
@@ -2916,20 +2916,60 @@ const VAR={};function varK(n){const c=VAR[n]||0;VAR[n]=c+1;return [1,.75,.5,.35]
 function railAhead(){const t=airLeft()+.06;for(const o of obs)if(o.grind&&o!==S.noRail&&gin(o,.12)&&S.x<o.x1-.1&&S.x+S.speed*t>o.x0&&o.top<S.h+.04&&!MANK.includes(o.kind))return true;return false;}
 function dkHold(dt){S.dkh=false;if(!G_DARK||MENU||S.mode!=='air'||!S.fa||!S.td||Math.abs(S.td.f||0)!==1||SK.R.id===null||Math.hypot(SK.R.x,SK.R.y)<.55||S.popT<.12||!railAhead())return;
  const fr=S.td.f>0?.5:.25;let lo=0,hi=1;for(let i=0;i<18;i++){const m=(lo+hi)/2;if(ease(m)<fr)lo=m;else hi=m;}const tt=lo*S.fa.d;if(S.fa.t+dt>=tt){S.fa.t=tt-dt;S.dkh=true;}}
-/* INSTANT REPLAY (Skate's replay editor, pocket size): the last ~6 s of the board, feet and camera, at 1x, 1/2x or 1/4x, from the game camera or a low follow cam */
-const G_RPL=true,RPL={buf:[],on:false,i:0,sp:1,max:360,cm:0,from:''};
-function rplRec(){if(!G_RPL||MENU||S.paused||RPL.on||(typeof INTRO!=='undefined'&&INTRO))return;const b=[];const P=o=>b.push(o.position.x,o.position.y,o.position.z),Q=o=>{const q=o.quaternion;b.push(q.x,q.y,q.z,q.w);};
+/* INSTANT REPLAY editor (v212): the last 45 s of your session - board, feet and camera - played back at 2x down to 1/4x.
+   Cameras: GAME (what you saw), FREE (drag anywhere to swing the camera a full 360 round the rider, pinch to zoom, double-tap to reset), TRIPOD (a filmer
+   standing on the desk panning with you), FOLLOW and LOW. The timeline scrubs, and its two handles trim the part that loops and goes into a saved clip.
+   The desk you rode stays built behind you (packed away out of the scene until a replay needs it), so the whole 45 s plays back on the real set. */
+const G_RPL=true,RPL={buf:[],tm:[],on:false,pt:0,sp:1,max:45,cm:1,from:'',play:true,clk:0,lt:0,in:0,out:0,yaw:.75,pit:.32,dist:3.2,zm:1,tri:null,clip:false,drag:0};
+const RPL_CAMS=['GAME','FREE','TRIPOD','FOLLOW','LOW'];
+function rplDur(){const n=RPL.tm.length;return n>1?RPL.tm[n-1]-RPL.tm[0]:0;}
+function rplKeep(){const n=RPL.buf.length;return n?Math.min(260,Math.max(30,S.x-RPL.buf[0][0]+20)):30;}   /* how much desk stays built behind you: back to where the replay starts */
+function rplWorld(x,live){if(typeof PARK!=='undefined'&&PARK)return;const lo=x-(live?32:45),hi=live?1e9:x+75;
+ const f=a=>{for(const o of a){const g=o&&o.g;if(!g)continue;const x1=o.x1!=null?o.x1:g.position.x,x0=o.x0!=null?o.x0:x1-12,want=x1>=lo&&x0<=hi;
+  if(want){if(!g.parent&&g.userData.rplOff){scene.add(g);g.userData.rplOff=0;}}else if(g.parent===scene){scene.remove(g);g.userData.rplOff=1;}}};
+ try{f(obs);f(DESKS);f(WALLS);}catch(e){}}   /* off-screen pieces are taken out of the scene (not thrown away), so keeping 45 s of desk costs nothing while you ride */
+function rplRec(){if(!G_RPL||MENU||S.paused||RPL.on||(typeof INTRO!=='undefined'&&INTRO)){RPL.lt=0;return;}
+ const now=performance.now()/1000,d=RPL.lt?Math.min(.1,now-RPL.lt):0;RPL.lt=now;RPL.clk+=d;const n=RPL.tm.length;
+ if(n&&Math.abs(deck.position.x-RPL.buf[n-1][0])>6){RPL.buf.length=0;RPL.tm.length=0;}   /* a new run (or a respawn far away) starts a fresh replay */
+ if(RPL.tm.length&&RPL.clk-RPL.tm[RPL.tm.length-1]<1/60-.002)return;
+ const b=[];const P=o=>b.push(o.position.x,o.position.y,o.position.z),Q=o=>{const q=o.quaternion;b.push(q.x,q.y,q.z,q.w);};
  P(deck);Q(deck);Q(yawG);P(prG);Q(prG);Q(pitchG);P(flipG);Q(flipG);P(SHG);Q(SHG);FEET.forEach(f=>{P(f);Q(f);});P(cam);Q(cam);b.push(cam.fov,deck.visible?1:0,SHG.visible?1:0);P(blob);b.push(blob.scale.x,blob.scale.y,blob.material.opacity);
- RPL.buf.push(b);if(RPL.buf.length>RPL.max)RPL.buf.shift();}
-function rplApply(){const n=RPL.buf.length;if(n<2)return;const i0=Math.min(n-2,Math.floor(RPL.i)),u=Math.min(1,RPL.i-i0),A=RPL.buf[i0],B=RPL.buf[i0+1],b=A.map((v,j)=>v+(B[j]-v)*u);let k=0;
- const P=o=>{o.position.set(b[k],b[k+1],b[k+2]);k+=3;},Q=o=>{o.quaternion.set(b[k],b[k+1],b[k+2],b[k+3]).normalize();k+=4;};
- P(deck);Q(deck);Q(yawG);P(prG);Q(prG);Q(pitchG);P(flipG);Q(flipG);P(SHG);Q(SHG);FEET.forEach(f=>{P(f);Q(f);});P(cam);Q(cam);cam.fov=b[k++];deck.visible=b[k++]>.5;SHG.visible=b[k++]>.5;P(blob);blob.scale.set(b[k],b[k+1],1);blob.material.opacity=b[k+2];
- if(RPL.cm===1){const d=deck.position;cam.position.set(d.x+.9,d.y+.18,d.z+(farZ()>0?-1.5:1.5));cam.lookAt(d.x+.15,d.y,d.z);cam.fov=46;}
- else if(RPL.cm===2){const d=deck.position;cam.position.set(d.x+1.7,d.y+.05,d.z+.25);cam.lookAt(d.x,d.y+.02,d.z);cam.fov=40;}
- cam.updateProjectionMatrix();$('rbar').style.width=(100*RPL.i/(n-1)).toFixed(1)+'%';}
-function rplStep(dt){RPL.i+=dt*60*RPL.sp;if(RPL.i>=RPL.buf.length-1)RPL.i=0;}
-function rplStart(from){if(!G_RPL||RPL.buf.length<40)return;RPL.on=true;RPL.i=0;RPL.from=from;S.paused=true;skEnd(SK.L);skEnd(SK.R);$('optp').classList.remove('open','game');$('rplc').classList.remove('on');$('rpl').classList.add('on');document.body.classList.add('rpl');}
-function rplStop(){RPL.on=false;$('rpl').classList.remove('on');document.body.classList.remove('rpl');cam.fov=FOV0;cam.updateProjectionMatrix();if(RPL.from==='pause'){S.paused=false;pauseOpen();}else S.paused=false;}
+ RPL.buf.push(b);RPL.tm.push(RPL.clk);while(RPL.tm.length>2&&RPL.clk-RPL.tm[0]>RPL.max){RPL.buf.shift();RPL.tm.shift();}
+ rplWorld(S.x,true);}
+function rplIdx(t){const T=RPL.tm;let lo=0,hi=T.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(T[m]<=t)lo=m;else hi=m-1;}return lo;}
+const RPV=new THREE.Vector3(),RPT=new THREE.Vector3();
+function rplApply(){const n=RPL.buf.length;if(n<2)return;const t=RPL.tm[0]+RPL.pt,i0=Math.min(n-2,rplIdx(t)),t0=RPL.tm[i0],t1=RPL.tm[i0+1],u=t1>t0?clamp((t-t0)/(t1-t0),0,1):0,A=RPL.buf[i0],B=RPL.buf[i0+1];let k=0;
+ const L=j=>A[j]+(B[j]-A[j])*u,P=o=>{o.position.set(L(k),L(k+1),L(k+2));k+=3;},
+  Q=o=>{const s=A[k]*B[k]+A[k+1]*B[k+1]+A[k+2]*B[k+2]+A[k+3]*B[k+3]<0?-1:1,q=j=>A[k+j]+(s*B[k+j]-A[k+j])*u;o.quaternion.set(q(0),q(1),q(2),q(3)).normalize();k+=4;};   /* the short way round, so a flip never spins backwards between samples */
+ P(deck);Q(deck);Q(yawG);P(prG);Q(prG);Q(pitchG);P(flipG);Q(flipG);P(SHG);Q(SHG);FEET.forEach(f=>{P(f);Q(f);});P(cam);Q(cam);cam.fov=L(k);k++;deck.visible=L(k++)>.5;SHG.visible=L(k++)>.5;P(blob);blob.scale.set(L(k),L(k+1),1);blob.material.opacity=L(k+2);
+ const d=deck.position;RPT.set(d.x,d.y+.12,d.z);const z=RPL.zm;
+ if(RPL.cm===0){cam.fov=clamp(cam.fov/z,12,100);}
+ else if(RPL.cm===1){const r=RPL.dist,cp=Math.cos(RPL.pit);cam.position.set(RPT.x-r*cp*Math.cos(RPL.yaw),RPT.y+r*Math.sin(RPL.pit),RPT.z+r*cp*Math.sin(RPL.yaw));if(cam.position.y<d.y-.08)cam.position.y=d.y-.08;cam.lookAt(RPT);cam.fov=50;}
+ else if(RPL.cm===2){const tr=RPL.tri;if(!tr||RPV.copy(tr).sub(RPT).length()>9||RPT.x-tr.x>2.5){const sd=Math.sin(RPL.yaw)>=0?1:-1;RPL.tri=new THREE.Vector3(RPT.x+5.2,d.y+.55,RPT.z+sd*2.4);}   /* the filmer steps ahead down the desk when you've passed */
+  cam.position.copy(RPL.tri);cam.lookAt(RPT);cam.fov=clamp(34/z,8,80);}
+ else if(RPL.cm===3){const sd=Math.sin(RPL.yaw)>=0?1:-1;cam.position.set(RPT.x-2.1*z,RPT.y+.55*z,RPT.z+sd*.85*z);cam.lookAt(RPT.x+.5,RPT.y,RPT.z);cam.fov=50;}
+ else{const sd=Math.sin(RPL.yaw)>=0?1:-1;cam.position.set(RPT.x+1.5*z,d.y-.02,RPT.z+sd*.4*z);cam.lookAt(RPT.x,RPT.y-.05,RPT.z);cam.fov=56;}
+ cam.updateProjectionMatrix();rplWorld(d.x,false);rplUI();}
+function rplUI(){const D=rplDur()||1,pc=v=>(100*clamp(v/D,0,1)).toFixed(2)+'%';$('rbar').style.left=pc(RPL.in);$('rbar').style.width=(100*clamp((RPL.out-RPL.in)/D,0,1)).toFixed(2)+'%';
+ $('rin').style.left=pc(RPL.in);$('rout').style.left=pc(RPL.out);$('rhead').style.left=pc(RPL.pt);const f=v=>v.toFixed(1);$('rtime').textContent=f(Math.max(0,RPL.pt-RPL.in))+' / '+f(RPL.out-RPL.in)+' s';}
+function rplStep(dt){if(!RPL.play||RPL.drag)return;RPL.pt+=dt*RPL.sp;if(RPL.pt>=RPL.out||RPL.pt<RPL.in){RPL.pt=RPL.in;RPL.tri=null;}}
+function rplStart(from){if(!G_RPL||rplDur()<1)return;RPL.on=true;const D=rplDur();RPL.out=D;RPL.in=Math.max(0,D-10);RPL.pt=RPL.in;RPL.play=true;RPL.tri=null;RPL.zm=1;RPL.from=from;S.paused=true;skEnd(SK.L);skEnd(SK.R);
+ $('optp').classList.remove('open','game');$('rplc').classList.remove('on');$('rpl').classList.add('on');document.body.classList.add('rpl');rplBtns();}   /* opens on the last 10 s; drag the left handle back for up to 45 s */
+function rplStop(){RPL.on=false;RPL.drag=0;$('rpl').classList.remove('on');document.body.classList.remove('rpl');cam.fov=FOV0;cam.updateProjectionMatrix();rplWorld(S.x,true);if(RPL.from==='pause'){S.paused=false;pauseOpen();}else S.paused=false;}
+function rplBtns(){$('rspd').textContent='SPEED '+({2:'2X',1:'1X',.5:'0.5X',.25:'0.25X'})[RPL.sp];$('rcam').textContent='CAM: '+RPL_CAMS[RPL.cm];$('rply').textContent=RPL.play?'❚❚ PAUSE':'▶ PLAY';$('rhint').style.opacity=RPL.cm===0?0:1;
+ $('rhint').textContent=RPL.cm===1?'Drag to orbit 360° · Pinch to zoom · Double-tap to reset':'Pinch to zoom · Drag to orbit freely';}
+/* touch on the replay: one finger swings the camera round the rider (any view becomes FREE from where it is), two fingers pinch the zoom */
+(()=>{const T=new Map();let pd=0,lastTap=0;const cvE=()=>R.domElement;
+ const toFree=()=>{if(RPL.cm===1)return;const o=RPV.copy(cam.position).sub(RPT),r=Math.max(.4,o.length());RPL.dist=r;RPL.pit=Math.asin(clamp(o.y/r,-1,1));RPL.yaw=Math.atan2(o.z,-o.x);RPL.zm=1;RPL.cm=1;rplBtns();clipReset();};
+ const down=e=>{if(!RPL.on)return;T.set(e.pointerId,{x:e.clientX,y:e.clientY});if(T.size===2){const p=[...T.values()];pd=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);}
+  if(T.size===1){const n=performance.now();if(n-lastTap<300&&RPL.cm===1){RPL.yaw=.75;RPL.pit=.32;RPL.dist=3.2;}lastTap=n;}e.preventDefault();};
+ const move=e=>{if(!RPL.on||!T.has(e.pointerId))return;const p0=T.get(e.pointerId),dx=e.clientX-p0.x,dy=e.clientY-p0.y;T.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(T.size===1){if(Math.abs(dx)+Math.abs(dy)<.5)return;toFree();RPL.yaw+=dx*.0085;RPL.pit=clamp(RPL.pit+dy*.0065,-.05,1.45);}
+  else if(T.size===2){const p=[...T.values()],nd=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);if(pd>0&&nd>0){const k=pd/nd;if(RPL.cm===1)RPL.dist=clamp(RPL.dist*k,.35,9);else RPL.zm=clamp(RPL.zm/k,.4,3.5);}pd=nd;}
+};
+ const up=e=>{T.delete(e.pointerId);if(T.size<2)pd=0;};
+ setTimeout(()=>{const c=cvE();c.addEventListener('pointerdown',down);c.addEventListener('pointermove',move);['pointerup','pointercancel'].forEach(n=>c.addEventListener(n,up));},0);})();
+function clipReset(){try{if(!CLIP.busy){CLIP.blob=null;clipBtn('SAVE CLIP');}}catch(e){}}
 function multUp(){const m0=S.mult;S.mult=Math.min(S.mult+1,8);if(m0<5&&S.mult===5)setTimeout(()=>{if(S.mode!=='bail'&&S.cp>0)toast('ON FIRE ×5','');},700);if(m0<8&&S.mult===8)setTimeout(()=>{if(S.mode!=='bail'&&S.cp>0)toast('MAX COMBO ×8','');},700);hud();}
 function award__BX(caught){let t0=S.td;S.td=null;if(INTRO)return;if(!t0&&S.nc)t0={n:'Bunny Hop',pts:60};if(!t0)return;if(S.nc){const nb=/^(Bunny Hop|Nose Hop)$/.test(t0.n);t0=Object.assign({},t0,{n:nb?S.nc:S.nc+' '+t0.n,pts:t0.pts+(nb?110:120)});}S.nc=null;const st=S.st||'',td=Object.assign({},t0,{n:stanceName(t0.n,st)}),perf=caught&&Math.abs(S.vf)<.12&&Math.abs(S.vw)<.12,pts=Math.round(td.pts*S.mult*(caught?1.25:.5)*(perf?1.2:1)*(st==='switch'?1.3:st==='fakie'?1.15:1)*(G_VAR?varK(td.n):1));   /* switch pays +30%, fakie +15%; repeats in one combo pay less */   /* perfect: caught and landed square */
  if(caught&&td.pts>=700){TS=.78;SHAKE=Math.max(SHAKE,.5);}
@@ -3276,7 +3316,7 @@ if(pvStep(dt))return;HERO.visible=MENU&&!PARK;if(MENU){if(INTRO)introCam(dt);els
  if(SHAKE>.002){cam.position.y+=(Math.random()-.5)*SHAKE*.05;cam.position.z+=(Math.random()-.5)*SHAKE*.03;cam.rotation.z+=(Math.random()-.5)*SHAKE*.012;}SHAKE*=Math.pow(.004,dt);FOVK*=Math.pow(.03,dt);   /* landing shake and the punch on the pop */
  const ff=(FOV0+FOVK*4+(S.speed-3.6)*4+(1-TS)*-6)*(V.f||1)*(1+.3*FISH*FKV);if(Math.abs(cam.fov-ff)>.05){cam.fov=ff;cam.updateProjectionMatrix();}}
  if(MENU&&!INTRO&&Math.abs(cam.fov-FOVM())>.01){cam.fov=FOVM();cam.updateProjectionMatrix();}
- const WX=INTRO&&INTRO.mir&&INTRO.ph!=='end'?-32-S.x:S.x;sun.position.set(WX+.5,camB+7,4);sun.target.position.set(WX+3,camB,0);if(PARK&&!MENU)parkLights();
+ const WX=INTRO&&INTRO.mir&&INTRO.ph!=='end'?-32-S.x:RPL.on?deck.position.x:S.x;sun.position.set(WX+.5,camB+7,4);sun.target.position.set(WX+3,camB,0);if(PARK&&!MENU)parkLights();
  floor.position.x=Math.round(WX/23.33)*23.33;if(ydFence.g)ydFence.g.position.x=floor.position.x;
  const bd=bodyOf(),l=S.mode==='grind'?(S.gn||'Double Peg'):(S.near||S.gAh)?curGrind()[0]:bd?BDN[bd]:'GRIND',
   r=S.man?(manEnd(S.man.d)==='Manual'?'MANUAL':'NOSE MANUAL'):S.mode==='grind'?'POP OUT':S.mode==='air'?'← 180 →':RG.on&&!RG.done?(!RG.cross&&Math.abs(RG.sw)>=60?(Math.abs(RG.sw)>=200?'DOUBLE WHIP':'TAILWHIP'):'LOADED'):'FLICK';
@@ -3314,7 +3354,7 @@ if(pvStep(dt))return;HERO.visible=MENU&&!PARK;if(MENU){if(INTRO)introCam(dt);els
  if(SHAKE>.002){cam.position.y+=(Math.random()-.5)*SHAKE*.05;cam.position.z+=(Math.random()-.5)*SHAKE*.03;cam.rotation.z+=(Math.random()-.5)*SHAKE*.012;}SHAKE*=Math.pow(.004,dt);FOVK*=Math.pow(.03,dt);   /* landing shake and the punch on the pop */
  const ff=(FOV0+FOVK*4+(S.speed-3.6)*4+(1-TS)*-6)*(V.f||1)*(1+.3*FISH*FKV);if(Math.abs(cam.fov-ff)>.05){cam.fov=ff;cam.updateProjectionMatrix();}}
  if(MENU&&!INTRO&&Math.abs(cam.fov-FOVM())>.01){cam.fov=FOVM();cam.updateProjectionMatrix();}
- const WX=INTRO&&INTRO.mir&&INTRO.ph!=='end'?-32-S.x:S.x;sun.position.set(WX+.5,camB+7,4);sun.target.position.set(WX+3,camB,0);if(PARK&&!MENU)parkLights();
+ const WX=INTRO&&INTRO.mir&&INTRO.ph!=='end'?-32-S.x:RPL.on?deck.position.x:S.x;sun.position.set(WX+.5,camB+7,4);sun.target.position.set(WX+3,camB,0);if(PARK&&!MENU)parkLights();
  floor.position.x=Math.round(WX/23.33)*23.33;if(ydFence.g)ydFence.g.position.x=floor.position.x;
  const bd=bodyOf(),l=S.mode==='grind'?(S.gn||'50-50'):(S.near||S.gAh)?curGrind()[0]:bd?BDN[bd]:'GRIND',
   r=S.man?(manEnd(S.man.d)==='Manual'?'MANUAL':'NOSE MANUAL'):S.mode==='grind'?'POP OUT':S.mode==='air'?'← 180 →':RG.on&&!RG.done?(!RG.cross&&Math.abs(RG.sw)>=60?(Math.abs(RG.sw)>=200?'360 SHUV':'SHUV'):'LOADED'):'FLICK';
@@ -5672,8 +5712,16 @@ function pauseClose(){$('pause').classList.remove('open');$('optp').classList.re
 const setOpen=()=>$('optp').classList.contains('game')||$('pause').classList.contains('open');
 $('pz').onclick=pauseOpen;$('presume').onclick=pauseClose;
 $('orpl').onclick=()=>{$('optp').classList.remove('open','game');rplStart('pause');};$('rplc').onclick=e=>{e.stopPropagation();rplStart('bail');};$('rx').onclick=rplStop;
-$('rspd').onclick=()=>{RPL.sp=RPL.sp===1?.5:RPL.sp===.5?.25:1;$('rspd').textContent='SPEED '+(RPL.sp===1?'1X':RPL.sp===.5?'0.5X':'0.25X');};
-$('rcam').onclick=()=>{RPL.cm=(RPL.cm+1)%3;$('rcam').textContent='CAM: '+['GAME','FOLLOW','LOW'][RPL.cm];};
+$('rspd').onclick=()=>{RPL.sp=RPL.sp===1?.5:RPL.sp===.5?.25:RPL.sp===.25?2:1;rplBtns();};
+$('rcam').onclick=()=>{RPL.cm=(RPL.cm+1)%RPL_CAMS.length;RPL.zm=1;RPL.tri=null;rplBtns();};
+$('rply').onclick=()=>{RPL.play=!RPL.play;rplBtns();};
+/* the timeline: drag the playhead to scrub, drag the white handles to trim what loops and what a saved clip records */
+(()=>{const tt=$('rtt');let mode=null;const at=e=>{const r=tt.getBoundingClientRect();return clamp((e.clientX-r.left)/r.width,0,1)*rplDur();};
+ const mv=e=>{if(!mode)return;const t=at(e);if(mode==='in'){RPL.in=Math.max(0,Math.min(t,RPL.out-1));RPL.pt=RPL.in;}else if(mode==='out'){RPL.out=Math.min(rplDur(),Math.max(t,RPL.in+1));RPL.pt=Math.max(RPL.in,RPL.out-.05);}else RPL.pt=clamp(t,RPL.in,RPL.out);RPL.tri=null;};
+ tt.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();try{tt.setPointerCapture(e.pointerId);}catch(_){}const t=at(e),px=tt.getBoundingClientRect().width/(rplDur()||1),di=Math.abs(t-RPL.in)*px,dO=Math.abs(t-RPL.out)*px;
+  mode=di<24&&di<=dO?'in':dO<24?'out':'head';RPL.drag=1;mv(e);});
+ tt.addEventListener('pointermove',mv);
+ ['pointerup','pointercancel'].forEach(n=>tt.addEventListener(n,()=>{if(mode&&mode!=='head')clipReset();mode=null;RPL.drag=0;}));})();
 $('mbook').onclick=()=>$('bkp').classList.add('open');
 /* LEADERBOARD (local): the top 5 runs on each map in every category, plus career totals; lives in the profile save */
 const LBC=[['score','Best Score','🏆',v=>fmt(v)],['dist','Longest Run','📏',v=>v+' m'],['combo','Best Combo','🔥',v=>fmt(v)],['tricks','Most Tricks','🛹',v=>fmt(v)],['grinds','Most Grinds','⚙️',v=>fmt(v)],['time','Longest Session','⏱',v=>Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0')]];
@@ -6046,7 +6094,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
  const mkVol=(id,lab,get,set)=>{const e=document.createElement('div');e.className='vrow';e.id=id;e.innerHTML='<span>'+lab+'</span><input type="range" min="0" max="100" step="1" aria-label="'+lab+'"><b></b>';
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
- const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (44)';
+ const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (45)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','opop','oslo','osty','oshoe','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
@@ -6123,7 +6171,7 @@ function warmStep(){if(WARMMAP!==MAP)warmPlan();if(!WARMQ.length)return;const t0
 addEventListener('resize',resize);buildFX();gfxUI();resize();spawn();cam.position.set(-2.15,1.02,.62);
 let last=performance.now();
 R.setAnimationLoop(now=>{const raw=now-last,dt=clamp(raw/1000,0,1/30);last=now;
- ftm=ftm*.94+clamp(raw,0,100)*.06;if(INTRO&&INTRO.ph!=='wait'||IDONE&&performance.now()-IDONE<3500){if(!INTRO)ftm=16.7;}else if(ftm>19.5&&PR>(MENU?1.5:PRmin)){PR=Math.max(MENU?1.5:PRmin,PR-.25);R.setPixelRatio(PR);resize();ftm=16.7;good=0;upWait=Math.min(upWait*2,4800);}else if(ftm<16.2&&PR<(MENU?PRMX:PRmax)){if(++good>upWait){PR=Math.min(MENU?PRMX:PRmax,PR+.25);R.setPixelRatio(PR);resize();good=0;ftm=16.7;}}else good=0;   /* drop resolution as soon as frames slip (below ~51fps); only creep back up after a long smooth stretch, waiting longer each time so it never flips back and forth (each change is a hitch) */TS+=(1-TS)*Math.min(1,dt*7);   /* the landing punch is a blink, not a slow-down: full speed again within a quarter second */FISH+=((MENU?(MN.classList.contains('shop')?0:1):CVIEW[CANG].fish||0)-FISH)*Math.min(1,dt*2.5);   /* the fisheye lens: intro and main menu */SLO+=(sloF()-SLO)*Math.min(1,dt*9);if(RPL.on){rplStep(dt);render(dt);}else{const ud=dt*TS*(MENU?1:GSPD*SLO),un=G_SUBSTEP&&!MENU?Math.min(3,Math.ceil(ud*60-.05)):1;for(let i=0;i<un;i++)update(ud/Math.max(1,un));spawn();render(dt);}   /* v176: a slow frame (30 fps, low power mode) runs the physics in 60 Hz steps, so pops, gaps and grinds play exactly as they do at 60 */if(!INTRO&&performance.now()-IDONE>2500&&(MENU||ftm<15.5))warmStep();});
+ ftm=ftm*.94+clamp(raw,0,100)*.06;if(INTRO&&INTRO.ph!=='wait'||IDONE&&performance.now()-IDONE<3500){if(!INTRO)ftm=16.7;}else if(ftm>19.5&&PR>(MENU?1.5:PRmin)){PR=Math.max(MENU?1.5:PRmin,PR-.25);R.setPixelRatio(PR);resize();ftm=16.7;good=0;upWait=Math.min(upWait*2,4800);}else if(ftm<16.2&&PR<(MENU?PRMX:PRmax)){if(++good>upWait){PR=Math.min(MENU?PRMX:PRmax,PR+.25);R.setPixelRatio(PR);resize();good=0;ftm=16.7;}}else good=0;   /* drop resolution as soon as frames slip (below ~51fps); only creep back up after a long smooth stretch, waiting longer each time so it never flips back and forth (each change is a hitch) */TS+=(1-TS)*Math.min(1,dt*7);   /* the landing punch is a blink, not a slow-down: full speed again within a quarter second */FISH+=((MENU?(MN.classList.contains('shop')?0:1):RPL.on&&RPL.cm!==0?0:CVIEW[CANG].fish||0)-FISH)*Math.min(1,dt*(RPL.on?8:2.5));   /* replay cameras other than GAME are a straight lens */   /* the fisheye lens: intro and main menu */SLO+=(sloF()-SLO)*Math.min(1,dt*9);if(RPL.on){rplStep(dt);render(dt);}else{const ud=dt*TS*(MENU?1:GSPD*SLO),un=G_SUBSTEP&&!MENU?Math.min(3,Math.ceil(ud*60-.05)):1;for(let i=0;i<un;i++)update(ud/Math.max(1,un));spawn();render(dt);}   /* v176: a slow frame (30 fps, low power mode) runs the physics in 60 Hz steps, so pops, gaps and grinds play exactly as they do at 60 */if(!INTRO&&performance.now()-IDONE>2500&&(MENU||ftm<15.5))warmStep();});
 
 
 /* ===== SKATEBOARD: the original skate game's own tables, built once by its own code, swapped in while the board is the ride ===== */
@@ -7846,10 +7894,10 @@ function clipGo(){/*ALL*/if(!G_CLIP||!RPL.on)return;if(CLIP.busy){return;}if(CLI
  rec.ondataavailable=e=>{if(e.data&&e.data.size)CLIP.ch.push(e.data);};
  rec.onstop=()=>{if(CLIP.dst)AU.untap(CLIP.dst);CLIP.dst=null;try{st.getTracks().forEach(t=>t.stop());}catch(e){}CLIP.busy=false;RPL.clip=false;CLIP.type=(rec.mimeType||mime||'video/webm').split(';')[0];
   CLIP.blob=CLIP.ch.length?new Blob(CLIP.ch,{type:CLIP.type}):null;clipBtn(CLIP.blob?'⇪ SHARE CLIP':'SAVE CLIP');if(CLIP.blob)toast('Clip ready','tap SHARE CLIP');};
- RPL.i=0;RPL.clip=true;try{rec.start(250);}catch(e){CLIP.busy=false;RPL.clip=false;if(dst)AU.untap(dst);return;}clipBtn('● RECORDING');}
+ RPL.pt=RPL.in;RPL.play=true;RPL.tri=null;try{rplBtns();}catch(e){}RPL.clip=true;try{rec.start(250);}catch(e){CLIP.busy=false;RPL.clip=false;if(dst)AU.untap(dst);return;}clipBtn('● RECORDING');}
 /* the button sits in the replay bar; recording runs one full pass of the replay at the chosen speed, then stops by itself */
 try{const rb=document.querySelector('#rpl .rb'),x=$('rx');if(rb&&x&&!$('rclip')){const b=document.createElement('button');b.className='mb';b.id='rclip';b.type='button';b.textContent='SAVE CLIP';b.onclick=clipGo;rb.insertBefore(b,x);}}catch(e){}
-{const _rs=rplStep;rplStep=function(dt){/*ALL*/if(RPL.clip&&RPL.i+dt*60*RPL.sp>=RPL.buf.length-1){RPL.i=RPL.buf.length-1;clipStop();return;}return _rs.apply(this,arguments);};}
+{const _rs=rplStep;rplStep=function(dt){/*ALL*/if(RPL.clip&&RPL.play&&!RPL.drag&&RPL.pt+dt*RPL.sp>=RPL.out){RPL.pt=RPL.out;clipStop();return;}return _rs.apply(this,arguments);};}
 {const _ra=rplStart;rplStart=function(){/*ALL*/CLIP.blob=null;clipBtn('SAVE CLIP');return _ra.apply(this,arguments);};}
 {const _rp=rplStop;rplStop=function(){/*ALL*/if(CLIP.busy)clipStop();RPL.clip=false;return _rp.apply(this,arguments);};}
 try{$('rspd').addEventListener('click',()=>{if(!CLIP.busy){CLIP.blob=null;clipBtn('SAVE CLIP');}});$('rcam').addEventListener('click',()=>{if(!CLIP.busy){CLIP.blob=null;clipBtn('SAVE CLIP');}});}catch(e){}   /* changing speed or camera means a new clip */
