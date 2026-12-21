@@ -2950,14 +2950,14 @@ function rplRec(){if(!G_RPL||MENU||S.paused||RPL.on||(typeof INTRO!=='undefined'
    3) FILMER cam: a ghost filmer skating behind you with a fisheye, lagging a touch on pops and turns with a little handheld sway. It's the default view. */
 const RBQ=[new THREE.Vector3(),new THREE.Quaternion(),new THREE.Vector3(1,1,1)],RBM=new THREE.Matrix4();
 function rplBkParts(){if(__VK==='sk'||!BK||!BK.model||!BK.pose)return null;const U=BK.model.userData;return U&&U.frame&&U.front&&U.fw&&U.rw?[BK.root,BK.pose,U.frame,U.front]:null;}   /* v57: the root too - it carries the bike's heading and flip, rebuilt every frame */
-function rplBkRec(b){const P=rplBkParts();if(!P)return;b.push(RPL.bkSh?7778:7777);for(const o of P){o.matrix.decompose(RBQ[0],RBQ[1],RBQ[2]);b.push(RBQ[0].x,RBQ[0].y,RBQ[0].z,RBQ[1].x,RBQ[1].y,RBQ[1].z,RBQ[1].w);}const U=BK.model.userData;b.push(U.fw.rotation.z,U.rw.rotation.z);if(RPL.bkSh)b.push(...RPL.bkSh);}
+function rplBkRec(b){const P=rplBkParts();if(!P)return;b.push(7779);for(const o of P){o.matrix.decompose(RBQ[0],RBQ[1],RBQ[2]);b.push(RBQ[0].x,RBQ[0].y,RBQ[0].z,RBQ[1].x,RBQ[1].y,RBQ[1].z,RBQ[1].w,RBQ[2].x,RBQ[2].y,RBQ[2].z);}const U=BK.model.userData;b.push(U.fw.rotation.z,U.rw.rotation.z);if(RPL.bkSh)b.push(...RPL.bkSh);}
 /* v56: the shoes on a bike or scooter are placed on the pedals / deck right before each draw, after the rest of the frame has run - so they're saved from that
    exact moment (not earlier in the frame, when they were still in the skateboard spot) and put back the same way in the replay */
 function rplBkSnap(){if(G_RPLDRAW||RPL.on||__VK==='sk'||typeof SHG==='undefined'||!FEET.length||SHG.parent!==BK.pose){RPL.bkSh=null;return;}const a=[SHG.visible?1:0];for(const o of [SHG,...FEET])a.push(o.position.x,o.position.y,o.position.z,o.quaternion.x,o.quaternion.y,o.quaternion.z,o.quaternion.w,o.scale.x,o.scale.y,o.scale.z);RPL.bkSh=a;}
 function rplBkShoes(){const a=RPL.bkShC;if(!a||typeof SHG==='undefined'||SHG.parent!==BK.pose)return;SHG.visible=a[0]>.5;let k=1;for(const o of [SHG,...FEET]){if(k+10>a.length)break;o.position.set(a[k],a[k+1],a[k+2]);o.quaternion.set(a[k+3],a[k+4],a[k+5],a[k+6]).normalize();o.scale.set(a[k+7],a[k+8],a[k+9]);k+=10;}}
-function rplBkApply(A,B,u,k){const P=rplBkParts();RPL.bkOn=false;RPL.bkShC=null;if(!P||A[k]<7777||B[k]<7777)return;const sh=A[k]===7778&&B[k]===7778;k++;const L=j=>A[j]+(B[j]-A[j])*u;
- for(const o of P){RBQ[0].set(L(k),L(k+1),L(k+2));const sg=A[k+3]*B[k+3]+A[k+4]*B[k+4]+A[k+5]*B[k+5]+A[k+6]*B[k+6]<0?-1:1,q=j=>A[k+j]+(sg*B[k+j]-A[k+j])*u;RBQ[1].set(q(3),q(4),q(5),q(6)).normalize();
-  o.matrix.compose(RBQ[0],RBQ[1],RBQ[2]);o.matrixWorldNeedsUpdate=true;k+=7;}
+function rplBkApply(A,B,u,k){const P=rplBkParts();RPL.bkOn=false;RPL.bkShC=null;if(!P||A[k]!==7779||B[k]!==7779)return;const sh=false;k++;const L=j=>A[j]+(B[j]-A[j])*u;
+ for(const o of P){RBQ[0].set(L(k),L(k+1),L(k+2));const sg=A[k+3]*B[k+3]+A[k+4]*B[k+4]+A[k+5]*B[k+5]+A[k+6]*B[k+6]<0?-1:1,q=j=>A[k+j]+(sg*B[k+j]-A[k+j])*u;RBQ[1].set(q(3),q(4),q(5),q(6)).normalize();RBQ[2].set(L(k+7),L(k+8),L(k+9));
+  o.matrix.compose(RBQ[0],RBQ[1],RBQ[2]);o.matrixWorldNeedsUpdate=true;k+=10;}
  const U=BK.model.userData;U.fw.rotation.z=A[k]+(B[k]-A[k])*u;U.rw.rotation.z=A[k+1]+(B[k+1]-A[k+1])*u;RPL.bkOn=true;k+=2;
  if(sh&&A.length===B.length&&A.length>k){const c=[A[k]];k++;for(let j=k;j+9<A.length;j+=10){for(let i=0;i<3;i++)c.push(A[j+i]+(B[j+i]-A[j+i])*u);const s=A[j+3]*B[j+3]+A[j+4]*B[j+4]+A[j+5]*B[j+5]+A[j+6]*B[j+6]<0?-1:1;for(let i=3;i<7;i++)c.push(A[j+i]+(s*B[j+i]-A[j+i])*u);for(let i=7;i<10;i++)c.push(A[j+i]+(B[j+i]-A[j+i])*u);}RPL.bkShC=c;rplBkShoes();}}
 /* trick names on the replay: the newest one big in the middle for about 1.6 s, plus a short list of the line so far */
@@ -6211,6 +6211,14 @@ try{lbData();PRO.save();}catch(e){}   /* seed from the old records at launch, be
 $('mlb').onclick=()=>{LBK=MAPK();LBC2='score';LBW=WLB.on()?'world':'me';lbUI();$('lbp').classList.add('open');$('lbg').scrollTop=0;try{if(WLB.on()&&!WLB.named()&&!localStorage.getItem('ds_nameAsked')){localStorage.setItem('ds_nameAsked','1');setTimeout(wlbName,450);}}catch(e){}};$('lbx').onclick=()=>$('lbp').classList.remove('open');
 
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseOpen();AU.pause(document.hidden);});
+/* v58: update check - every time the game comes back to the front (and every few minutes on the menu) it asks GitHub for the newest build. If there is one,
+   a banner offers it; on the menu it just reloads. So nobody tests an old build by accident */
+const G_UPD=true,UPD={v:0,t:0,on:false};try{const m=document.title&&0;}catch(e){}
+function updCur(){const m=/Version 1\.0 \((\d+)\)/.exec(document.documentElement.innerHTML.slice(0,4e6));return m?+m[1]:0;}
+async function updCheck(){if(!G_UPD||UPD.on||Date.now()-UPD.t<20000)return;UPD.t=Date.now();try{if(!UPD.v)UPD.v=updCur();const r=await fetch('./index.html?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=/Version 1\.0 \((\d+)\)/.exec(t);
+ if(m&&UPD.v&&+m[1]>UPD.v){UPD.on=true;if(MENU&&!(typeof RPL!=='undefined'&&RPL.on)){location.reload();return;}const b=document.createElement('button');b.id='updb';b.type='button';b.textContent='New update ready · Tap to update';b.onclick=()=>location.reload();document.body.appendChild(b);}}catch(e){}}
+{const st=document.createElement('style');st.textContent='#updb{position:fixed;z-index:3000;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);border:2px solid #fff;border-radius:999px;background:var(--org,#ff5a1f);color:#111;font:800 12px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;padding:10px 16px;box-shadow:0 6px 18px rgba(0,0,0,.45)}';document.head.appendChild(st);}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(updCheck,800);});setInterval(()=>{if(MENU)updCheck();},180000);setTimeout(updCheck,8000);
 var SKSP=1;try{const v=localStorage.getItem('fbspd');SKSP=v==='0'?0:v==='2'?2:1;}catch(e){}const SKSPK=[.76,.9,1.04];   /* v79 skate speed: slow / normal / fast scales the whole run's clock, so every gap, pop and grind still lines up */
 var SHAKE=0,FOVK=0,TS=1,FOV0=50,GSPD=SKSPK[SKSP],SLO=1,SLOON=true,SLOM=1,POPH=1;try{const v=localStorage.getItem('fbpop');POPH=v==='0'?0:v==='2'?2:1;}catch(e){}   /* POPH: pop height 0 low, 1 medium (default), 2 high */
 const POPK=()=>[.68,.78,1][POPH];const G_POPCON=true;const POPV=pw=>(G_POPCON?8.1*POPK():(7.4+1.4*(pw||0))*POPK())*(typeof RIDEK==='function'?RIDEK():1);   /* v190: every pop is the same height for the pop setting you're on - a soft or hard flick, a boneless, or a rail nearby no longer changes it */   /* v183: medium was ~85% of high and read as a high pop; now low ~46% / medium ~61% of high's height. Rails, ledges and gaps still get their own exact lift (popAssist / gapLift), so nothing becomes unreachable */try{const v=localStorage.getItem('fbslo');SLOM=v==='0'?0:v==='2'?2:1;SLOON=SLOM>0;}catch(e){}   /* SLOM: 0 off, 1 slow, 2 slower */
@@ -6383,7 +6391,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
  const mkVol=(id,lab,get,set)=>{const e=document.createElement('div');e.className='vrow';e.id=id;e.innerHTML='<span>'+lab+'</span><input type="range" min="0" max="100" step="1" aria-label="'+lab+'"><b></b>';
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
- const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (57)';
+ const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (58)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
@@ -8194,7 +8202,7 @@ function clipGo(){/*ALL*/if(!G_CLIP||!RPL.on)return;if(CLIP.busy){return;}if(CLI
  CLIP.busy=true;CLIP.ch=[];CLIP.rec=rec;CLIP.dst=dst;
  rec.ondataavailable=e=>{if(e.data&&e.data.size)CLIP.ch.push(e.data);};
  rec.onstop=()=>{CLIP.cc=null;if(CLIP.dst)AU.untap(CLIP.dst);CLIP.dst=null;try{st.getTracks().forEach(t=>t.stop());}catch(e){}CLIP.busy=false;RPL.clip=false;CLIP.type=(rec.mimeType||mime||'video/webm').split(';')[0];
-  CLIP.blob=CLIP.ch.length?new Blob(CLIP.ch,{type:CLIP.type}):null;clipBtn(CLIP.blob?'⇪ SAVE VIDEO':'SAVE CLIP');if(CLIP.blob)toast('Clip ready',window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.saveVideo?'tap SAVE VIDEO':'tap SAVE VIDEO, then Save Video');};
+  CLIP.blob=CLIP.ch.length?new Blob(CLIP.ch,{type:CLIP.type}):null;clipBtn(CLIP.blob?'⇪ SAVE VIDEO':'SAVE CLIP');if(CLIP.blob&&!G_RED)toast('Clip ready',window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.saveVideo?'tap SAVE VIDEO':'tap SAVE VIDEO, then Save Video');};
  RPL.pt=RPL.in;RPL.play=true;RPL.tri=null;try{rplBtns();}catch(e){}RPL.clip=true;try{if(CLIP.cc)CLIP.cc.go=()=>{try{rec.start(250);}catch(e){}};else rec.start(250);}catch(e){CLIP.busy=false;RPL.clip=false;if(dst)AU.untap(dst);return;}clipBtn('● RECORDING');}
 /* the button sits in the replay bar; recording runs one full pass of the replay at the chosen speed, then stops by itself */
 try{const rb=document.querySelector('#rpl .rb'),x=$('rx');if(rb&&x&&!$('rclip')){const b=document.createElement('button');b.className='mb';b.id='rclip';b.type='button';b.textContent='SAVE CLIP';b.onclick=clipGo;rb.insertBefore(b,x);}}catch(e){}
@@ -8202,6 +8210,95 @@ try{const rb=document.querySelector('#rpl .rb'),x=$('rx');if(rb&&x&&!$('rclip'))
 {const _ra=rplStart;rplStart=function(){/*ALL*/CLIP.blob=null;clipBtn('SAVE CLIP');return _ra.apply(this,arguments);};}
 {const _rp=rplStop;rplStop=function(){/*ALL*/if(CLIP.busy)clipStop();RPL.clip=false;return _rp.apply(this,arguments);};}
 try{$('rspd').addEventListener('click',()=>{if(!CLIP.busy){CLIP.blob=null;clipBtn('SAVE CLIP');}});$('rcam').addEventListener('click',()=>{if(!CLIP.busy){CLIP.blob=null;clipBtn('SAVE CLIP');}});}catch(e){}   /* changing speed or camera means a new clip */
+
+/* ===== v58 REPLAY EDITOR =====
+   One screen: watch the last 45 s, drag the two handles to trim, pick a camera and speed, then EXPORT. Export plays the trimmed part once through a
+   recorder (9:16, 1080x1920 - the Instagram Story size - clean, no buttons), then offers SAVE TO PHOTOS and SHARE TO STORY.
+   On the web build both go through the phone's share sheet (iPhone: "Save Video" puts it in Photos; Instagram -> Story posts it). The App Store build can
+   answer the saveVideo / igStory bridges natively and skip the sheet. */
+const G_RED=true,RED={st:'idle',cancel:false,url:null,raf:0};
+function redFmt(t){t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1);}
+function redBuild(){if($('redp'))return;const P=$('rpl');
+ /* top: title left, done right */
+ const x=$('rx');x.textContent='DONE';x.className='redx';P.appendChild(x);
+ const rl=P.querySelector('.rl');if(rl)rl.textContent='REPLAY';
+ /* bottom panel */
+ const p=document.createElement('div');p.id='redp';
+ p.innerHTML=`<div class="redrow"><span class="redlab">TRIM</span><span id="redlen"></span><span id="redpos"></span></div><div class="redtrk"></div>
+ <div class="redctl"><button type="button" id="redplay" aria-label="Play or pause"></button><button type="button" class="redchip" id="redspd"></button><button type="button" class="redchip" id="redcam"></button><button type="button" class="redchip" id="redfit">FULL 45 S</button></div>
+ <button type="button" id="redexp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>EXPORT CLIP</button>`;
+ P.appendChild(p);p.querySelector('.redtrk').appendChild($('rtt'));
+ const old=P.querySelector('.rtl');if(old)old.style.display='none';const rb=P.querySelector('.rb');if(rb)rb.style.display='none';
+ $('redplay').onclick=()=>$('rply').click();$('redspd').onclick=()=>$('rspd').click();$('redcam').onclick=()=>$('rcam').click();
+ $('redfit').onclick=()=>{RPL.in=0;RPL.out=rplDur();RPL.pt=0;RPL.tri=null;RPL.fl=null;redSync();};
+ $('redexp').onclick=redExport;
+ /* the export sheet */
+ const e=document.createElement('div');e.id='rexp';e.innerHTML=`<div class="rexs"><div class="rexh"><b id="rext">Exporting clip</b><button type="button" class="rexx" id="rexx">Cancel</button></div>
+  <div id="rexprog"><div class="rexbar"><i id="rexfill"></i></div><span id="rexpct">0%</span><small>Keep the app open - the clip records as it plays.</small></div>
+  <div id="rexdone"><video id="rexv" playsinline muted loop autoplay></video><div class="rexbtns"><button type="button" class="rexb pri" id="rexsave">SAVE TO PHOTOS</button><button type="button" class="rexb ig" id="rexig">SHARE TO STORY</button></div><small id="rexnote"></small></div></div>`;
+ P.appendChild(e);$('rexx').onclick=redClose;$('rexsave').onclick=()=>redShare('save');$('rexig').onclick=()=>redShare('story');
+ const st=document.createElement('style');st.textContent=`
+#rpl .redx{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:16px;pointer-events:auto;border:2px solid #fff;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font:15px/1 Anton,Impact,sans-serif;letter-spacing:.08em;padding:9px 16px 8px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#rpl #rhint{top:calc(env(safe-area-inset-top,0px) + 62px);font-size:12px;opacity:.85}
+#redp{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);pointer-events:auto;padding:12px 14px 14px;border-radius:22px;background:rgba(18,12,8,.78);border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 30px rgba(0,0,0,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff}
+#redp .redrow{display:flex;align-items:baseline;gap:10px;margin:0 2px 6px}
+#redp .redlab{font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.18em;color:var(--org)}
+#redp #redlen{font:16px/1 Anton,Impact,sans-serif;letter-spacing:.04em}#redp #redpos{margin-left:auto;font:700 12px/1 ui-monospace,Menlo,monospace;color:rgba(255,255,255,.7)}
+#redp .redtrk{position:relative;padding:0 9px}
+#rpl #redp .rtt{height:46px;border-radius:10px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.1) 0 2px,transparent 2px 9px),rgba(255,255,255,.06);overflow:visible}
+#rpl #redp .rtt i{top:0;height:46px;border-radius:8px;background:rgba(255,90,31,.16);border-top:3px solid var(--org);border-bottom:3px solid var(--org);box-sizing:border-box}
+#rpl #redp .rtt b{top:-2px;width:18px;height:50px;margin-left:-9px;border-radius:6px;background:var(--org);box-shadow:0 2px 6px rgba(0,0,0,.5)}
+#rpl #redp .rtt b::after{content:"";position:absolute;left:7px;top:17px;width:4px;height:16px;border-radius:2px;background:rgba(0,0,0,.45)}
+#rpl #redp .rtt s{top:-6px;width:3px;height:58px;margin-left:-1.5px;border-radius:2px;background:#fff;box-shadow:0 0 6px rgba(0,0,0,.9)}
+#redp .redctl{display:flex;align-items:center;gap:8px;margin:12px 0 10px}
+#redplay{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#111;display:grid;place-items:center;padding:0}
+#redplay::before{content:"";width:0;height:0;border-left:14px solid #111;border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:4px}
+#redplay.on::before{width:12px;height:16px;border:0;margin:0;background:linear-gradient(90deg,#111 0 4px,transparent 4px 8px,#111 8px)}
+#redp .redchip{flex:1;min-width:0;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.08);color:#fff;font:800 10.5px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;padding:12px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#redexp{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:16px;background:var(--org);color:#111;font:18px/1 Anton,Impact,sans-serif;letter-spacing:.08em;padding:15px 0 14px;box-shadow:0 4px 0 #8a2e04}
+#redexp svg{width:20px;height:20px}
+body.rex #redp,body.rex #rpl .redx,body.rex #rpl #rhint{visibility:hidden}
+#rexp{position:absolute;inset:0;display:none;align-items:flex-end;justify-content:center;pointer-events:auto;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.55))}
+body.rex #rexp{display:flex}
+#rexp .rexs{width:100%;max-width:520px;margin:0 10px calc(env(safe-area-inset-bottom,0px) + 10px);padding:16px;border-radius:22px;background:rgba(18,12,8,.92);border:1px solid rgba(255,255,255,.14);color:#fff;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#rexp .rexh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}#rexp .rexh b{font:20px/1 Anton,Impact,sans-serif;letter-spacing:.06em}
+#rexp .rexx{border:1px solid rgba(255,255,255,.2);border-radius:999px;background:none;color:#fff;font:800 11px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;padding:9px 14px}
+#rexp .rexbar{height:10px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden}#rexp .rexbar i{display:block;height:100%;width:0;background:var(--org);transition:width .2s linear}
+#rexp #rexpct{display:block;margin:8px 0 2px;font:22px/1 Anton,Impact,sans-serif}#rexp small{display:block;font:600 11.5px/1.35 Inter,system-ui,sans-serif;color:rgba(255,255,255,.62)}
+#rexp #rexdone{display:none}#rexp.done #rexdone{display:block}#rexp.done #rexprog{display:none}
+#rexp video{display:block;width:auto;max-width:100%;height:min(38vh,340px);margin:0 auto 12px;border-radius:14px;background:#000;aspect-ratio:9/16;object-fit:cover}
+#rexp .rexbtns{display:flex;flex-direction:column;gap:9px;margin-bottom:8px}
+#rexp .rexb{width:100%;border:0;border-radius:14px;font:16px/1 Anton,Impact,sans-serif;letter-spacing:.08em;padding:15px 0 14px;color:#111;background:#fff}
+#rexp .rexb.pri{background:var(--org)}
+#rexp .rexb.ig{color:#fff;background:linear-gradient(90deg,#f9ce34,#ee2a7b 45%,#6228d7)}`;document.head.appendChild(st);}
+function redSync(){if(!$('redp'))return;const D=RPL.out-RPL.in;$('redlen').textContent=redFmt(D)+' clip';$('redpos').textContent=redFmt(RPL.pt-RPL.in)+' / '+redFmt(D);
+ $('redplay').classList.toggle('on',!!RPL.play);$('redspd').textContent=({2:'2X',1:'1X SPEED',.5:'0.5X SLOW',.25:'0.25X SLOW'})[RPL.sp]||'1X';$('redcam').textContent='CAM · '+RPL_CAMS[RPL.cm];
+ $('redfit').style.display=RPL.in>0.05||RPL.out<rplDur()-.05?'':'none';}
+function redExport(){if(!RPL.on||CLIP.busy)return;if(RPL.out-RPL.in<.5){toast('Clip too short','drag the handles apart');return;}
+ RED.cancel=false;CLIP.blob=null;document.body.classList.add('rex');$('rexp').classList.remove('done');$('rext').textContent='Exporting clip';$('rexx').textContent='Cancel';$('rexfill').style.width='0';$('rexpct').textContent='0%';
+ try{clipGo();}catch(e){}if(!CLIP.busy){redClose();return;}   /* clipGo already said why (not supported) */
+ cancelAnimationFrame(RED.raf);const tick=()=>{if(CLIP.busy){const f=clamp((RPL.pt-RPL.in)/Math.max(.01,RPL.out-RPL.in),0,1);$('rexfill').style.width=(f*100).toFixed(1)+'%';$('rexpct').textContent=Math.round(f*100)+'%';RED.raf=requestAnimationFrame(tick);return;}
+  if(RED.cancel||!CLIP.blob){redClose();return;}redDone();};RED.raf=requestAnimationFrame(tick);}
+function redDone(){$('rexfill').style.width='100%';$('rexpct').textContent='100%';$('rext').textContent='Clip ready';$('rexx').textContent='Close';$('rexp').classList.add('done');
+ try{if(RED.url)URL.revokeObjectURL(RED.url);RED.url=URL.createObjectURL(CLIP.blob);const v=$('rexv');v.src=RED.url;v.play().catch(()=>{});}catch(e){}
+ const nat=!!(window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.saveVideo);
+ $('rexnote').textContent=nat?'':'Save to Photos opens your share sheet - tap "Save Video". For your Story, pick Instagram, then Story.';RPL.play=true;}
+function redClose(){if(CLIP.busy){RED.cancel=true;clipStop();}cancelAnimationFrame(RED.raf);document.body.classList.remove('rex');try{const v=$('rexv');v.pause();v.removeAttribute('src');v.load();}catch(e){}if(RED.url){try{URL.revokeObjectURL(RED.url);}catch(e){}RED.url=null;}RPL.clip=false;}
+function redShare(kind){const blob=CLIP.blob;if(!blob)return;const type=CLIP.type,name=clipName();
+ const W=window.webkit&&webkit.messageHandlers,nat=W&&(kind==='story'?W.igStory:W.saveVideo);
+ if(nat){const fr=new FileReader();fr.onload=()=>{try{nat.postMessage({video:fr.result,name,type});if(kind==='save')toast('Saved','to your Photos');}catch(e){}};fr.readAsDataURL(blob);return;}
+ try{const f=new File([blob],name,{type});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).then(()=>{if(kind==='save')toast('Clip shared','');}).catch(()=>{});return;}}catch(e){}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},5000);toast('Clip downloaded','');}
+{const _b=rplBtns;rplBtns=function(){const r=_b.apply(this,arguments);try{redSync();}catch(e){}return r;};}
+{const _u=rplUI;rplUI=function(){const r=_u.apply(this,arguments);try{redSync();}catch(e){}return r;};}
+{const _s=rplStart;rplStart=function(){try{redBuild();}catch(e){}const r=_s.apply(this,arguments);try{redSync();}catch(e){}return r;};}
+{const _x=rplStop;rplStop=function(){try{redClose();}catch(e){}return _x.apply(this,arguments);};}
+/* stories are 9:16: the clip canvas is 1080x1920 and the game frame fills it (cropped at the edges, never stretched) */
+{const _cc=clipCC;clipCC=function(cv){if(!G_RED)return _cc(cv);const c=document.createElement('canvas');if(!c.captureStream)return null;c.width=1080;c.height=1920;const g=c.getContext('2d');if(!g)return null;CLIP.cc={c,g,cover:true};return c.captureStream(30);};}
+{const _cd=clipDraw;clipDraw=function(){const C=CLIP.cc;if(!C||!C.cover)return _cd();const{c,g}=C,W=c.width,H=c.height,s=R.domElement,sw=s.width,sh=s.height;if(!sw||!sh)return;
+ const k=Math.max(W/sw,H/sh),dw=sw*k,dh=sh*k;try{g.fillStyle='#000';g.fillRect(0,0,W,H);g.drawImage(s,(W-dw)/2,(H-dh)/2,dw,dh);}catch(e){return;}if(C.go){const f=C.go;C.go=null;setTimeout(f,0);}
+ g.save();g.globalAlpha=.8;g.font='38px Anton, Impact, sans-serif';g.textAlign='right';g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=8;g.fillText('DESK SESSIONS',W-48,H-64);g.restore();};}
+
 /* ===== achievements: 13 per ride, each ride its own list (Game Center IDs ds.ach.<ride>.<key>). Unlocked locally, shown in
    Leaderboard > Career, and reported to Game Center through the gamecenter bridge as {achieve:[{id,pct}]} ===== */
 var G_ACH=true;
