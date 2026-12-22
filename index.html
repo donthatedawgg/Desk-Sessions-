@@ -2832,8 +2832,10 @@ function gBookRows(){const sk=__VK==='sk',sc=!sk&&VEH==='sc',T='R hold straight 
 function gBookFix(){if(!G_GSPLIT||typeof BOOK==='undefined')return;try{const rows=gBookRows(),names=new Set(rows.map(b=>b.n));let at=-1;
  for(let i=BOOK.length-1;i>=0;i--){const b=BOOK[i];if(b&&b.k==='g'&&(b.gb||(names.has(b.n)||(/\/s$/.test(String(b.v||''))&&!/Manual/.test(b.n))))){BOOK.splice(i,1);at=i;}}
  if(at<0){at=BOOK.findIndex(b=>b&&b.k==='s');if(at<0)at=BOOK.length;}BOOK.splice(at,0,...rows);
- if(!BOOK.some(b=>b&&b.n==='Manual'))BOOK.push({n:'Manual',k:'g',a:'L+R ↓, keep R held',v:'90/s',gb:1},{n:'Nose Manual',k:'g',a:'L+R ↑, keep R held',v:'110/s',gb:1});}catch(e){console.warn('book grinds',e);}}
+ if(!BOOK.some(b=>b&&b.n==='Manual'))BOOK.push({n:'Manual',k:'g',a:'L+R ↓, keep R held',v:'90/s',gb:1},{n:'Nose Manual',k:'g',a:'L+R ↑, keep R held',v:'110/s',gb:1});
+ {const man=[];for(let i=BOOK.length-1;i>=0;i--)if(BOOK[i]&&BOOK[i].k==='g'&&/^(Nose )?Manual$/.test(BOOK[i].n))man.unshift(BOOK.splice(i,1)[0]);let e=-1;for(let i=0;i<BOOK.length;i++)if(BOOK[i]&&BOOK[i].k==='g')e=i;BOOK.splice(e+1,0,...man);}   /* v69: manuals sit with the grinds */}catch(e){console.warn('book grinds',e);}}
 {const _bd=skBookDom;skBookDom=function(){gBookFix();return _bd.apply(this,arguments);};}
+{const _sv=setVeh;setVeh=function(){const v0=VEH,r=_sv.apply(this,arguments);try{if(VEH!==v0)skBookDom();}catch(e){}return r;};}   /* v69: BMX <-> scooter share the bike data, so the book was never rebuilt between them */
 const G_DBLHOLD=110;
 {const _fe=ftEnd;ftEnd=function(){const f=FT;if(G_GSPLIT&&f&&f.dbl){const out=SK.R.id!==null&&Math.hypot(SK.R.x,SK.R.y)>=.45;
   if(!f.gq){if(S.mode==='air'&&(S.gAh||S.near)&&out&&Math.hypot(SK.R.x,SK.R.y)>=.55){f.gq=performance.now();return;}}
@@ -6470,7 +6472,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
  const mkVol=(id,lab,get,set)=>{const e=document.createElement('div');e.className='vrow';e.id=id;e.innerHTML='<span>'+lab+'</span><input type="range" min="0" max="100" step="1" aria-label="'+lab+'"><b></b>';
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
- const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (68)';
+ const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (69)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
@@ -6597,19 +6599,34 @@ const BKLESS={
  sk:[['R','Ollie','Pull the right stick down, then flick it straight up. That pop is the start of every trick.'],
      ['R','Flip tricks','Pull down, then flick up at an angle. Up-left or up-right flips the board: kickflip or heelflip. A sweep along the edge spins it: shuvits and 360 flips.'],
      ['L','Spins','Hold the left stick left or right as you pop and the whole body turns: 180s, then keep holding for a 360.'],
-     ['LR','Grinds & slides','Hold the right stick as you land on a rail or ledge: the direction picks the grind (let go for a 50-50). Push the left stick all the way sideways as you come down to turn into a slide. Flick to pop out.'],
+     ['R','Grinds','Pop onto a rail or ledge and hold the right stick as you land: the direction picks the grind. Let go for a 50-50, down for a 5-0, up for a nosegrind; the diagonals and sideways give the rest. The name above the right stick is the grind you will lock into.'],
+     ['LR','Slides','Push the left stick all the way sideways as you come down and the board turns 90°. Toward the rail the nose goes over it: boardslide. Away from it the tail goes over: lipslide. Hold the right stick too for nose, tail and blunt slides.'],
+     ['L','Frontside & backside','It comes from the side of the rail you ride up on, like real skating. Rail on your toe side (you are facing it) is frontside. Rail on your heel side (your back to it) is backside. Steer to the side you want before you pop.'],
+     ['R','Flip in & out','Flick a flip on the way up, bring your thumb back to the middle, then hold your grind: Kickflip FS Crooked Grind. On the rail, flick any flip to flip out, or a plain ollie to pop out.'],
      ['LR','Manuals','Hold both sticks down as you land and balance on the back wheels. Both up for a nose manual.']],
  bmx:[['R','Bunny hop','Pull the right stick down, then flick it straight up to hop.'],
      ['R','Tricks','Pull down, then flick in a direction. Each shape is a different trick: barspins, tailwhips, tabletops and more.'],
      ['L','180s & 360s','Hold the left stick left or right as you hop and the whole bike turns. Keep holding for a 360.'],
-     ['LR','Peg grinds','Hold the right stick as you land on a rail or ledge: the direction picks the peg grind (let go for a Double Peg). Push the left stick all the way sideways as you come down to turn the bike across it. Flick to hop out.'],
+     ['R','Peg grinds','Hop onto a rail or ledge and hold the right stick as you land: the direction picks the peg grind. Let go for a Double Peg, down for an Icepick, up for a Toothpick; the diagonals and sideways give the rest. The name above the right stick is the grind you will lock into.'],
+     ['L','Sideways grinds','Push the left stick all the way sideways as you come down to turn the bike across the rail: toward it for a Sprocket Grind, away for a Crank Arm Grind.'],
+     ['R','Tricks in & out','Flick a trick on the way up, bring your thumb back to the middle, then hold your grind: Barspin to Feeble Grind. On the rail, flick any trick to pop out with it, or a plain hop to hop out.'],
      ['LR','Manuals','Hold both sticks down as you land to ride the back wheel. Both up for a nose manual.']],
  sc:[['R','Bunny hop','Pull the right stick down, then flick it straight up to hop.'],
      ['R','Tricks','Pull down, then flick in a direction. Each shape is a different trick: tailwhips, barspins, bri flips and more.'],
      ['L','180s & 360s','Hold the left stick left or right as you hop and the whole scooter turns. Keep holding for a 360.'],
-     ['LR','Grinds & slides','Hold the right stick as you land on a rail or ledge: the direction picks the grind. Push the left stick all the way sideways as you come down to slide across it. Flick to hop out.'],
+     ['R','Grinds','Hop onto a rail or ledge and hold the right stick as you land: the direction picks the grind. Let go for a 50-50, down for an Icepick, up for a Toothpick; the diagonals and sideways give the rest. The name above the right stick is the grind you will lock into.'],
+     ['LR','Slides','Push the left stick all the way sideways as you come down to slide the deck across the rail: toward it for a Deck Slide, away for an Over Deck Slide. Hold the right stick too for fork and brake slides.'],
+     ['R','Tricks in & out','Flick a trick on the way up, bring your thumb back to the middle, then hold your grind: Tailwhip to Feeble Grind. On the rail, flick any trick to pop out with it, or a plain hop to hop out.'],
      ['LR','Manuals','Hold both sticks down as you land to ride the back wheel. Both up for a nose manual.']]};
 const BKSEC={t:['Tricks','Right stick: pull back, then flick. The shape of the flick is the trick.'],s:['Spins & reverts','Left stick held as you pop turns your body. Right-stick taps and holds on the ground do reverts and slides.'],g:['Grinds & manuals','Right stick picks the grind as you land. Left stick all the way sideways turns it into a slide. Both sticks back for a manual.']};
+{const SG={sk:'Right stick picks the grind as you land. Left stick all the way sideways turns it into a slide. Rail on your toe side is frontside, heel side is backside. Both sticks back for a manual.',
+  bmx:'Right stick picks the peg grind as you land. Left stick all the way sideways turns the bike across the rail. Both sticks back for a manual.',
+  sc:'Right stick picks the grind as you land. Left stick all the way sideways slides the deck across the rail. Both sticks back for a manual.'},
+  SS={sk:'Left stick held as you pop turns your body. On the ground, tap the right stick as you land to revert, or hold it to powerslide.',
+  bmx:'Left stick held as you hop turns the whole bike. On the ground, spin the left stick (or tap the right stick as you land) for a skid 180.',
+  sc:'Left stick held as you hop turns the whole scooter. On the ground, spin the left stick (or tap the right stick as you land) for a skid 180.'},
+  rd=()=>typeof VEH==='undefined'?'sk':VEH==='bmx'?'bmx':VEH==='sc'?'sc':'sk';   /* v69: each ride's own words */
+ Object.defineProperty(BKSEC,'g',{get:()=>['Grinds & manuals',SG[rd()]],configurable:true});Object.defineProperty(BKSEC,'s',{get:()=>[rd()==='sk'?'Spins & reverts':'Spins & skids',SS[rd()]],configurable:true});}
 const BKD={'↓':'down','↑':'up','←':'left','→':'right','↗':'up-right','↖':'up-left','↘':'down-right','↙':'down-left'};
 /* the book's arrow shorthand ("R ↓ ↗, holding L ←") turned into a plain sentence */
 function bkHow(a){a=String(a||'').trim();if(!a)return '';const dd=c=>BKD[c]||c,ar=x=>[...x].filter(c=>BKD[c]);let pre='',post='',dbl=false;
@@ -6631,7 +6648,7 @@ function bkHead(){const h=$('bkh');if(!h)return;let pg=$('bkpg');if(!pg){pg=docu
   const ln=document.createElement('div');ln.id='bklearn';ln.innerHTML='<button type="button" class="lnh" aria-expanded="false"><i class="lni">?</i><span><b>How to ride</b><small>The controls in 5 steps</small></span><i class="chev"></i></button><div class="lnb"><div class="lnbi"></div></div>';
   const f=$('bkf');(f||pg).after(ln);ln.querySelector('.lnh').onclick=()=>{const o=!ln.classList.contains('open');ln.classList.toggle('open',o);ln.querySelector('.lnh').setAttribute('aria-expanded',o);try{AU.sfx('tick');}catch(_){}};}
  const tot=BOOK.length,n=BOOK.filter(b=>got[b.n]).length,p=tot?Math.round(100*n/tot):0;$('bkpn').innerHTML=`<em>${n}</em> / ${tot} landed`;$('bkpr').textContent=(BKR[VEH]||'')+' · '+p+'%';$('bkpf').style.width=p+'%';
- const lb=document.querySelector('#bklearn .lnbi'),ride=VEH==='bmx'?'bmx':VEH==='sc'?'sc':'sk';if(lb&&lb.dataset.r!==ride+REG){lb.dataset.r=ride+REG;
+ const lb=document.querySelector('#bklearn .lnbi'),ride=VEH==='bmx'?'bmx':VEH==='sc'?'sc':'sk';if(lb&&lb.dataset.r!==ride+REG){lb.dataset.r=ride+REG;try{document.querySelector('#bklearn .lnh small').textContent='The controls in '+BKLESS[ride].length+' steps';}catch(e){}
   lb.innerHTML=BKLESS[ride].map(([s,t,x],i)=>`<div class="lnr"><i class="lnn">${i+1}</i><div><b>${t}<span class="lns">${s==='LR'?'<em>L</em><em>R</em>':'<em>'+s+'</em>'}</span></b><p>${x}</p></div></div>`).join('')+
   `<div class="lnk"><svg viewBox="0 0 100 100" width="40" height="40"><circle cx="50" cy="50" r="34" class="gc"/><path d="M50,50 L50,84 L74,26" class="gp" pathLength="100" marker-end="url(#gah)"/><circle r="7" class="gt"><animateMotion dur="1.8s" repeatCount="indefinite" path="M50,50 L50,84 L74,26" keyPoints="0;0;1;1" keyTimes="0;.15;.7;1" calcMode="linear"/></circle></svg><p><b>Reading the pictures:</b> each circle is a stick. The dot is your thumb - follow it from the middle, back, then along the orange line. Two circles = left stick and right stick together.</p></div>`;}
  const ln=$('bklearn');if(ln&&!ln.dataset.init){ln.dataset.init=1;if(!n)ln.classList.add('open');}}
