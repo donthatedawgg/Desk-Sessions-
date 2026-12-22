@@ -6382,6 +6382,14 @@ function titleGo(){if(!TITLE)return;TITLE=false;if(INTRO&&INTRO.ph!=='end')intro
 /* while the phone still has sound locked, the first tap during the intro turns the sound on (the clip keeps playing); after that a tap skips */
 function titleTap(){let on=false;try{on=AU.ctxOn();}catch(e){}if(INTRO&&INTRO.ph!=='end'&&!on){try{AU.unlock();}catch(e){}tskipUI(true);return;}titleGo();}
 let TSK='';function tskipUI(force){const t=INTRO&&INTRO.ph!=='end'&&!(AU.ctxOn&&AU.ctxOn())&&!force?'Tap for sound':'Tap to skip';if(t!==TSK){TSK=t;const e=$('tskip');if(e)e.textContent=t;}}
+/* v62 SKIP SHIELD: the tap that skips the intro must not also press a menu button. The skip happens on finger-down; when the title lifts away, that same
+   finger's lift (and the click it makes) used to land on whatever was underneath - PLAY or SKATE SHOP. Now every finger that was down during the intro is
+   ignored by the menu until it lifts, plus a short moment after */
+const SKSH={ids:new Set(),until:0};
+addEventListener('pointerdown',e=>{if(typeof TITLE!=='undefined'&&TITLE){SKSH.ids.add(e.pointerId);SKSH.until=performance.now()+700;}},true);
+{const blk=e=>{const live=SKSH.ids.has(e.pointerId)||performance.now()<SKSH.until;if(!live)return;if(e.target&&e.target.closest&&e.target.closest('#title'))return;e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();};
+ ['pointerup','pointercancel'].forEach(n=>addEventListener(n,e=>{const had=SKSH.ids.has(e.pointerId);blk(e);if(had){SKSH.ids.delete(e.pointerId);SKSH.until=Math.max(SKSH.until,performance.now()+400);}},true));
+ ['click','mouseup','touchend','pointerdown','mousedown','touchstart'].forEach(n=>addEventListener(n,e=>{if(n==='pointerdown'&&typeof TITLE!=='undefined'&&TITLE)return;if(n==='pointerdown'||n==='mousedown'||n==='touchstart'){if(performance.now()<SKSH.until&&!(e.target&&e.target.closest&&e.target.closest('#title'))){e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();}return;}blk(e);},true));}
 $('title').addEventListener('pointerdown',titleTap);addEventListener('keydown',e=>{if(TITLE&&(e.key==='Enter'||e.key===' '))titleTap();});
 /* daily reward: 7 days in a row, growing, then it starts over */
 const DREW=[50,75,100,150,200,300,500],dkOf=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
@@ -6397,7 +6405,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
  const mkVol=(id,lab,get,set)=>{const e=document.createElement('div');e.className='vrow';e.id=id;e.innerHTML='<span>'+lab+'</span><input type="range" min="0" max="100" step="1" aria-label="'+lab+'"><b></b>';
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
- const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (61)';
+ const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (62)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
