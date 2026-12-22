@@ -2672,7 +2672,7 @@ const MR={'→':'←','←':'→','↗':'↖','↖':'↗','↘':'↙','↙':'↘
 const FA={o:{'':'↑',k:'↗',h:'↖'},n:{'':'↓',k:'↘',h:'↙'}};
 function howOf__BX(t){if(t.sc==='late')return'R ↓ ↑, then R '+FA.o[t.fl]+' near the top';
  const N=t.nol,b=N?['↑','↓']:['↓','↑'],fa=FA[N?'n':'o'][t.fl==='i'||t.fl==='f'||t.fl==='d'?'':t.fl.charAt(0)]+(t.fl.length>1?' ×2 (pulse twice)':''),m=t.sc.replace(/^n(?=[bf])/,'');let pre='',p;
- if(/^[bf]s/.test(m)){const n=Math.abs(t.y),hs=t.y>0?-1:1;
+ if(/^[bf]s/.test(m)){const n=/3$/.test(m)?2:1,hs=t.y>0?-1:1;
   if(!t.fl)p=(n>1?(t.y>0?'←':'→'):'')+b[0]+(t.y>0?'→':'←')+b[1];
   else{const st=(t.y>0&&t.fl==='h')||(t.y<0&&t.fl==='k');p=(n>1?(hs<0?'← ':'→ ')+b[0]:N?(hs<0?'↖':'↗'):(hs<0?'↙':'↘'))+' then '+(st?b[1]:fa);}}   /* skate 3: inward / hardflip / 360 inward / 360 hardflip finish with a straight flick */
  else{pre=t.fl==='i'?'L ↓ + ':t.fl==='f'||t.fl==='d'?'L ↑ + ':'';p=b[0]+' '+fa+(m==='bt'?', holding L '+(REG?'→':'←'):m==='ft'?', holding L '+(REG?'←':'→'):'');}   /* (mir() flips the arrows for regular, so the tap reads the same on screen for both stances) */
@@ -5756,7 +5756,7 @@ bestUI();
 function gpath(t){if(t.P)return{pts:t.P,L:null,late:null};const N=!!t.nol,home=N?HP:-HP,s=N?-1:1,E=f=>f==='k'?[.8,.8*s]:f==='h'?[-.8,.8*s]:[0,1.12*s],fl=/^[kh]/.test(t.fl)?t.fl.charAt(0):'',
  A=(a0,a1,n)=>Array.from({length:n+1},(_,i)=>{const a=a0+(a1-a0)*i/n;return[Math.cos(a),Math.sin(a)];}),C=[0,0],H=[Math.cos(home),Math.sin(home)],m=t.sc.replace(/^n(?=[bf])/,''),o={pts:null,L:null,late:null};
  if(t.sc==='late'){o.pts=[C,[0,-1],[0,1.12]];o.late=E(t.fl);return o;}
- if(/^[bf]s/.test(m)){const n=Math.abs(t.y),bs=t.y>0;
+ if(/^[bf]s/.test(m)){const n=/3$/.test(m)?2:1,bs=t.y>0;
   if(!fl){const rd=(bs?1:-1)*(N?-1:1);if(n===1)o.pts=[C].concat(A(home,home+rd*.86*Math.PI,22));else{const st=home-rd*HP;o.pts=[C].concat(A(st,st+rd*1.25*Math.PI,28));}}
   else{const la=home+(bs?-1:1)*(N?-1:1)*(n>1?HP:Math.PI/4),st=(bs&&fl==='h')||(!bs&&fl==='k');o.pts=[C].concat(A(la,home,8)).concat([E(st?'':fl)]);}}
  else{o.pts=[C,H,E(fl)];if(m==='bt'||m==='ft'){const sx=(m==='bt'?-1:1)*(REG?-1:1);if(L_HOLD180)o.L=[sx,0];else o.pts=o.pts.concat([C,[sx*.92,0]]);}o.L=t.fl==='i'?[0,-1]:t.fl==='f'?[0,1]:null;}   /* 180 tricks: the flick, back to the middle, then the side tap (screen left = backside) */
@@ -6405,7 +6405,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
  const mkVol=(id,lab,get,set)=>{const e=document.createElement('div');e.className='vrow';e.id=id;e.innerHTML='<span>'+lab+'</span><input type="range" min="0" max="100" step="1" aria-label="'+lab+'"><b></b>';
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
- const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (64)';
+ const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (65)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
@@ -6524,6 +6524,94 @@ document.querySelectorAll('#modeg .mb.mode').forEach(b=>{const e=b.querySelector
  [['all','All'],['done','Landed ✓'],['todo','To try'],['t','Tricks'],['g','Grinds & manuals'],['s','Spins & reverts']].forEach(([k,l])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.className=k==='all'?'on':'';b.onclick=()=>{cur=k;f.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
   let sec=null;[...$('bkl').children].forEach(e=>{if(e.classList.contains('bs')){sec=e;}const kk=e.dataset.k||'',bs=e.classList.contains('bs'),gt=e.classList.contains('got');e.style.display=(cur==='all'||kk===cur||(cur==='done'&&(bs||gt))||(cur==='todo'&&(bs||!gt)))?'':'none';});};f.appendChild(b);});
  const upd=()=>{const got2=BOOK.filter(b=>got[b.n]).length;n.innerHTML='<b>'+got2+'</b> / '+BOOK.length+' landed';};upd();$('mbook').addEventListener('click',upd);$('bk').addEventListener('click',upd);})();
+
+/* ===== v65 TRICK BOOK PRO: a progress card for your ride, a fold-out "How to ride" lesson (per ride), clear section titles, a level on every trick
+   (Beginner / Intermediate / Advanced / Pro), and tap any trick to read exactly how to do it. Works on top of the existing book, for all three rides. ===== */
+const BKR={sk:'Skateboard',bmx:'BMX',sc:'Scooter'};
+const BKLESS={
+ sk:[['R','Ollie','Pull the right stick down, then flick it straight up. That pop is the start of every trick.'],
+     ['R','Flip tricks','Pull down, then flick up at an angle. Up-left or up-right flips the board: kickflip or heelflip. A sweep along the edge spins it: shuvits and 360 flips.'],
+     ['L','Spins','Hold the left stick left or right as you pop and the whole body turns: 180s, then keep holding for a 360.'],
+     ['R','Grinds & slides','Come down onto a rail or ledge holding the right stick. The direction you hold picks the grind. Flick to pop out.'],
+     ['LR','Manuals','Hold both sticks down as you land and balance on the back wheels. Both up for a nose manual.']],
+ bmx:[['R','Bunny hop','Pull the right stick down, then flick it straight up to hop.'],
+     ['R','Tricks','Pull down, then flick in a direction. Each shape is a different trick: barspins, tailwhips, tabletops and more.'],
+     ['L','180s & 360s','Hold the left stick left or right as you hop and the whole bike turns. Keep holding for a 360.'],
+     ['R','Peg grinds','Come down onto a rail or ledge holding the right stick. The direction picks the grind. Flick to hop out.'],
+     ['LR','Manuals','Hold both sticks down as you land to ride the back wheel. Both up for a nose manual.']],
+ sc:[['R','Bunny hop','Pull the right stick down, then flick it straight up to hop.'],
+     ['R','Tricks','Pull down, then flick in a direction. Each shape is a different trick: tailwhips, barspins, bri flips and more.'],
+     ['L','180s & 360s','Hold the left stick left or right as you hop and the whole scooter turns. Keep holding for a 360.'],
+     ['R','Grinds','Come down onto a rail or ledge holding the right stick. The direction picks the grind. Flick to hop out.'],
+     ['LR','Manuals','Hold both sticks down as you land to ride the back wheel. Both up for a nose manual.']]};
+const BKSEC={t:['Tricks','Right stick: pull back, then flick. The shape of the flick is the trick.'],s:['Spins & reverts','Left stick held as you pop turns your body. Right-stick taps and holds on the ground do reverts and slides.'],g:['Grinds & manuals','Hold the right stick as you land on a rail or ledge. Both sticks back for a manual.']};
+const BKD={'↓':'down','↑':'up','←':'left','→':'right','↗':'up-right','↖':'up-left','↘':'down-right','↙':'down-left'};
+/* the book's arrow shorthand ("R ↓ ↗, holding L ←") turned into a plain sentence */
+function bkHow(a){a=String(a||'').trim();if(!a)return '';const dd=c=>BKD[c]||c,ar=x=>[...x].filter(c=>BKD[c]);let pre='',post='',dbl=false;
+ let m=a.match(/^L\s*([↓↑←→])\s*\+\s*(.*)$/);if(m){pre='Hold the left stick '+dd(m[1])+' and ';a=m[2];}
+ m=a.match(/^(.*),\s*holding L\s*([←→↑↓])$/);if(m){post=' Hold the left stick '+dd(m[2])+' as you pop to turn your body with it.';a=m[1];}
+ if(/×2/.test(a)){dbl=true;a=a.replace(/×2.*$/,'').trim();}
+ a=a.replace(/^R\s*/,'');let main='';
+ if(/then/.test(a)){const [p,q]=a.split(/\s*then\s*/),A=ar(p),B=ar(q);main=A.length>1?'push the right stick '+A.map(dd).join(', then ')+', then flick it '+B.map(dd).join(' ')+'.':'push the right stick '+dd(A[0])+', then flick it '+B.map(dd).join(' ')+'.';}
+ else if(/\s/.test(a.trim())){const [p,q]=a.trim().split(/\s+/),A=ar(p),B=ar(q);main=(A[0]==='↓'?'pull the right stick back (down)':A[0]==='↑'?'push the right stick up':'push the right stick '+dd(A[0]))+', then flick it '+dd(B[0])+'.';}
+ else{const A=ar(a);main='roll the right stick around the edge: '+A.map(dd).join(', then ')+'.';}
+ let out=(pre?pre+main:main.charAt(0).toUpperCase()+main.slice(1));if(dbl)out+=' Flick it twice, quickly, for the double.';return out+post;}
+function bkLevel(b){const v=String(b&&b.v||''),n=parseInt(v,10);if(/\/s/.test(v))return/manual/i.test(b.n)?['Manual','m']:['Grind','g'];if(!(n>0))return['Combo','c'];return n<=200?['Beginner','l1']:n<=450?['Intermediate','l2']:n<=700?['Advanced','l3']:['Pro','l4'];}
+function bkEnhance(){const L=$('bkl');if(!L)return;const byN={};BOOK.forEach(b=>byN[b.n]=b);
+ L.querySelectorAll('.bs').forEach(h=>{const k=h.dataset.k,m=BKSEC[k];if(!m||h.dataset.e==='1')return;h.dataset.e='1';h.innerHTML=`<b>${m[0]}</b><small>${m[1]}</small>`;});
+ L.querySelectorAll('.bi').forEach(d=>{const nm=Object.keys(rows).find(k=>rows[k]===d);const b=nm&&byN[nm];if(!b)return;if(d.dataset.e===b.n)return;d.dataset.e=b.n;
+  d.querySelectorAll('.bt,.bd').forEach(x=>x.remove());d.classList.toggle('tx',!b.t);const lv=bkLevel(b),t=document.createElement('i');t.className='bt '+lv[1];t.textContent=lv[0];d.appendChild(t);
+  const how=b.t?bkHow(mir(b.a||'')):'';if(how){const dd=document.createElement('div');dd.className='bd';dd.innerHTML='<u>How to</u>';dd.appendChild(document.createTextNode(' '+how));d.appendChild(dd);d.classList.add('hasd');}});}
+function bkHead(){const h=$('bkh');if(!h)return;let pg=$('bkpg');if(!pg){pg=document.createElement('div');pg.id='bkpg';pg.innerHTML='<div class="pgt"><b id="bkpn"></b><small id="bkpr"></small></div><div class="pgb"><i id="bkpf"></i></div>';h.after(pg);
+  const ln=document.createElement('div');ln.id='bklearn';ln.innerHTML='<button type="button" class="lnh" aria-expanded="false"><i class="lni">?</i><span><b>How to ride</b><small>The controls in 5 steps</small></span><i class="chev"></i></button><div class="lnb"><div class="lnbi"></div></div>';
+  const f=$('bkf');(f||pg).after(ln);ln.querySelector('.lnh').onclick=()=>{const o=!ln.classList.contains('open');ln.classList.toggle('open',o);ln.querySelector('.lnh').setAttribute('aria-expanded',o);try{AU.sfx('tick');}catch(_){}};}
+ const tot=BOOK.length,n=BOOK.filter(b=>got[b.n]).length,p=tot?Math.round(100*n/tot):0;$('bkpn').innerHTML=`<em>${n}</em> / ${tot} landed`;$('bkpr').textContent=(BKR[VEH]||'')+' · '+p+'%';$('bkpf').style.width=p+'%';
+ const lb=document.querySelector('#bklearn .lnbi'),ride=VEH==='bmx'?'bmx':VEH==='sc'?'sc':'sk';if(lb&&lb.dataset.r!==ride+REG){lb.dataset.r=ride+REG;
+  lb.innerHTML=BKLESS[ride].map(([s,t,x],i)=>`<div class="lnr"><i class="lnn">${i+1}</i><div><b>${t}<span class="lns">${s==='LR'?'<em>L</em><em>R</em>':'<em>'+s+'</em>'}</span></b><p>${x}</p></div></div>`).join('')+
+  `<div class="lnk"><svg viewBox="0 0 100 100" width="40" height="40"><circle cx="50" cy="50" r="34" class="gc"/><path d="M50,50 L50,84 L74,26" class="gp" pathLength="100" marker-end="url(#gah)"/><circle r="7" class="gt"><animateMotion dur="1.8s" repeatCount="indefinite" path="M50,50 L50,84 L74,26" keyPoints="0;0;1;1" keyTimes="0;.15;.7;1" calcMode="linear"/></circle></svg><p><b>Reading the pictures:</b> each circle is a stick. The dot is your thumb - follow it from the middle, back, then along the orange line. Two circles = left stick and right stick together.</p></div>`;}
+ const ln=$('bklearn');if(ln&&!ln.dataset.init){ln.dataset.init=1;if(!n)ln.classList.add('open');}}
+/* tap a trick to open how to do it */
+document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('#bkl .bi.hasd');if(!d)return;const o=!d.classList.contains('open');document.querySelectorAll('#bkl .bi.open').forEach(x=>x!==d&&x.classList.remove('open'));d.classList.toggle('open',o);});
+{const L=$('bkl');if(L&&'MutationObserver'in window){let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{bkEnhance();}catch(e){}});}).observe(L,{childList:true});}}
+['mbook','bk'].forEach(id=>{const b=$(id);if(b)b.addEventListener('click',()=>{try{bkEnhance();bkHead();}catch(e){}});});
+{const _m=mark;mark=function(){const r=_m.apply(this,arguments);try{if($('bkp').classList.contains('open'))bkHead();}catch(e){}return r;};}
+try{bkEnhance();}catch(e){}
+{const st=document.createElement('style');st.textContent=`
+#bkp #bkn{display:none!important}
+#bkp>#bkh,#bkp>#bkpg,#bkp>#bkf,#bkp>#bklearn{flex:none}
+#bkp.open{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}#bkp>#bkl{flex:none;overflow:visible!important;margin-top:2px}
+#bkp>#bkh{position:sticky;top:calc(-1 * (env(safe-area-inset-top,0px) + 16px));z-index:3;margin:calc(-1 * (env(safe-area-inset-top,0px) + 16px)) -16px 0;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 10px;background:#0c0c0d}
+#bkpg{margin:12px 0 2px;padding:12px 14px;border-radius:14px;background:linear-gradient(180deg,rgba(255,90,31,.14),rgba(255,90,31,.05));border:1px solid rgba(255,90,31,.3)}
+#bkpg .pgt{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:9px}
+#bkpg .pgt b{font:600 14px/1 var(--ui);color:var(--txt)}#bkpg .pgt b em{font:400 22px/1 var(--disp);font-style:normal;color:var(--gold,#ffb21f);letter-spacing:.02em;margin-right:2px}
+#bkpg .pgt small{font:700 10.5px/1 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--org,#ff5a1f)}
+#bkpg .pgb{height:7px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}#bkpg .pgb i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--org,#ff5a1f),var(--gold,#ffb21f));transition:width .5s ease}
+#bklearn{margin:10px 0 2px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);overflow:hidden}
+#bklearn .lnh{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:12px 14px;text-align:left;cursor:pointer;color:var(--txt)}
+#bklearn .lni{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--org,#ff5a1f);color:#111;font:400 18px/1 var(--disp);font-style:normal}
+#bklearn .lnh span{flex:1;display:flex;flex-direction:column;gap:3px}#bklearn .lnh b{font:400 17px/1 var(--disp);letter-spacing:.06em;text-transform:uppercase}#bklearn .lnh small{font:500 12px/1.2 var(--ui);color:var(--mut)}
+#bklearn .chev,#bkl .chev{flex:none;width:8px;height:8px;border-right:2px solid var(--org,#ff5a1f);border-bottom:2px solid var(--org,#ff5a1f);transform:rotate(-45deg);transition:transform .25s;margin-right:4px}
+#bklearn.open .chev{transform:rotate(45deg)}
+#bklearn .lnb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}#bklearn.open .lnb{grid-template-rows:1fr}#bklearn .lnbi{overflow:hidden;min-height:0;padding:0 14px}#bklearn.open .lnbi{padding-bottom:12px}
+#bklearn .lnr{display:flex;gap:12px;padding:10px 0;border-top:1px solid rgba(255,255,255,.06)}
+#bklearn .lnn{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:1.5px solid rgba(255,255,255,.25);font:700 12px/1 var(--ui);font-style:normal;color:var(--txt)}
+#bklearn .lnr b{display:flex;align-items:center;gap:8px;font:700 14px/1.2 var(--ui);color:var(--txt)}#bklearn .lnr p{margin:4px 0 0;font:500 12.5px/1.4 var(--ui);color:var(--mut)}
+#bklearn .lns{display:inline-flex;gap:3px}#bklearn .lns em{font:800 9.5px/1 var(--ui);font-style:normal;color:#111;background:var(--gold,#ffb21f);border-radius:4px;padding:3px 5px}
+#bklearn .lnk{display:flex;gap:12px;align-items:center;margin-top:4px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04)}#bklearn .lnk svg{flex:none}#bklearn .lnk p{margin:0;font:500 12px/1.4 var(--ui);color:var(--mut)}#bklearn .lnk p b{color:var(--txt)}
+#bkl .bs{display:flex;flex-direction:column;gap:4px;margin:20px 2px 10px!important;text-transform:none!important;letter-spacing:0!important}
+#bkl .bs b{font:400 20px/1 var(--disp);letter-spacing:.07em;text-transform:uppercase;color:var(--txt)}
+#bkl .bs small{font:500 12px/1.35 var(--ui);color:var(--mut)}
+#bkl .bi{grid-template-columns:1fr auto 74px!important;grid-template-rows:auto auto auto;row-gap:2px!important;padding:10px 12px!important;cursor:default}
+#bkl .bi>span{grid-column:1;grid-row:1;align-self:end}#bkl .bi>em{grid-column:2;grid-row:1/3;align-self:center}#bkl .bi>b{grid-column:3;grid-row:1/3;align-self:center}
+#bkl .bi>.bt{grid-column:1;grid-row:2;align-self:start;justify-self:start;margin-left:27px;font:700 9.5px/1 var(--ui);font-style:normal;letter-spacing:.12em;text-transform:uppercase;padding:4px 7px;border-radius:5px;background:rgba(255,255,255,.07);color:var(--mut)}
+#bkl .bi>.bt.l1{color:#7be08f;background:rgba(123,224,143,.12)}#bkl .bi>.bt.l2{color:#7cc4ff;background:rgba(124,196,255,.12)}#bkl .bi>.bt.l3{color:#ffb84d;background:rgba(255,184,77,.13)}#bkl .bi>.bt.l4{color:#ff6b6b;background:rgba(255,107,107,.13)}
+#bkl .bi.hasd{cursor:pointer}
+#bkl .bi.tx{grid-template-columns:1fr 92px!important}#bkl .bi.tx>b{grid-column:2;grid-row:1/3;font-size:13px;line-height:1.25}
+#bkl .bi.tx>em{grid-column:1/-1;grid-row:3;margin:7px 0 1px 27px;font:500 12.5px/1.45 var(--ui)!important;letter-spacing:.01em!important;color:rgba(246,242,234,.7)!important;opacity:1!important}
+#bkl .bi>.bd{grid-column:1/-1;grid-row:3;display:none;margin:8px 0 2px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.05);font:500 13px/1.45 var(--ui);color:var(--txt)}
+#bkl .bi>.bd u{text-decoration:none;font:800 10px/1 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--org,#ff5a1f);margin-right:4px}
+#bkl .bi.open>.bd{display:block}#bkl .bi.open{border-color:rgba(255,255,255,.22)!important}`;document.head.appendChild(st);}
+
 topUI();
 /* ===== warm-up: while you're in the menu, build every obstacle, desk prop and floor prop this map can spawn once, off to the side, and compile its shaders.
    Nothing then has to be built or compiled for the first time mid-run, which is what caused the little hitches when a new desk appeared ===== */
