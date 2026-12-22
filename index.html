@@ -4629,8 +4629,8 @@ function wxStep__SK(dt){if(MENU!==WX.mn){WX.mn=MENU;applyWeather();}if(MK()!==WX
  if(WX.flash>0){const f=WX.flash>.5?2.6:1+WX.flash*1.6,e=WX.b.hemi;if(e){hemi.intensity=e.s*(1+(f-1)*2.2);}WX.flash-=dt*3.2;if(WX.flash<=0){WX.flash=0;if(e)hemi.intensity=e.s;}}}
 function wxStep(){return(__VK==='sk'?wxStep__SK:wxStep__BX).apply(this,arguments);}
 
-function nightStep(){if(LAMPS.length>48)LAMPS.splice(0,LAMPS.length,...LAMPS.filter(l=>l.g.parent));if(!NIGHT)return;   /* v191: forget lamps on scenery that's gone even with night off - this list used to grow all session, holding every passed piece of scenery (and its geometry) in memory until the phone ran out and reloaded */const tx=S.x+3;
- const c=LAMPS.filter(l=>l.g.parent&&l.x>S.x-9&&l.x<S.x+24).sort((a,b)=>Math.abs(a.x-tx)-Math.abs(b.x-tx));
+function nightStep(){if(LAMPS.length>48)LAMPS.splice(0,LAMPS.length,...LAMPS.filter(l=>l.g.parent));if(!NIGHT)return;   /* v191: forget lamps on scenery that's gone even with night off - this list used to grow all session, holding every passed piece of scenery (and its geometry) in memory until the phone ran out and reloaded */const X=(typeof RPL!=='undefined'&&RPL.on)?deck.position.x:S.x,tx=X+3;
+ const c=LAMPS.filter(l=>l.g.parent&&l.x>X-9&&l.x<X+24).sort((a,b)=>Math.abs(a.x-tx)-Math.abs(b.x-tx));
  SPOTS.forEach((sp,i)=>{const l=c[i];if(l){sp.intensity=4;sp.position.set(l.x,l.y,l.z);sp.target.position.set(l.x+.4,l.y-2.4,l.z*.15);}else sp.intensity=0;});}
 
 /* ===== options: stance, music, sound, shoes, night, camera side and zoom, graphics ===== */
@@ -6397,7 +6397,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
  const mkVol=(id,lab,get,set)=>{const e=document.createElement('div');e.className='vrow';e.id=id;e.innerHTML='<span>'+lab+'</span><input type="range" min="0" max="100" step="1" aria-label="'+lab+'"><b></b>';
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
- const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (60)';
+ const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (61)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
@@ -8313,7 +8313,7 @@ function rplSnapPut(){const sn=RPL.snap;if(!sn)return;RPL.snap=null;for(const e 
 {const _x=rplStop;rplStop=function(){const r=_x.apply(this,arguments);if(G_RPLSNAP)try{rplSnapPut();}catch(e){}return r;};}
 /* v59: the background panorama is centred on the camera. In a replay it was centred on the paused game's camera (set before the replay moved the camera),
    so further back in the 45 s the panorama slid off-centre - the background lagged, and the photo's dark floor patch swung up as a big black circle */
-{const _a=rplApply;rplApply=function(){const r=_a.apply(this,arguments);try{if(BGS)BGS.position.copy(cam.position);}catch(e){}return r;};}
+{const _a=rplApply;rplApply=function(){const r=_a.apply(this,arguments);try{if(BGS)BGS.position.copy(cam.position);}catch(e){}try{if(WX.cloud&&WX.cloud.visible){WX.cloud.position.copy(cam.position);WX.cloud.position.y-=8;}if(WX.rain&&WX.rain.visible){WX.rain.position.x=cam.position.x+2;WX.rain.position.z=cam.position.z;WX.rain.position.y=deck.position.y-REST-1;}}catch(e){}return r;};}   /* weather (clouds, rain) and night lamps follow the replay too */
 {const _x=rplStop;rplStop=function(){try{redClose();}catch(e){}return _x.apply(this,arguments);};}
 /* stories are 9:16: the clip canvas is 1080x1920 and the game frame fills it (cropped at the edges, never stretched) */
 {const _cc=clipCC;clipCC=function(cv){if(!G_RED)return _cc(cv);const c=document.createElement('canvas');if(!c.captureStream)return null;c.width=1080;c.height=1920;const g=c.getContext('2d');if(!g)return null;CLIP.cc={c,g,cover:true};return c.captureStream(30);};}
