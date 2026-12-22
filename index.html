@@ -2804,6 +2804,10 @@ function gwTrack(){const now=performance.now();if(FT&&FT.gq&&now-FT.gq>=G_DBLHOL
  const d=rsDir();if(d>=0){GW.d=d;GW.t=now;}else if(SK.R.id!==null)GW.d=-1;   /* back in the middle on purpose = let go (50-50) */
  const L=SK.L;if(L.id!==null&&!LSP.carry){const r=Math.hypot(L.x,L.y);const ln=r>=.5&&L.y>=Math.abs(L.x)*1.2?1:r>=.5&&-L.y>=Math.abs(L.x)*1.2?-1:0;GW.ln=ln;if(ln)GW.lt=now;}}
 {const _b=body;body=function(now){const r=_b.apply(this,arguments);try{if(G_GSPLIT)gwTrack();}catch(e){}return r;};}
+/* v68 replay safety net: in play each board group only turns on its own axis (yaw y, pitch z, pr z, flip x). The replay writes whole rotations,
+   and if anything ever leaves the other axes set (yaw x=z=180° mirrors every turn = the board "drifts" against the steer), clear them every frame outside the replay */
+var G_RPLGUARD=true;
+{const _b=body;body=function(){const r=_b.apply(this,arguments);try{if(G_RPLGUARD&&!(typeof RPL!=='undefined'&&RPL.on)&&!MENU){const z=(o,a,b)=>{if(o.rotation[a]||o.rotation[b]){o.rotation[a]=0;o.rotation[b]=0;}};z(yawG,'x','z');z(pitchG,'x','y');z(prG,'x','y');z(flipG,'y','z');}}catch(e){}return r;};}
 var G_FSBS=true;
 function gPrev(){try{const g=curGrind();return g?(G_FSBS?gName(g):g[0]):'';}catch(e){return '';}}   /* what you'd lock into right now */
 function gSideLbl(){return __VK==='sk'?'SLIDE':'SIDEWAYS';}
@@ -2906,7 +2910,7 @@ function hwMark(){HWS=true;try{localStorage.setItem('fbseen','1');}catch(e){}try
 function hwOpen(){hwMark();S.paused=true;skEnd(SK.L);skEnd(SK.R);$('bkp').classList.remove('open');hwShow(0);$('hwp').classList.add('open');}
 function hwClose(){$('hwp').classList.remove('open');S.paused=MENU?false:setOpen()||$('resp').classList.contains('open');hwMark();}
 $('hw').addEventListener('click',hwOpen);$('hwprev').addEventListener('click',()=>hwShow(hi-1));
-$('hwnext').addEventListener('click',()=>hi<HW.length-1?hwShow(hi+1):hwClose());$('hwx').addEventListener('click',hwClose);
+$('hwnext').addEventListener('click',()=>hi<HW.length-1?hwShow(hi+1):hwClose());$('hwx').addEventListener('click',()=>hwClose());
 
 /* manuals: hold the right stick halfway down (manual, the 5-0 direction) or halfway up (nose manual, the nosegrind direction), on flat ground or landing out of a trick.
    Flick from the hold to pop out into the next trick. The left stick keeps the balance meter in the green. */
@@ -5863,7 +5867,7 @@ function pauseOpen(){if(MENU||S.paused)return;S.paused=true;skEnd(SK.L);skEnd(SK
 function pauseClose(){$('pause').classList.remove('open');$('optp').classList.remove('open','game');S.paused=false;}
 const setOpen=()=>$('optp').classList.contains('game')||$('pause').classList.contains('open');
 $('pz').onclick=pauseOpen;$('presume').onclick=pauseClose;
-$('orpl').onclick=()=>{$('optp').classList.remove('open','game');rplStart('pause');};$('rplc').onclick=e=>{e.stopPropagation();rplStart('bail');};$('rx').onclick=rplStop;
+$('orpl').onclick=()=>{$('optp').classList.remove('open','game');rplStart('pause');};$('rplc').onclick=e=>{e.stopPropagation();rplStart('bail');};$('rx').onclick=()=>rplStop();   /* v68: call it by name so every later wrapper runs (board restore, clip stop, editor close) */
 $('rspd').onclick=()=>{RPL.sp=RPL.sp===1?.5:RPL.sp===.5?.25:RPL.sp===.25?2:1;rplBtns();};
 $('rcam').onclick=()=>{RPL.cm=(RPL.cm+1)%RPL_CAMS.length;RPL.zm=1;RPL.tri=null;RPL.fl=null;RPL.cd=1e9;rplBtns();};
 $('rply').onclick=()=>{RPL.play=!RPL.play;rplBtns();};
@@ -6466,7 +6470,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
  const mkVol=(id,lab,get,set)=>{const e=document.createElement('div');e.className='vrow';e.id=id;e.innerHTML='<span>'+lab+'</span><input type="range" min="0" max="100" step="1" aria-label="'+lab+'"><b></b>';
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
- const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (67)';
+ const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (68)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
