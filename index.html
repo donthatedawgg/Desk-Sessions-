@@ -3996,7 +3996,7 @@ const AU=(()=>{const A={el:null,real:[],rcur:null,errs:0,ctx:null,mode:'mix',sfx
  try{A.mode=localStorage.getItem('fbmus')||'mix';A.sfxOn=localStorage.getItem('fbsfx')!=='0';}catch(e){}
  let C=null,MG,SG,NB,rollG,rollF,grG,grF,crk=0;
  A.tap=()=>{try{if(!C||!C.createMediaStreamDestination)return null;const d=C.createMediaStreamDestination();if(MG)MG.connect(d);if(SG)SG.connect(d);return d;}catch(e){return null;}};A.untap=d=>{try{if(MG)MG.disconnect(d);}catch(e){}try{if(SG)SG.disconnect(d);}catch(e){}};   /* replay clips: the game's music and sound go into the video */
- let TB=null,TAB=null,TG=null,MVOL=.15,RVOL=.15,MUTE=false;A.th=null;A.thWant=false;try{MUTE=localStorage.getItem('fbmute')==='1';}catch(e){}try{const v=localStorage.getItem('fbmvol4');if(v!=null)MVOL=Math.max(0,Math.min(1,+v||0));const r=localStorage.getItem('fbrvol3');if(r!=null)RVOL=Math.max(0,Math.min(1,+r||0));}catch(e){}   /* MVOL: menu music; RVOL: the playlist in a run (starts low, 35%) */
+ let TB=null,TAB=null,TG=null,MVOL=.14,RVOL=.14,MUTE=false;A.th=null;A.thWant=false;try{MUTE=localStorage.getItem('fbmute')==='1';}catch(e){}try{const v=localStorage.getItem('fbmvol5');if(v!=null)MVOL=Math.max(0,Math.min(1,+v||0));const r=localStorage.getItem('fbrvol4');if(r!=null)RVOL=Math.max(0,Math.min(1,+r||0));}catch(e){}   /* MVOL: menu music; RVOL: the playlist in a run (starts low, 35%) */
  /* the menu theme: a recorded hip-hop beat (95 bpm, first beat 17 ms in). It loops on a 40-bar boundary, so the beat clock the menu tricks ride to never skips */
  const TH={src:'assets/audio/menu_theme.mp3',name:'Hip-Hop Background — Nastelbom',bpm:95,t0:.017,beats:160};let SKON=false;   /* one song for the intro, menu and shop, whatever the ride */const SKA=new Set(['bail_thud','clack','land','land1','land2','land3','land4','land5','land6','land7','land8','pop','pop1','pop2','pop3','pop4','pop5','pop6','powerslide','roll_concrete','roll_park','roll_smooth','roll_street','roll_tile','roll_wood','slide']),BUF={bx:{},sk:{}},LPS={bx:{},sk:{}};
  A.ride=function(sk){sk=!!sk;if(sk===SKON)return;SKON=sk;try{SKA.forEach(n=>{const fk=sk?'bx':'sk',tk=sk?'sk':'bx';if(LP[n]){try{LP[n].g.gain.cancelScheduledValues(0);LP[n].g.gain.value=0;}catch(e){}LPS[fk][n]=LP[n];delete LP[n];}const b=BUF[tk][n];if(b&&typeof b==='object')SB[n]=b;else delete SB[n];if(LPS[tk][n]){LP[n]=LPS[tk][n];delete LPS[tk][n];}else if(SB[n]&&C)mkLoop(n);});}catch(e){}};
@@ -4100,7 +4100,7 @@ const AU=(()=>{const A={el:null,real:[],rcur:null,errs:0,ctx:null,mode:'mix',sfx
  function build(){let L;const R0=A.mode==='synth'?[]:realFor(A.mode);
   if(R0.length)L=R0.map(t=>({t}));else if(A.mode!=='synth')L=[];else L=SONGS.map((s,i)=>i).filter(i=>SONGS[i][1]!=='intro'&&(A.mode==='mix'||A.mode==='synth'||SONGS[i][1]===A.mode)).map(i=>({i}));
   for(let i=L.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]];}A.list=L;A.li=0;}
- function next(){if(A.mode==='off'){stop();return;}if(!A.list.length||A.li>=A.list.length)build();const it=A.list[A.li++];if(!it){stop();if(!A.hinted){A.hinted=1;np('No songs yet · Options → + Add songs');}return;}if(it.t)playReal(it.t);else{if(A.el)A.el.pause();A.rcur=null;start(it.i);}}
+ function next(){if(A.mode==='off'){stop();return;}if(!A.list.length||A.li>=A.list.length)build();const it=A.list[A.li++];if(!it){stop();if(!A.hinted){A.hinted=1;np('No songs on · Settings → Music');}return;}if(it.t)playReal(it.t);else{if(A.el)A.el.pause();A.rcur=null;start(it.i);}}
  A.addReal=(t,quiet)=>{A.real.push(t);if(!quiet){build();}};A.hasReal=()=>A.mode!=='synth'&&realFor(A.mode).length>0;
  /* what should be playing: the theme on the menu, the playlist in a run */
  A.scene=w=>{A.want=w;if(!C)return;if(A.mode==='off'){stop();return;}if(w==='menu'){if(A.th||A.thWant)return;if(!A.thFail){if(A.el)A.el.pause();A.rcur=null;A.cur=null;A.introT0=null;if(TB)thStart();else{A.thWant=true;thDecode();}return;}   /* the menu plays the recorded theme (the synth theme only if it can't load) */
@@ -4121,7 +4121,7 @@ const AU=(()=>{const A={el:null,real:[],rcur:null,errs:0,ctx:null,mode:'mix',sfx
   else{const n=2+Math.random()*4|0,b=2300+Math.random()*1700;for(let i=0;i<n;i++){const o=C.createOscillator(),g=C.createGain(),t0=t+i*.12;o.type='sine';o.frequency.setValueAtTime(b,t0);o.frequency.exponentialRampToValueAtTime(b*1.35,t0+.05);o.frequency.exponentialRampToValueAtTime(b*.9,t0+.1);
    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.022,t0+.012);g.gain.exponentialRampToValueAtTime(.0005,t0+.11);o.connect(g);g.connect(SG);o.start(t0);o.stop(t0+.13);}}   /* a bird */
   ambNext();},2500+Math.random()*5500);}
- A.mvol=()=>MVOL;A.setMVol=v=>{MVOL=Math.max(0,Math.min(1,v));try{localStorage.setItem('fbmvol4',MVOL.toFixed(2));}catch(e){}if(MG)MG.gain.value=MUTE?0:.42*MVOL;if(TG)TG.gain.value=MUTE?0:.55*MVOL;};A.rvol=()=>RVOL;A.setRVol=v=>{RVOL=Math.max(0,Math.min(1,v));try{localStorage.setItem('fbrvol3',RVOL.toFixed(2));}catch(e){}A.route();};A.muted=()=>MUTE;A.setMute=v=>{MUTE=!!v;try{localStorage.setItem('fbmute',MUTE?'1':'0');}catch(e){}if(MG)MG.gain.value=MUTE?0:.42*MVOL;if(TG)TG.gain.value=MUTE?0:.55*MVOL;A.route();};   /* music volume: the theme, the desk synth and your own songs */
+ A.mvol=()=>MVOL;A.setMVol=v=>{MVOL=Math.max(0,Math.min(1,v));try{localStorage.setItem('fbmvol5',MVOL.toFixed(2));}catch(e){}if(MG)MG.gain.value=MUTE?0:.42*MVOL;if(TG)TG.gain.value=MUTE?0:.55*MVOL;};A.rvol=()=>RVOL;A.setRVol=v=>{RVOL=Math.max(0,Math.min(1,v));try{localStorage.setItem('fbrvol4',RVOL.toFixed(2));}catch(e){}A.route();};A.muted=()=>MUTE;A.setMute=v=>{MUTE=!!v;try{localStorage.setItem('fbmute',MUTE?'1':'0');}catch(e){}if(MG)MG.gain.value=MUTE?0:.42*MVOL;if(TG)TG.gain.value=MUTE?0:.55*MVOL;A.route();};   /* music volume: the theme, the desk synth and your own songs */
  A.setSfx=on=>{A.sfxOn=on;try{localStorage.setItem('fbsfx',on?'1':'0');}catch(e){}if(SG)SG.gain.value=on?.55:0;};
  A.pause=p=>{if(C)p?C.suspend():C.resume();if(A.el&&A.rcur){if(p)A.el.pause();else A.el.play().catch(()=>{});}};
  A.ctxOn=()=>!!C&&C.state==='running';
@@ -4186,7 +4186,7 @@ const MDB=(()=>{let db=null;const open=()=>new Promise((res,rej)=>{if(db)return 
  const tx=(m,f)=>open().then(d=>new Promise(res=>{const t=d.transaction('t',m),q=f(t.objectStore('t'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>res(null);})).catch(()=>null);
  return{all:()=>tx('readonly',s=>s.getAll()),put:o=>tx('readwrite',s=>s.put(o)),clear:()=>tx('readwrite',s=>s.clear())};})();
 const songName=f=>f.name.replace(/\.[a-z0-9]+$/i,'').replace(/[_]+/g,' ').trim();
-MDB.all().then(ts=>{(ts||[]).forEach(t=>AU.addReal({name:t.name,genre:t.genre,src:URL.createObjectURL(t.blob),mine:1},true));if(ts&&ts.length&&typeof optUI==='function')optUI();});
+if(false)MDB.all().then(ts=>{(ts||[]).forEach(t=>AU.addReal({name:t.name,genre:t.genre,src:URL.createObjectURL(t.blob),mine:1},true));if(ts&&ts.length&&typeof optUI==='function')optUI();});
 function addSongs(genre){const i=document.createElement('input');i.type='file';i.accept='audio/*,.mp3,.m4a,.aac,.ogg,.wav';i.multiple=true;
  i.onchange=()=>{const fs=[...i.files];fs.forEach(f=>{const t={name:songName(f),genre,src:URL.createObjectURL(f),mine:1};AU.addReal(t);MDB.put({id:Date.now()+'-'+Math.random(),name:t.name,genre,blob:f});});
   if(fs.length){AU.unlock();AU.setMode(AU.mode==='synth'||AU.mode==='off'?'mix':AU.mode);toast(fs.length+' song'+(fs.length>1?'s':'')+' added',genre==='rap'?'Rap playlist':'Punk playlist');}optUI();};i.click();}
@@ -4643,7 +4643,7 @@ const camSide=()=>((CAMG?CAMG==='r':REG)?1:-1);   /* camera on the rider's heel 
 const MUSN={mix:'PLAYLIST: MIX',punk:'PLAYLIST: PUNK',rap:'PLAYLIST: RAP',synth:'MUSIC: DESK SYNTH',off:'MUSIC: OFF'};
 function optUI(){$('omus').textContent=MUSN[AU.mode];try{const e=$('owx');if(e)e.textContent='WEATHER: '+WXN[WX.mode]+(WX.mode===1&&wxOut()?' ('+({sun:'SUNNY',cloud:'CLOUDY',rain:'RAIN',storm:'STORM',fog:'FOG'})[WX.cur]+')':'')+(WX.mode&&!wxOut()?' · OUTSIDE MAPS':'');}catch(e){}$('osfx').textContent='SOUND FX: '+(AU.sfxOn?'ON':'OFF');{const m=$('omute');if(m)m.textContent='MUTE MUSIC: '+(AU.muted()?'ON':'OFF');}{const m=$('pmute');if(m)m.textContent=AU.muted()?'MUSIC: MUTED':'MUSIC: ON';}
  $('oshoe').textContent='SHOES: '+(SHON?'ON':'OFF');{const e=$('oshsz');if(e)e.textContent='SHOE SIZE: '+SHSN[SHSI];}$('oslo').textContent='SLOW-MO TRICKS: '+['OFF','SLOW','SLOWER'][SLOM];{const b=$('ospd');if(b)b.textContent='RIDE SPEED: '+['SLOW','NORMAL','FAST'][SKSP==null?1:SKSP];}$('opop').textContent='POP HEIGHT: '+['LOW','MEDIUM','HIGH'][POPH];{const b=$('osty');if(b)b.textContent='RIDER STEEZ: '+STY[STYK].n.toUpperCase();}$('onight').textContent='NIGHT: '+(NIGHT?'LAMPS ON':'OFF');{const h=$('ohap');if(h)h.textContent='HAPTICS: '+(HAPON?'ON':'OFF');}$('ocam').textContent='CAMERA SIDE: '+(camSide()>0?'REGULAR':'GOOFY');$('oang').textContent='CAMERA VIEW: '+CVIEW[CANG].n;{const e=$('ocht');if(e)e.textContent='CAMERA HEIGHT: '+CHTS[CHT].n;}
- $('ozoom').textContent='ZOOM: '+(ZOOM?'CLOSE':'NORMAL');$('ogfx').textContent='GRAPHICS: '+QN[QUAL];$('onow').textContent=AU.name()?'NOW PLAYING · '+AU.name():'';const mine=AU.real.filter(t=>t.mine).length;$('oclr').textContent='CLEAR MY SONGS ('+mine+')';$('oclr').style.opacity=mine?1:.45;}
+ $('ozoom').textContent='ZOOM: '+(ZOOM?'CLOSE':'NORMAL');$('ogfx').textContent='GRAPHICS: '+QN[QUAL];$('onow').textContent=AU.name()?'NOW PLAYING · '+AU.name():'';const mine=AU.real.filter(t=>t.mine).length,oc=$('oclr');if(oc){oc.textContent='CLEAR MY SONGS ('+mine+')';oc.style.opacity=mine?1:.45;}}
 function optOpen(){$('opth').textContent='SETTINGS';$('optx').textContent='DONE';$('optp').classList.add('open');optUI();}
 $('mopt').onclick=optOpen;$('popt').onclick=optOpen;$('optx').onclick=()=>{if($('optp').classList.contains('game'))pauseClose();else $('optp').classList.remove('open');};
 $('mstance').onclick=()=>{$('st').click();CAMG=null;try{localStorage.removeItem('fbcam');}catch(e){}optUI();};
@@ -6405,7 +6405,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
  const mkVol=(id,lab,get,set)=>{const e=document.createElement('div');e.className='vrow';e.id=id;e.innerHTML='<span>'+lab+'</span><input type="range" min="0" max="100" step="1" aria-label="'+lab+'"><b></b>';
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
- const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (62)';
+ const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (63)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
@@ -6416,6 +6416,58 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
  CHTS.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.textContent=v.n;b.onclick=e=>{e.stopPropagation();CHT=i;try{localStorage.setItem('fbcht',CHT);}catch(e){}optUI();};sg.appendChild(b);});
  a.parentNode.insertBefore(box,a);window.cpkUI=()=>{[...cg.children].forEach((b,i)=>b.classList.toggle('on',i===CANG));[...sg.children].forEach((b,i)=>b.classList.toggle('on',i===CHT));};cpkUI();})();
 {const _o=optUI;optUI=function(){_o();if(window.cpkUI)cpkUI();};}
+
+/* ===== v63 PLAYLIST: the game's own songs as a list you tick on and off, with a genre filter (All / Rap / Rock). Everything is on by default.
+   Players can't add their own music any more - the add / clear buttons are gone and songs added in older versions aren't loaded. ===== */
+const PLGEN=[['all','All'],['rap','Rap'],['rock','Rock']],plGrp=t=>/rap|hip/i.test(t.genre||'')?'rap':/rock|punk/i.test(t.genre||'')?'rock':'other',plGN=t=>({rap:'Rap',rock:/punk/i.test(t.genre)?'Punk rock':'Indie rock'})[plGrp(t)]||'';
+const MPL={off:new Set(),g:'all'};try{MPL.off=new Set(JSON.parse(localStorage.getItem('ds_moff')||'[]'));const g=localStorage.getItem('ds_mgen');if(PLGEN.some(x=>x[0]===g))MPL.g=g;}catch(e){}
+const plIn=t=>MPL.g==='all'||plGrp(t)===MPL.g,plOn=t=>!MPL.off.has(t.src)&&plIn(t);
+function plSave(){try{localStorage.setItem('ds_moff',JSON.stringify([...MPL.off]));localStorage.setItem('ds_mgen',MPL.g);}catch(e){}}
+/* hand the music player just the songs that are on (it reshuffles them); if the song playing now was switched off, move on to the next one */
+function plApply(){let L=TRACKS.filter(plOn);if(!L.length){TRACKS.filter(plIn).forEach(t=>MPL.off.delete(t.src));plSave();L=TRACKS.filter(plOn);}if(!L.length)L=TRACKS.slice();
+ AU.real.length=0;L.slice(0,-1).forEach(t=>AU.real.push(t));AU.addReal(L[L.length-1]);
+ try{if(AU.rcur&&!L.includes(AU.rcur)&&AU.el&&!AU.el.paused)AU.skip();}catch(e){}}
+try{if(AU.mode!=='mix'&&AU.mode!=='off'){AU.mode='mix';localStorage.setItem('fbmus','mix');}}catch(e){}plApply();   /* the old PUNK / RAP / SYNTH modes are replaced by the filter */
+function plUI(){const W=$('opl');if(!W)return;const L=TRACKS.filter(plIn),on=L.filter(plOn).length,cur=AU.rcur&&AU.rcur.src;
+ W.querySelector('#plc').textContent=on+' of '+L.length+' on';W.querySelector('#plall').style.visibility=on<L.length?'visible':'hidden';
+ W.querySelectorAll('.plg button').forEach(b=>b.classList.toggle('on',b.dataset.g===MPL.g));
+ W.querySelector('.pll').innerHTML=L.map(t=>`<li data-s="${lbEsc(t.src)}" class="${plOn(t)?'on':''}${cur===t.src?' now':''}" role="checkbox" aria-checked="${plOn(t)}"><i class="ck"></i><div><b>${lbEsc(t.name)}</b><small>${lbEsc(t.artist||'')}${t.artist?' · ':''}${plGN(t)}</small></div>${cur===t.src?'<span class="eq"><u></u><u></u><u></u></span>':''}</li>`).join('');}
+function plBuild(){if($('opl')&&document.body.contains($('opl')))return;const sec=$('omus')&&$('omus').closest('.sec');if(!sec)return;
+ ['oaddp','oaddr','oclr'].forEach(id=>{const e=$(id);if(e)e.remove();});document.querySelectorAll('#optp .gcap').forEach(c=>{if(/my songs/i.test(c.textContent)){let n=c.nextElementSibling;while(n&&!n.classList.contains('gcap')){const x=n;n=n.nextElementSibling;if(x.classList.contains('sec')&&x.children.length&&!/^(oaddp|oaddr|oclr)$/.test(x.firstElementChild.id))break;x.remove();}c.remove();}});const om=$('omus');om.style.display='none';
+ const W=document.createElement('div');W.id='opl';W.innerHTML=`<div class="plh"><span>Playlist</span><em id="plc"></em><button type="button" id="plall">Turn all on</button></div>
+  <div class="plg">${PLGEN.map(([k,n])=>`<button type="button" data-g="${k}">${n}</button>`).join('')}</div><ul class="pll"></ul>`;
+ /* order in the section: mute, the two volumes, now playing + next, the playlist, sound effects */
+ const order=['omute','omvol','orvol','onow','onext'];order.forEach(id=>{const e=$(id);if(e)sec.appendChild(e);});sec.appendChild(W);
+ W.querySelector('.plg').onclick=e=>{const b=e.target.closest('button');if(!b)return;MPL.g=b.dataset.g;if(!TRACKS.some(plOn))TRACKS.filter(plIn).forEach(t=>MPL.off.delete(t.src));plSave();plApply();plUI();try{AU.sfx('tick');}catch(_){}};
+ W.querySelector('#plall').onclick=()=>{TRACKS.filter(plIn).forEach(t=>MPL.off.delete(t.src));plSave();plApply();plUI();};
+ W.querySelector('.pll').onclick=e=>{const li=e.target.closest('li');if(!li)return;const t=TRACKS.find(x=>x.src===li.dataset.s);if(!t)return;
+  if(plOn(t)){if(TRACKS.filter(plOn).length<=1){toast('Keep one song on','or mute the music above');return;}MPL.off.add(t.src);}else MPL.off.delete(t.src);plSave();plApply();plUI();try{AU.sfx('tick');}catch(_){}};
+ if(!$('plcss')){const st=document.createElement('style');st.id='plcss';st.textContent=`
+#optp #omus,#optp #oaddp,#optp #oaddr,#optp #oclr{display:none!important}
+#opl{border-top:1px solid rgba(255,255,255,.06);padding:12px 14px 10px}
+#opl .plh{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}#opl .plh span{font:500 15px/1.2 var(--ui);color:var(--txt,#f4efe6)}
+#opl .plh em{font:600 12px/1 var(--ui);font-style:normal;color:var(--mut,rgba(244,239,230,.6))}
+#opl #plall{margin-left:auto;border:0;background:none;color:var(--org,#ff5a1f);font:700 12px/1 var(--ui);padding:4px 0}
+#opl .plg{display:flex;gap:6px;margin-bottom:10px}
+#opl .plg button{flex:1;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(255,255,255,.05);color:var(--txt,#f4efe6);font:700 12px/1 var(--ui);letter-spacing:.06em;text-transform:uppercase;padding:10px 0}
+#opl .plg button.on{background:var(--org,#ff5a1f);border-color:var(--org,#ff5a1f);color:#111}
+#opl .pll{list-style:none;margin:0;padding:0;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.06)}
+#opl .pll li{display:flex;align-items:center;gap:12px;padding:10px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent;border-top:1px solid rgba(255,255,255,.05)}#opl .pll li:first-child{border-top:0}
+#opl .pll li:active{background:rgba(255,255,255,.05)}
+#opl .ck{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid rgba(255,255,255,.28);box-sizing:border-box;position:relative}
+#opl li.on .ck{background:var(--org,#ff5a1f);border-color:var(--org,#ff5a1f)}
+#opl li.on .ck::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #111;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+#opl .pll li>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#opl .pll b{font:600 14px/1.2 var(--ui);color:var(--txt,#f4efe6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#opl .pll small{font:500 11.5px/1.2 var(--ui);color:var(--mut,rgba(244,239,230,.55));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#opl li:not(.on) b{color:rgba(244,239,230,.45)}#opl li.now b{color:var(--org,#ff5a1f)}
+#opl .eq{flex:none;display:flex;align-items:flex-end;gap:2px;height:14px}#opl .eq u{width:3px;background:var(--org,#ff5a1f);border-radius:1px;animation:pleq .9s ease-in-out infinite}
+#opl .eq u:nth-child(2){animation-delay:-.3s}#opl .eq u:nth-child(3){animation-delay:-.6s}@keyframes pleq{0%,100%{height:4px}50%{height:14px}}
+@media (prefers-reduced-motion:reduce){#opl .eq u{animation:none;height:9px}}`;document.head.appendChild(st);}plUI();}
+try{plBuild();}catch(e){}
+{const _o=optUI;optUI=function(){_o();try{plBuild();plUI();}catch(e){}};}
+
+setInterval(()=>{try{if($('optp').classList.contains('open')){const k=AU.rcur&&AU.rcur.src;if(k!==MPL.lastNow){MPL.lastNow=k;plUI();}}}catch(e){}},1200);
 const OPTL={'STANCE':'Stance','CAMERA SIDE':'Camera side','CAMERA VIEW':'Camera view','CAMERA HEIGHT':'Camera height','ZOOM':'Zoom','SHOES':'Rider shoes','SHOE SIZE':'Shoe size','SLOW-MO TRICKS':'Slow-mo on tricks','NIGHT':'Night mode','GRAPHICS':'Graphics','PLAYLIST':'Music','MUSIC':'Music','SOUND FX':'Sound effects','MUTE MUSIC':'Mute music'};
 function optRows(){document.querySelectorAll('#optp .sec .mb').forEach(b=>{if(b.firstElementChild)return;const t=b.textContent,m=t.match(/^([^:]+):\s*(.+)$/);
  if(m){const lab=OPTL[m[1].trim()]||m[1],val=m[2].trim(),v=val.charAt(0)+val.slice(1).toLowerCase();b.innerHTML=`<span></span><b class="${(/^(ON|OFF|LAMPS ON)$/.test(val)&&m[1].trim()!=='SLOW-MO TRICKS'?'sw ':'')+(/^(ON|LAMPS ON|HIGH|ULTRA|SLOW|SLOWER|MEDIUM|LOW)$/.test(val)?'on':'')}"></b>`;b.firstChild.textContent=m[1].trim()==='PLAYLIST'?'Music':lab;b.lastChild.textContent=m[1].trim()==='PLAYLIST'?'Playlist · '+v:v.replace(/^Desk synth$/i,'Desk Synth');}
