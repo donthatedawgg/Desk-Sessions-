@@ -4301,6 +4301,17 @@ function slF(dt){if(S.slF===undefined)S.slF=1;let tgt=1;const q=__VK==='sk'?slNo
  if(off)S.sp+=off;try{return _rd2.apply(this,arguments);}finally{if(off)S.sp-=off;}};}
 /* ===== v73 set-up and small touches (skateboard): the board turns and tips into its grind or slide on the way down - about 70% by the time it touches,
    the rest as it locks - and holds off until a flip or spin is caught. The rail rings out after a truck grind, and trucks buzz a little on the rail ===== */
+
+/* ===== v74 catch before the lock (skateboard): a flip or spin heading into a grind is timed to the rail, not the ground. It finishes about 0.15 s before
+   the board touches, so the feet catch it, the board sets up, then it locks - no landing on the rail still rolled over ===== */
+var G_CATCH=true;const CATCHL=.15;
+function catchTgt(){const o=S.aim&&S.aim.o&&S.aim.o.grind?S.aim.o:S.near&&S.nearO?S.nearO:S.gAhO&&S.gAhO.grind?S.gAhO:null;if(!o||o.kind==='gap')return null;
+ const ht=(typeof gLift==='function'?gLift(o):o.top)+.002,d=S.h-ht;if(d<=0)return null;const vy=S.vy||0,tc=(vy+Math.sqrt(Math.max(0,vy*vy+2*G*d)))/G,xc=S.x+(S.speed||0)*tc;
+ return xc>=o.x0-.2&&xc<=o.x1?tc:null;}   /* only when the board comes down on it, not when it sails over */
+function catchFit(a,avail){if(!a||a.t>=a.d)return;const rem=a.d-a.t;if(rem<=avail)return;const want=Math.max(.05,avail,rem/2.5);if(want>=rem)return;   /* at most 2.5x quicker */
+ if(a.t<=0){a.t=Math.max(a.t,-.02);a.d=a.t+want;return;}const u=a.t/a.d,d2=want/(1-u);a.d=d2;a.t=u*d2;}   /* same angle now, shorter time to the end */
+{const _up=update__SK;update__SK=function(dt){try{if(G_CATCH&&!MENU&&S.mode==='air'&&((S.fa&&S.fa.t<S.fa.d)||(S.ya&&S.ya.t<S.ya.d)||(S.pa&&S.pa.t<S.pa.d))){const tc=catchTgt();if(tc!=null){const av=tc-CATCHL;catchFit(S.fa,av);catchFit(S.ya,av);catchFit(S.pa,av);}}}catch(e){}
+ return _up.apply(this,arguments);};}
 var G_PRE=true;
 function preF(o){if(!G_PRE||__VK!=='sk'||!o)return 1;try{const ht=(typeof gLift==='function'?gLift(o):o.top)+.002,d=S.h-ht,vy=S.vy||0,tc=d<=0?0:(vy+Math.sqrt(Math.max(0,vy*vy+2*G*d)))/G,
   u=clamp((.28-tc)/.28,0,1);let p=.72*u*u*(3-2*u);if((S.fa&&S.fa.t<S.fa.d)||(S.pa&&S.pa.t<S.pa.d)||(S.ya&&S.ya.t<S.ya.d))p*=.2;return p;}catch(e){return 1;}}
@@ -6535,7 +6546,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
  const mkVol=(id,lab,get,set)=>{const e=document.createElement('div');e.className='vrow';e.id=id;e.innerHTML='<span>'+lab+'</span><input type="range" min="0" max="100" step="1" aria-label="'+lab+'"><b></b>';
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
- const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (73)';
+ const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (74)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
