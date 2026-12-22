@@ -761,8 +761,14 @@ function woodTex(w,h,dark,light,rep,rings){const n1=mkNoise(8),n2=mkNoise(32),n3
   t=clamp(.42+.2*ring*ring+.12*fine+.22*(n1(u*8+3,v*8)-.5)+.1*(n3(u*128,v*128)-.5)-(n3(u*16,v*128)>.84?.12:0),0,1);mix3(o,dark,light,t);});},rep);}
 var HDR={home:'web/lebombo_1k.b64.txt',work:'web/empty_warehouse_01_1k.b64.txt',streets:'web/potsdamer_platz_1k.b64.txt',yard:'web/rooitou_park_1k.b64.txt'},hdrCache={},hdrBg={},WALLON=true;
 var ENVI=.32,ENVOK=false;var BGS=null,NF=1,LAMPS=[],SHREADY=false,FEAT=false,NIGHT=false;function setEnv(e){const old=scene.environment;scene.environment=e;scene.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if('envMapIntensity' in m)m.envMapIntensity=Math.min(m.envMapIntensity,m.userData.ei||ENVI);});});const bg=hdrBg[MK()];if(bg&&Object.values(hdrCache).includes(e)){if(!BGS){BGS=new THREE.Mesh(new THREE.SphereGeometry(80,96,48).scale(-1,1,1),new THREE.MeshBasicMaterial({depthWrite:false,fog:false}));BGS.renderOrder=-1;BGS.frustumCulled=false;scene.add(BGS);}BGS.material.map=bg;BGS.material.needsUpdate=true;BGS.visible=true;scene.background=null;if(WALLON){WALLON=false;if(typeof WALLS!=='undefined')WALLS.splice(0).forEach(w=>drop(w.g));}scene.fog.color.set(TH.fogHdr);scene.fog.near=30;scene.fog.far=140;}if(old&&old!==e&&!Object.values(hdrCache).includes(old))old.dispose();if(typeof hemi!=='undefined')hemi.intensity=TH.hemi[2]*.45;if(FEAT&&NIGHT)applyNight();try{applyWeather();}catch(e){}}
+/* v60: the photo skies are HDR. The sun in them is far brighter than a half-float can hold, so its pixels came out as infinity - drawn as a black box in the
+   sky (you only saw it when the replay camera swung round to face the sun). Every pixel is clamped to a very bright but finite white */
+function hdrSafe(t){const d=t&&t.image&&t.image.data;if(!d)return;let n=0;
+ if(d instanceof Uint16Array){const H=0x6BD0;   /* 4000.0 as a half float */for(let i=0;i<d.length;i++){const h=d[i];if((h&0x7FFF)>H){d[i]=(h&0x8000)?0:H;n++;}}}
+ else if(d instanceof Float32Array){for(let i=0;i<d.length;i++){const v=d[i];if(!(v<=4000)){d[i]=v>4000?4000:0;n++;}else if(v<0)d[i]=0;}}
+ t.userData=t.userData||{};t.userData.hdrFix=n;t.needsUpdate=true;}
 function loadHDR(m){if(!THREE.RGBELoader){ENVOK=true;return;}if(hdrCache[m]){if(MK()===m)setEnv(hdrCache[m]);return;}
- const ty=R.capabilities.isWebGL2?THREE.HalfFloatType:THREE.UnsignedByteType,done=t=>{const pm=new THREE.PMREMGenerator(R),e=pm.fromEquirectangular(t).texture;pm.dispose();t.mapping=THREE.EquirectangularReflectionMapping;hdrBg[m]=t;hdrCache[m]=e;if(MK()===m)setEnv(e);ENVOK=true;};
+ const ty=R.capabilities.isWebGL2?THREE.HalfFloatType:THREE.UnsignedByteType,done=t=>{try{hdrSafe(t);}catch(e){}const pm=new THREE.PMREMGenerator(R),e=pm.fromEquirectangular(t).texture;pm.dispose();t.mapping=THREE.EquirectangularReflectionMapping;hdrBg[m]=t;hdrCache[m]=e;if(MK()===m)setEnv(e);ENVOK=true;};
  if(m==='yard'&&YD_PAINT_SKY){done(ydSky());return;}   /* v57: the Backyard uses a real photo sky (Rooitou Park, Poly Haven CC0) like the other maps; the painted one stays behind YD_PAINT_SKY */   /* v56: the Backyard has its own painted sky - fence, house, trees - instead of the city photo */
  if(/\.txt$/.test(HDR[m])){fetch(HDR[m]).then(r=>r.text()).then(b64=>{const bin=atob(b64.trim()),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);   /* photo shipped as base64 text */
   const d=new THREE.RGBELoader().setDataType(ty).parse(u.buffer),t=new THREE.DataTexture(d.data,d.width,d.height,d.format,d.type);
@@ -6391,7 +6397,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
  const mkVol=(id,lab,get,set)=>{const e=document.createElement('div');e.className='vrow';e.id=id;e.innerHTML='<span>'+lab+'</span><input type="range" min="0" max="100" step="1" aria-label="'+lab+'"><b></b>';
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
- const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (59)';
+ const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (60)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
@@ -8314,6 +8320,67 @@ function rplSnapPut(){const sn=RPL.snap;if(!sn)return;RPL.snap=null;for(const e 
 {const _cd=clipDraw;clipDraw=function(){const C=CLIP.cc;if(!C||!C.cover)return _cd();const{c,g}=C,W=c.width,H=c.height,s=R.domElement,sw=s.width,sh=s.height;if(!sw||!sh)return;
  const k=Math.max(W/sw,H/sh),dw=sw*k,dh=sh*k;try{g.fillStyle='#000';g.fillRect(0,0,W,H);g.drawImage(s,(W-dw)/2,(H-dh)/2,dw,dh);}catch(e){return;}if(C.go){const f=C.go;C.go=null;setTimeout(f,0);}
  g.save();g.globalAlpha=.8;g.font='38px Anton, Impact, sans-serif';g.textAlign='right';g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=8;g.fillText('DESK SESSIONS',W-48,H-64);g.restore();};}
+
+/* ===== v60 SLOW-MO SECTIONS in the replay editor =====
+   Tap + SLOW-MO to drop a slow-motion section where the playhead is (on the trick you're watching). It shows as a blue band above the trim bar:
+   drag its ends to cover exactly the trick, drag the middle to move it, tap it to pick 1/2 or 1/4 speed or remove it. Speed eases in and out at the edges
+   (no jump cut), the preview plays it, and EXPORT bakes it into the saved clip. Sections live in replay time, so they stay on the trick when you trim. */
+const G_SLO=true,SLO_R=.16;RPL.sm=[];RPL.smSel=-1;
+function rplRate(t){let f=1;for(const g of RPL.sm){let k=0;if(t>=g.a&&t<=g.b)k=1;else if(t<g.a&&t>g.a-SLO_R)k=(t-(g.a-SLO_R))/SLO_R;else if(t>g.b&&t<g.b+SLO_R)k=1-(t-g.b)/SLO_R;if(k>0){k=k*k*(3-2*k);f=Math.min(f,1+(g.s-1)*k);}}return f;}
+function rplOutLen(){const k=RPL.in.toFixed(3)+'|'+RPL.out.toFixed(3)+'|'+RPL.sp+'|'+RPL.sm.map(g=>g.a.toFixed(3)+','+g.b.toFixed(3)+','+g.s).join(';');if(RPL._olk===k)return RPL._olv;let T=0;const sp=RPL.sp||1;for(let t=RPL.in;t<RPL.out;t+=.02)T+=Math.min(.02,RPL.out-t)/(sp*rplRate(t));RPL._olk=k;RPL._olv=T;return T;}
+/* playback: every place that moves the playhead goes through the slow-mo rate */
+rplStep=function(dt){if(!RPL.play||RPL.drag)return;const v=dt*RPL.sp*(G_SLO?rplRate(RPL.pt):1);if(RPL.clip&&RPL.pt+v>=RPL.out){RPL.pt=RPL.out;clipStop();return;}RPL.pt+=v;if(RPL.pt>=RPL.out||RPL.pt<RPL.in){RPL.pt=RPL.in;RPL.tri=null;RPL.fl=null;}};
+function sloAdd(){const D=rplDur(),lo=RPL.in,hi=RPL.out;if(hi-lo<.6){toast('Clip too short','for slow-mo');return;}let a=clamp(RPL.pt-.35,lo,hi-.4),b=Math.min(hi,a+1.1);
+ for(const g of RPL.sm){if(a<g.b&&b>g.a){if(RPL.pt<(g.a+g.b)/2)b=Math.min(b,g.a-.05);else a=Math.max(a,g.b+.05);}}if(b-a<.3){toast('Already slowed here','tap the blue band to change it');return;}
+ RPL.sm.push({a,b,s:.5});RPL.sm.sort((x,y)=>x.a-y.a);RPL.smSel=RPL.sm.findIndex(g=>g.a===a);sloPaint();try{AU.sfx('tick');}catch(e){}}
+function sloPaint(){const L=$('redsm');if(!L)return;const D=rplDur()||1,pc=v=>(100*clamp(v/D,0,1)).toFixed(3)+'%';
+ L.innerHTML=RPL.sm.map((g,i)=>`<em data-i="${i}" class="${i===RPL.smSel?'on':''}" style="left:${pc(g.a)};width:${(100*clamp((g.b-g.a)/D,0,1)).toFixed(3)}%"><i class="l" data-e="a"></i><span>${g.s===.25?'¼×':'½×'}</span><i class="r" data-e="b"></i></em>`).join('')+(RPL.sm.length?'':'<u>Slow-mo sections show here</u>');
+ const sel=RPL.sm[RPL.smSel],C=$('redsmc');if(C){C.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',!!sel&&+b.dataset.s===sel.s));C.classList.toggle('sel',!!sel);}
+ const n=$('redlen');if(n)n.textContent=redFmt(rplOutLen())+' clip';}
+(function(){if(!G_SLO)return;const st=document.createElement('style');st.textContent=`
+#redp .redsm{position:relative;height:22px;margin:0 0 6px;border-radius:7px;background:rgba(80,170,255,.07);touch-action:none}
+#redp .redsm u{position:absolute;inset:0;display:grid;place-items:center;text-decoration:none;font:700 9.5px/1 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.35)}
+#redp .redsm em{position:absolute;top:0;height:22px;min-width:12px;border-radius:7px;background:rgba(64,156,255,.55);border:1.5px solid #59a8ff;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-style:normal}
+#redp .redsm em.on{background:rgba(64,156,255,.85);border-color:#fff;box-shadow:0 0 12px rgba(89,168,255,.6);z-index:2}
+#redp .redsm em span{font:800 10px/1 Inter,system-ui,sans-serif;color:#fff;pointer-events:none;white-space:nowrap}
+#redp .redsm em i{position:absolute;top:-3px;width:16px;height:26px;display:none}#redp .redsm em.on i{display:block}
+#redp .redsm em i::after{content:"";position:absolute;left:5px;top:3px;width:6px;height:20px;border-radius:3px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+#redp .redsm em i.l{left:-9px}#redp .redsm em i.r{right:-9px}
+#redp .redsmc{display:flex;gap:7px;align-items:center;margin:0 0 12px}
+#redp .redsmc button{flex:1;min-width:0;border:1px solid rgba(89,168,255,.5);border-radius:999px;background:rgba(64,156,255,.14);color:#cfe6ff;font:800 10.5px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;padding:11px 4px;white-space:nowrap}
+#redp .redsmc button.on{background:#409cff;color:#fff;border-color:#409cff}
+#redp .redsmc [data-s],#redp .redsmc .rm{display:none}#redp .redsmc.sel [data-s],#redp .redsmc.sel .rm{display:block}#redp .redsmc.sel .add{flex:1.15}
+#redp .redsmc .rm{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff}
+#rslo{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 92px);transform:translateX(-50%);pointer-events:none;font:800 11px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;color:#fff;background:rgba(64,156,255,.85);padding:6px 10px;border-radius:999px;opacity:0;transition:opacity .2s}
+#rslo.on{opacity:1}body.rex #rslo{display:none}`;document.head.appendChild(st);})();
+function sloBuild(){if(!G_SLO||$('redsm'))return;const trk=document.querySelector('#redp .redtrk');if(!trk)return;
+ const L=document.createElement('div');L.className='redsm';L.id='redsm';trk.insertBefore(L,trk.firstChild);
+ const C=document.createElement('div');C.className='redsmc';C.id='redsmc';C.innerHTML=`<button type="button" class="add">+ SLOW-MO</button><button type="button" data-s=".5">½× SPEED</button><button type="button" data-s=".25">¼× SPEED</button><button type="button" class="rm">REMOVE</button>`;
+ const ctl=document.querySelector('#redp .redctl');ctl.parentNode.insertBefore(C,ctl.nextSibling);
+ const b=document.createElement('div');b.id='rslo';$('rpl').appendChild(b);
+ C.querySelector('.add').onclick=sloAdd;C.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{const g=RPL.sm[RPL.smSel];if(g){g.s=+x.dataset.s;sloPaint();}});
+ C.querySelector('.rm').onclick=()=>{if(RPL.smSel>=0){RPL.sm.splice(RPL.smSel,1);RPL.smSel=-1;sloPaint();}};
+ /* the lane: tap a band to pick it, drag its ends to resize, drag its middle to slide it; tap empty lane to deselect */
+ let drag=null;const at=e=>{const r=L.getBoundingClientRect();return clamp((e.clientX-r.left)/r.width,0,1)*(rplDur()||1);};
+ L.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const em=e.target.closest('em');if(!em){RPL.smSel=-1;sloPaint();return;}const i=+em.dataset.i,g=RPL.sm[i],ed=e.target.dataset&&e.target.dataset.e;
+  RPL.smSel=i;drag={i,ed:ed||'m',t0:at(e),a0:g.a,b0:g.b};try{L.setPointerCapture(e.pointerId);}catch(_){}sloPaint();});
+ L.addEventListener('pointermove',e=>{if(!drag)return;const g=RPL.sm[drag.i];if(!g)return;const t=at(e),d=t-drag.t0,lo=RPL.in,hi=RPL.out,others=RPL.sm.filter((_,j)=>j!==drag.i);
+  const minA=Math.max(lo,...others.filter(o=>o.b<=drag.a0+1e-6).map(o=>o.b+.05)),maxB=Math.min(hi,...others.filter(o=>o.a>=drag.b0-1e-6).map(o=>o.a-.05));
+  if(drag.ed==='a')g.a=clamp(drag.a0+d,minA,g.b-.25);else if(drag.ed==='b')g.b=clamp(drag.b0+d,g.a+.25,maxB);else{const w=drag.b0-drag.a0,a=clamp(drag.a0+d,minA,maxB-w);g.a=a;g.b=a+w;}
+  RPL.pt=clamp(drag.ed==='b'?g.b:g.a,RPL.in,RPL.out);RPL.play=false;sloPaint();try{rplBtns();}catch(_){}});
+ ['pointerup','pointercancel'].forEach(n=>L.addEventListener(n,()=>{if(drag){drag=null;RPL.pt=clamp(RPL.sm[RPL.smSel]?RPL.sm[RPL.smSel].a-SLO_R:RPL.pt,RPL.in,RPL.out);RPL.play=true;try{rplBtns();}catch(_){}}}));
+ sloPaint();}
+/* trimming keeps sections inside the clip; a section trimmed away entirely goes */
+function sloFit(){RPL.sm=RPL.sm.filter(g=>g.b>RPL.in+.1&&g.a<RPL.out-.1).map(g=>({a:Math.max(g.a,RPL.in),b:Math.min(g.b,RPL.out),s:g.s}));if(RPL.smSel>=RPL.sm.length)RPL.smSel=-1;}
+{const _s=rplStart;rplStart=function(){RPL.sm=[];RPL.smSel=-1;const r=_s.apply(this,arguments);try{sloBuild();sloPaint();}catch(e){}return r;};}
+{const _u=rplUI;rplUI=function(){const r=_u.apply(this,arguments);try{if(G_SLO&&$('redsm')){const f=rplRate(RPL.pt),b=$('rslo');if(b){b.textContent='SLOW-MO '+(f<.3?'¼×':f<.75?'½×':'');b.classList.toggle('on',RPL.play&&f<.9);}
+ {const k=RPL.sm.length+'|'+RPL.in.toFixed(2)+'|'+RPL.out.toFixed(2)+'|'+RPL.sp+'|'+(RPL.drag?1:0);if(RPL._smk!==k){RPL._smk=k;if(!RPL.drag)sloFit();sloPaint();}}}}catch(e){}return r;};}
+{const _r=redSync;redSync=function(){const r=_r.apply(this,arguments);try{if(G_SLO&&$('redsm')){const n=$('redlen');if(n)n.textContent=redFmt(rplOutLen())+' clip';}}catch(e){}return r;};}
+/* leaving the app mid-export would record frozen frames: the export stops cleanly and says so */
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&CLIP.busy&&document.body.classList.contains('rex')){try{redClose();}catch(e){}setTimeout(()=>{try{toast('Export stopped','keep the app open while it exports');}catch(e){}},400);}});
+/* the export progress follows output time, so a slow section doesn't make the bar crawl */
+{const _e=redExport;redExport=function(){RPL._outT=rplOutLen();return _e.apply(this,arguments);};}
+
 
 /* ===== achievements: 13 per ride, each ride its own list (Game Center IDs ds.ach.<ride>.<key>). Unlocked locally, shown in
    Leaderboard > Career, and reported to Game Center through the gamecenter bridge as {achieve:[{id,pct}]} ===== */
