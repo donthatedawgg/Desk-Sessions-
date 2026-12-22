@@ -6405,7 +6405,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
  const mkVol=(id,lab,get,set)=>{const e=document.createElement('div');e.className='vrow';e.id=id;e.innerHTML='<span>'+lab+'</span><input type="range" min="0" max="100" step="1" aria-label="'+lab+'"><b></b>';
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
- const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (63)';
+ const extra={omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (64)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
@@ -6429,13 +6429,14 @@ function plApply(){let L=TRACKS.filter(plOn);if(!L.length){TRACKS.filter(plIn).f
  try{if(AU.rcur&&!L.includes(AU.rcur)&&AU.el&&!AU.el.paused)AU.skip();}catch(e){}}
 try{if(AU.mode!=='mix'&&AU.mode!=='off'){AU.mode='mix';localStorage.setItem('fbmus','mix');}}catch(e){}plApply();   /* the old PUNK / RAP / SYNTH modes are replaced by the filter */
 function plUI(){const W=$('opl');if(!W)return;const L=TRACKS.filter(plIn),on=L.filter(plOn).length,cur=AU.rcur&&AU.rcur.src;
- W.querySelector('#plc').textContent=on+' of '+L.length+' on';W.querySelector('#plall').style.visibility=on<L.length?'visible':'hidden';
+ W.querySelector('#plc').textContent=(MPL.g==='all'?'All songs':MPL.g==='rap'?'Rap only':'Rock only')+' · '+on+'/'+L.length;W.querySelector('#plall').style.display=on<L.length?'block':'none';
  W.querySelectorAll('.plg button').forEach(b=>b.classList.toggle('on',b.dataset.g===MPL.g));
  W.querySelector('.pll').innerHTML=L.map(t=>`<li data-s="${lbEsc(t.src)}" class="${plOn(t)?'on':''}${cur===t.src?' now':''}" role="checkbox" aria-checked="${plOn(t)}"><i class="ck"></i><div><b>${lbEsc(t.name)}</b><small>${lbEsc(t.artist||'')}${t.artist?' · ':''}${plGN(t)}</small></div>${cur===t.src?'<span class="eq"><u></u><u></u><u></u></span>':''}</li>`).join('');}
 function plBuild(){if($('opl')&&document.body.contains($('opl')))return;const sec=$('omus')&&$('omus').closest('.sec');if(!sec)return;
  ['oaddp','oaddr','oclr'].forEach(id=>{const e=$(id);if(e)e.remove();});document.querySelectorAll('#optp .gcap').forEach(c=>{if(/my songs/i.test(c.textContent)){let n=c.nextElementSibling;while(n&&!n.classList.contains('gcap')){const x=n;n=n.nextElementSibling;if(x.classList.contains('sec')&&x.children.length&&!/^(oaddp|oaddr|oclr)$/.test(x.firstElementChild.id))break;x.remove();}c.remove();}});const om=$('omus');om.style.display='none';
- const W=document.createElement('div');W.id='opl';W.innerHTML=`<div class="plh"><span>Playlist</span><em id="plc"></em><button type="button" id="plall">Turn all on</button></div>
-  <div class="plg">${PLGEN.map(([k,n])=>`<button type="button" data-g="${k}">${n}</button>`).join('')}</div><ul class="pll"></ul>`;
+ const W=document.createElement('div');W.id='opl';W.innerHTML=`<button type="button" class="plt" aria-expanded="false"><span>Playlist</span><em id="plc"></em><i class="chev"></i></button>
+  <div class="plb"><div class="plbi"><div class="plg">${PLGEN.map(([k,n])=>`<button type="button" data-g="${k}">${n}</button>`).join('')}</div><ul class="pll"></ul><button type="button" id="plall">Turn all on</button></div></div>`;
+ W.querySelector('.plt').onclick=()=>{const o=!W.classList.contains('open');W.classList.toggle('open',o);W.querySelector('.plt').setAttribute('aria-expanded',o);try{AU.sfx('tick');}catch(_){}if(o)setTimeout(()=>{try{W.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(_){}},260);};
  /* order in the section: mute, the two volumes, now playing + next, the playlist, sound effects */
  const order=['omute','omvol','orvol','onow','onext'];order.forEach(id=>{const e=$(id);if(e)sec.appendChild(e);});sec.appendChild(W);
  W.querySelector('.plg').onclick=e=>{const b=e.target.closest('button');if(!b)return;MPL.g=b.dataset.g;if(!TRACKS.some(plOn))TRACKS.filter(plIn).forEach(t=>MPL.off.delete(t.src));plSave();plApply();plUI();try{AU.sfx('tick');}catch(_){}};
@@ -6444,14 +6445,19 @@ function plBuild(){if($('opl')&&document.body.contains($('opl')))return;const se
   if(plOn(t)){if(TRACKS.filter(plOn).length<=1){toast('Keep one song on','or mute the music above');return;}MPL.off.add(t.src);}else MPL.off.delete(t.src);plSave();plApply();plUI();try{AU.sfx('tick');}catch(_){}};
  if(!$('plcss')){const st=document.createElement('style');st.id='plcss';st.textContent=`
 #optp #omus,#optp #oaddp,#optp #oaddr,#optp #oclr{display:none!important}
-#opl{border-top:1px solid rgba(255,255,255,.06);padding:12px 14px 10px}
-#opl .plh{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}#opl .plh span{font:500 15px/1.2 var(--ui);color:var(--txt,#f4efe6)}
-#opl .plh em{font:600 12px/1 var(--ui);font-style:normal;color:var(--mut,rgba(244,239,230,.6))}
-#opl #plall{margin-left:auto;border:0;background:none;color:var(--org,#ff5a1f);font:700 12px/1 var(--ui);padding:4px 0}
+#opl{border-top:1px solid rgba(255,255,255,.06)}
+#opl .plt{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:13px 14px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;min-height:0;box-shadow:none;transform:none!important}
+#opl .plt span{font:500 15px/1.2 var(--ui);color:var(--txt,#f4efe6)}#opl .plt em{margin-left:auto;font:600 13px/1 var(--ui);font-style:normal;color:var(--mut,rgba(244,239,230,.6))}
+#opl .chev{flex:none;width:8px;height:8px;border-right:2px solid var(--org,#ff5a1f);border-bottom:2px solid var(--org,#ff5a1f);transform:rotate(-45deg);transition:transform .25s;margin-right:3px}
+#opl.open .chev{transform:rotate(45deg)}
+#opl .plb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}#opl.open .plb{grid-template-rows:1fr}
+#opl .plbi{overflow:hidden;min-height:0;padding:0 14px}#opl.open .plbi{padding-bottom:12px}
+#opl #plall{display:block;margin:10px auto 0;border:0;background:none;color:var(--org,#ff5a1f);font:700 12px/1 var(--ui);padding:6px 10px}
 #opl .plg{display:flex;gap:6px;margin-bottom:10px}
 #opl .plg button{flex:1;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(255,255,255,.05);color:var(--txt,#f4efe6);font:700 12px/1 var(--ui);letter-spacing:.06em;text-transform:uppercase;padding:10px 0}
 #opl .plg button.on{background:var(--org,#ff5a1f);border-color:var(--org,#ff5a1f);color:#111}
-#opl .pll{list-style:none;margin:0;padding:0;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.06)}
+#opl .pll{list-style:none;margin:0;padding:0;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.06);max-height:min(46vh,380px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#opl .pll li{padding:9px 12px!important}
 #opl .pll li{display:flex;align-items:center;gap:12px;padding:10px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent;border-top:1px solid rgba(255,255,255,.05)}#opl .pll li:first-child{border-top:0}
 #opl .pll li:active{background:rgba(255,255,255,.05)}
 #opl .ck{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid rgba(255,255,255,.28);box-sizing:border-box;position:relative}
