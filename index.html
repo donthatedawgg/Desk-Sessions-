@@ -6578,7 +6578,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
  const tv=(()=>{const e=document.createElement('div');e.className='vrow';e.id='oturn';e.innerHTML='<span>Turning</span><input type="range" min="50" max="150" step="5" aria-label="Turning sensitivity"><b></b>';const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(TURNK*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',((v-50))+'%');};ri.oninput=()=>{TURNK=Math.max(.5,Math.min(1.5,ri.value/100));try{localStorage.setItem('fbturn',TURNK.toFixed(2));}catch(e){}syn();};ri.onchange=ri.oninput;syn();return e;})();   /* v78: how quick and how hard the rides turn, 50-150% */
- const extra={oturn:tv,omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (80)';
+ const extra={oturn:tv,omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (81)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','oturn','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
@@ -7816,7 +7816,7 @@ const BR={v:new THREE.Vector3(),c:new THREE.Vector3(),c2:new THREE.Vector3(),IM:
  pts:null,key:null,peg:null,pkey:null,T:null,r:0,a:0,rT:0,aT:0,zs:0,o:null,lo:null,n:0,lift:0,fa:0,L:[],wp:null};
 function brPts(){if(BR.key===BK.model.uuid&&BR.pts)return BR.pts;const L=bkPts(),U=BK.model.userData,out=[];let tot=0;
  for(const it of L){let t=0;for(let q=it.m;q&&q!==BK.model;q=q.parent){if(q===U.fw)t=1;if(q===U.rw)t=2;}if(/:peg$/.test(it.m.name||'')||(BK.mats&&(BK.mats.pegs||[]).includes(it.m.material)))t=3;out.push({m:it.m,a:it.a,t});tot+=it.a.length;}
- const st=Math.max(1,Math.round(tot/520));out.forEach(o=>{o.a=o.a.filter((p,i)=>i%st===0);});BR.pts=out;BR.key=BK.model.uuid;BR.wp=new Float32Array(tot*3+2*2*3*80+30);return out;}
+ const st=Math.max(1,Math.round(tot/520));out.forEach(o=>{o.a=o.a.filter((p,i)=>i%st===0);});BR.pts=out;BR.key=BK.model.uuid;BR.wp=new Float32Array(tot*3+2*2*3*80+3*220+30);return out;}
 /* the pegs in the bike's own space: which end, which side, how far in and out they reach, how thick they are */
 function brPegs(){const M=BK.model;if(BR.pkey===M.uuid&&BR.peg)return BR.peg;M.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(M.matrixWorld).invert(),I=M.userData.I,P={},WD=brWheelDims(),hub=Math.max(WD[0].wh,WD[1].wh)/(M.scale.x||1)+.004;   /* a peg starts where the hub ends (some bikes' pegs are one bar through the axle) */
  M.traverse(m=>{if(!m.isMesh||!m.geometry)return;const isPeg=/:peg$/.test(m.name||'')||(BK.mats&&(BK.mats.pegs||[]).includes(m.material));if(!isPeg)return;
@@ -7841,6 +7841,8 @@ function brGaps(L,dz){const P=brPts(),v=BR.v,wp=BR.wp;let n=0,mg=1e9,mt=-1;const
  /* the wheels as solid discs: tyre and rim, the spoke cone and the hub, both faces - nothing slips between sample points */
  const D=brWheelDims();[U.fw,U.rw].forEach((wg,k)=>{const d=D[k],e=wg.matrixWorld.elements,s=Math.hypot(e[0],e[1],e[2])||1;const ax=e[0]/s,ay=e[1]/s,az=e[2]/s,bx=e[4]/s,by=e[5]/s,bz=e[6]/s,nx=e[8]/s,ny=e[9]/s,nz=e[10]/s,cx=e[12],cy=e[13],cz=e[14]+dz,t=k?2:1;
   for(const [rf,w,na] of BRRING){const r=d.R*rf,ww=w<0?d.wh:w>1?d.wt:(d.wt+d.wh)/2;for(let i=0;i<na;i++){const th=i*6.2832/na,c=Math.cos(th)*r,sn=Math.sin(th)*r;for(const sd of [-1,1]){const x=cx+ax*c+bx*sn+nx*sd*ww,y=cy+ay*c+by*sn+ny*sd*ww,z=cz+az*c+bz*sn+nz*sd*ww;const g=y-brHF(x,y,z,L);if(g<mg){mg=g;mt=t;}if(n<wp.length-3){wp[n++]=x;wp[n++]=y;wp[n++]=z;}}}}});
+ /* a scooter's deck underside as a dense sheet, so a thin rail under it is always felt */
+ if(U.I.scooter){const Dk=brDeck(),W=BK.model.matrixWorld,nx=24,nz=7;for(let i=0;i<=nx;i++){const x=Dk.xr+(Dk.xf-Dk.xr)*i/nx;for(let j=0;j<=nz;j++){const z=-Dk.hw+2*Dk.hw*j/nz;v.set(x,Dk.yb,z).applyMatrix4(W);v.z+=dz;const g=v.y-brHF(v.x,v.y,v.z,L);if(g<mg){mg=g;mt=0;}if(n<wp.length-3){wp[n++]=v.x;wp[n++]=v.y;wp[n++]=v.z;}}}}
  BR.np=n;return{mg,mt};}
 const BRRING=[[1,2,28],[.8,2,24],[.55,1,16],[.3,-1,10]];   /* [radius fraction, width (2 tyre, 1 spokes, -1 hub), points round] */
 function brRI(){BK.root.updateMatrixWorld(true);BR.IM.copy(BK.root.matrixWorld).invert();BR.RI.setFromMatrix4(BR.IM);}
@@ -7867,7 +7869,13 @@ function brWheelLift(RL,dz,base){base=base||0;if(!RL.length)return base;const U=
   for(const r of RL){if(C.x+d.R<r.x0-.02||C.x-d.R>r.x1+.02)continue;C.y=y0+need;if(!hit(r))continue;let lo=need,hi=need+2*d.R+2*r.rr+.02;for(let i=0;i<12;i++){const m=(lo+hi)/2;C.y=y0+m;if(hit(r))lo=m;else hi=m;}need=hi;}C.y=y0;});
  return need;}
 /* ---- grinds ---- */
+/* the scooter's deck underside in its own space: how low it is, how long, how wide */
+function brDeck(){const M=BK.model;if(BR.dk===M.uuid&&BR.deck)return BR.deck;M.updateMatrixWorld(true);const U=M.userData,I=U.I,inv=new THREE.Matrix4().copy(M.matrixWorld).invert(),v=new THREE.Vector3(),pts=[];
+ M.traverse(m=>{if(!m.isMesh||!m.geometry||!m.geometry.attributes.position)return;for(let q=m;q&&q!==M;q=q.parent)if(q===U.fw||q===U.rw||q===U.front)return;const P=m.geometry.attributes.position,W=new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld),st=Math.max(1,P.count/3000|0);for(let i=0;i<P.count;i+=st){v.fromBufferAttribute(P,i).applyMatrix4(W);pts.push(v.x,v.y,v.z);}});
+ const x0=I.ra[0]+.06,x1=I.fa[0]-.06;let yb=1e9;for(let i=0;i<pts.length;i+=3)if(pts[i]>x0&&pts[i]<x1)yb=Math.min(yb,pts[i+1]);let xr=1e9,xf=-1e9,hw=0;for(let i=0;i<pts.length;i+=3)if(pts[i+1]<yb+.02&&pts[i]>x0-.1&&pts[i]<x1+.1){xr=Math.min(xr,pts[i]);xf=Math.max(xf,pts[i]);hw=Math.max(hw,Math.abs(pts[i+2]));}
+ BR.deck={yb,xr,xf,hw:Math.max(.03,hw)};BR.dk=M.uuid;return BR.deck;}
 function brContact(part,s,rail,need){const P=brPegs(),I=BK.model.userData.I,M=BK.model,out=[];
+ if(I.scooter){const D=brDeck(),len=D.xf-D.xr,x=part==='back'?D.xr+.14*len:part==='front'?D.xf-.14*len:(D.xr+D.xf)/2,z=part==='mid'?0:s*Math.min(D.hw-.012,BR.off||0);out.push(BR.c.set(x,D.yb,z).applyMatrix4(M.matrixWorld).clone());return out;}   /* scooter: the deck itself rides it - centre, back or front of the underside, a little toward the rail side so the wheel under it clears */
  if(part==='mid'){out.push(BR.c.set(0,(I.bb||.33)*.62,0).applyMatrix4(M.matrixWorld).clone());return out;}
  const ends=part==='front'?['F']:part==='back'?['R']:['F','R'],sc=M.scale.x||1;
  /* where along the peg it bears: out toward the end on a rail (further out when the bike is turned across it, so the wheel's
@@ -7882,15 +7890,20 @@ function brGrind(dt){const q=BK.pp,o=S.on,I=BK.model.userData.I;const part=(S.gg
  brRI();const L=brList(true),RL=brRails(L);
  /* which peg faces the rail: the far side, in the bike's own frame */
  BK.model.updateMatrixWorld(true);const ld=BR.c2.set(0,0,fs).transformDirection(BR.M.copy(BK.model.matrixWorld).invert());const s=ld.z>=0?1:-1;
- if(BR.o!==o){BR.o=o;BR.lo=o;BR.r=BR.rT=0;BR.a=BR.aT=0;BR.n=0;BR.cool=0;BR.T=[q.dx||0,(q.yOff||0),q.zOff||0];BR.zs=null;}
+ if(BR.o!==o){BR.o=o;BR.lo=o;BR.r=BR.rT=0;BR.a=BR.aT=0;BR.n=0;BR.cool=0;BR.off=null;BR.T=[q.dx||0,(q.yOff||0),q.zOff||0];BR.zs=null;}
  const re=BK.root.matrixWorld.elements,yr=Math.atan2(Math.abs(re[2]),Math.abs(re[0])),Rw=I.wr*BK.model.scale.x,rr0=(RL.find(r=>r.o===o)||{rr:.02}).rr,WD=brWheelDims(),need=Math.sin(yr)*Rw+Math.max(WD[0].wt,WD[1].wt,Math.min(WD[0].wh,WD[1].wh))+(rail?rr0:0)+.008;
  const ev=(r,a,keep)=>{const T=BR.T.slice();brPose(q,T,r,a);const C=brContact(part,s,rail,need);if(!C.length)return null;let cz=0;for(const c of C)cz+=c.z;cz/=C.length;
-  BR.zs=0;const dz=tz-cz;const g=brGaps(L,dz);let cmin=1e9;const cg=[];for(const c of C){let h=brHF(c.x,c.y,c.z+dz,L,true);if(BR.who!==o&&part!=='mid'){const len=o.x1-o.x0,top=o.t0!=null?o.t0-(o.dr||0)*Math.min(1,Math.max(0,(c.x-o.x0)/len)):o.top;h=Math.max(h,top);}const v=c.y-h;cg.push(v);if(part!=='mid'&&v<cmin)cmin=v;}if(cmin<g.mg){g.mg=cmin;g.mt=3;}
+  BR.zs=0;const dz=tz-cz;const g=brGaps(L,dz);let cmin=1e9;const cg=[];for(const c of C){let h=brHF(c.x,c.y,c.z+dz,L,true);if(BR.who!==o){const len=o.x1-o.x0,top=o.t0!=null?o.t0-(o.dr||0)*Math.min(1,Math.max(0,(c.x-o.x0)/len)):o.top;h=Math.max(h,top);}const v=c.y-h;cg.push(v);if(v<cmin&&(part!=='mid'||I.scooter))cmin=v;}if(cmin<g.mg){g.mg=cmin;g.mt=3;}
   const sh=brWheelLift(RL,dz,-g.mg),wl=sh,wh=sh>-g.mg+.003;let cmax=-1e9;for(const v of cg)cmax=Math.max(cmax,v+sh);
   const ok=part==='mid'?(g.mt!==1&&g.mt!==2&&!wh):cmax<=.007;const d=brDelta(0,sh,dz);if(keep){BR.T=[T[0]+d.x,T[1]+d.y,T[2]+d.z];}return{ok,cmax,mt:g.mt};};
  /* hold what works; look for the smallest lean / lift that clears only when something cuts in */
  const R=[0,.05,-.05,.1,-.1,.16,-.16,.22,-.22],A=[0,.06,-.06,.12,-.12,.2,-.2,.28];
- BR.n++;let cur=ev(BR.rT,BR.aT,false);
+ BR.n++;
+ /* scooter on a rail or a ledge: slide the contact out across the deck until the wheel under it clears (smallest shift first) */
+ if(I.scooter&&part!=='mid'){const D=brDeck(),O=[0,.04,.06,.075,.09,.105,D.hw-.012].filter(v=>v<=D.hw-.012+1e-6);if(BR.off==null)BR.off=0;let c0=ev(BR.rT,BR.aT,false);
+  if((!c0||!c0.ok)&&!(BR.cool>0)){const keep=BR.off;let f=null;for(const o2 of O){BR.off=o2;const e=ev(0,0,false);if(e&&e.ok){f=o2;break;}}if(f!=null){BR.off=f;BR.rT=BR.aT=0;}else BR.off=keep;}
+  else if(BR.n%8===0&&BR.off>0){const keep=BR.off,o2=O.filter(v=>v<keep-1e-6).pop();if(o2!=null){BR.off=o2;const e=ev(BR.rT,BR.aT,false);if(!(e&&e.ok))BR.off=keep;}}}
+ let cur=ev(BR.rT,BR.aT,false);
  if((!cur||!cur.ok)&&!(BR.cool>0)){let best=null,bestB=null,tries=0;outer:for(const a of A)for(const r of R){if(++tries>60)break outer;const e=ev(r,a,false);if(!e)continue;if(e.ok){best=[r,a];break outer;}if(!bestB||e.cmax<bestB[2])bestB=[r,a,e.cmax];}
   if(best){BR.rT=best[0];BR.aT=best[1];}else{if(bestB&&bestB[2]<.025){BR.rT=bestB[0];BR.aT=bestB[1];}else{BR.rT=0;BR.aT=0;}BR.cool=12;}}   /* nothing holds it on the peg: ride it neutral (still never through the rail) and look again in a moment */
  if(BR.cool>0)BR.cool--;
@@ -7918,15 +7931,15 @@ function brFree(dt){const q=BK.pp,air=S.mode==='air';brRI();const L=brList(air);
  BR.lift=need>=BR.lift?need:BR.lift+(need-BR.lift)*kD;if(BR.lift<.0005&&!need)BR.lift=0;
  T[1]+=BR.lift;brPose(q,T,0,BR.fa);q.yOff=T[1]-(q.dy||0);q.dx=T[0];q.zOff=T[2];q.myA+=BR.fa;return true;}
 /* lining up for a rail: on the way down onto it the bike moves over so the peg, not the wheel, comes down on it */
-function brAirZ(gz,dt){const dec=gz*Math.pow(.002,dt);if(!G_BKREST||__VK==='sk'||!BK.model||BK.model.userData.I.scooter)return dec;if(brHoldZ())return gz;
+function brAirZ(gz,dt){const dec=gz*Math.pow(.002,dt);if(!G_BKREST||__VK==='sk'||!BK.model)return dec;if(brHoldZ())return gz;
  if(S.mode==='air'&&S.vy<0){let o=null;for(const c of obs){if(!RAILK.includes(c.kind))continue;if(S.x<c.x0-.3||S.x>c.x1)continue;if(Math.abs((c.oz||0)-S.lz)>.12)continue;const hh=S.h-REST-c.top;if(hh<-.02||hh>.45)continue;o=c;break;}
-  if(o){const cdz=(o.oz||0)-S.lz;let fs=Math.abs(cdz)>.01?Math.sign(cdz):-1;if(Math.abs(cdz)<=.01){try{fs=gFar()||-1;}catch(e){}}const P=brPegs(),sc=BK.model.scale.x,p=P['R1']||P['F1'],lat=p?sc*(p.zi+.7*(p.zo-p.zi)):.085;
+  if(o){const cdz=(o.oz||0)-S.lz;let fs=Math.abs(cdz)>.01?Math.sign(cdz):-1;if(Math.abs(cdz)<=.01){try{fs=gFar()||-1;}catch(e){}}const P=brPegs(),sc=BK.model.scale.x,p=P['R1']||P['F1'],WD=brWheelDims(),lat=BK.model.userData.I.scooter?Math.max(WD[0].wh,WD[1].wh)+.025:p?sc*(p.zi+.7*(p.zo-p.zi)):.085;
    const tgt=-fs*lat*(Math.cos((S.yaw||0)+(S.by||0))>=0?1:-1);return gz+(tgt-gz)*Math.min(1,dt*14);}}
  return dec;}
 /* coming off a rail the bike keeps its place beside it until it's clear, then lines back up: the wheels never cut back through the rail */
-function brHoldZ(){if(!G_BKREST||__VK==='sk'||!BK.model||BK.model.userData.I.scooter)return false;const o=BR.lo;if(!o||S.mode!=='air'||o.kind==='gap')return false;if(S.x-.6>o.x1+.05||S.x+.6<o.x0-.05){BR.lo=null;return false;}return S.h-REST<o.top+.3;}
-{const _bs2=bkSolve;bkSolve=function(dt){if(G_BKREST&&__VK!=='sk'&&BK.model&&!BK.model.userData.I.scooter&&BK.pp){try{BKT.a=BKT.z=BKT.y=BKT.t=0;BKT.gen=null;BKFIX.a=BKFIX.z=BKFIX.y=BKFIX.t=0;
-  let done=false;if(S.mode==='grind'&&S.on&&S.on.kind!=='gap')done=brGrind(dt||.016);else{BR.o=null;}
+function brHoldZ(){if(!G_BKREST||__VK==='sk'||!BK.model)return false;const o=BR.lo;if(!o||S.mode!=='air'||o.kind==='gap')return false;if(S.x-.6>o.x1+.05||S.x+.6<o.x0-.05){BR.lo=null;return false;}return S.h-REST<o.top+.3;}
+{const _bs2=bkSolve;bkSolve=function(dt){if(G_BKREST&&__VK!=='sk'&&BK.model&&BK.pp){try{BKT.a=BKT.z=BKT.y=BKT.t=0;BKT.gen=null;BKFIX.a=BKFIX.z=BKFIX.y=BKFIX.t=0;
+  let done=false;if(S.mode==='grind'&&S.on&&S.on.kind!=='gap'){done=brGrind(dt||.016);if(!done){BR.lo=S.on;BR.o=null;}}else{BR.o=null;}
   if(!done&&S.mode!=='bail')done=brFree(dt||.016);if(done)return;}catch(e){if(window.__brErr!==e.message){window.__brErr=e.message;console.log('BRERR',e.message,e.stack&&e.stack.split('\n')[1]);}}}
  return _bs2.apply(this,arguments);};}
 /* measure pieces before you reach them: the cross-section and its columns are worked out a few per frame while a piece is
