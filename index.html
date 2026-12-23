@@ -3343,7 +3343,7 @@ function update__BX(dt){
  else{if(!S.man)S.idle+=dt;if(S.idle>1.8&&S.cp>0){ev('bank',{v:S.cp});ev('score',{v:S.score+S.cp});S.score+=S.cp;toast('Combo banked','+'+fmt(S.cp));S.cp=0;S.mult=1;varReset();hud();}
   const gs=gsurf(S.x);{const pp=gs[3]==='ramp'?poleAt(S.x):null;if(pp||!(S.pole&&gs[0]<S.gyp-.03))S.pole=pp;}   /* keep it for the frame you launch off the top */if(S.pole&&Math.random()<.5)emit(S.x,S.h-REST+.02,0,1);if(gs[3]==='desk'&&gs[0]>S.gyp+.1){bail('Hit the desk');return;}if(gs[0]<S.gyp-.03){const md=S.man?S.man.d:0;takeoff(S.gyl);S.mdrop=md;S.coyT=S.gyl>0?0:performance.now();if(G_KICKLIFT&&!MENU&&(S.gyl>0||kickBehind()))gapLift(.6);}   /* v176: rolling off a kicker that faces a desk gap carries you across, like the pop at the tape would */else{const hf=gsurf(S.x+BOARD.tx),hb=gsurf(S.x-BOARD.tx);S.h=REST+gs[0];if(hf[3]!=='gap'&&hb[3]!=='gap'&&!(PARK&&(Math.abs(hf[0]-gs[0])>.3||Math.abs(hb[0]-gs[0])>.3))){S.h=REST+Math.max(gs[0],(hf[0]+hb[0])/2);gs[2]=Math.atan2(hf[0]-hb[0],2*BOARD.tx);}}S.gyp=gs[0];S.gyl=gs[1];S.ga=gs[2];   /* both trucks sit on the surface, so the board tips onto ramps instead of cutting into them */}
  if(S.mode==='ground'||S.mode==='air'){
-  for(const o of obs){if(o.grind&&(o!==S.noRail||!RAILK.includes(o.kind))&&S.x+.32>o.x0&&S.x<o.x1-.05&&(RAILK.includes(o.kind)?gin(o,.05):zin(o,-.06))&&S.h+(S.mode==='air'?Math.max(0,S.cy||0):0)<o.top-.01&&!(G_RAMPUP&&S.mode==='ground'&&rampUp(o.top))){if(PARK&&S.mode==='ground'){pkBonk(o);break;}bail('Hit the '+nmOf(o.kind));break;}}   /* in the air, measure from the part that will touch (a tail or nose kicked up for a slide sits above the wheels) */
+  for(const o of obs){if(o.grind&&(o!==S.noRail||!RAILK.includes(o.kind))&&S.x+bkReach()>o.x0&&S.x<o.x1-.05&&(RAILK.includes(o.kind)?gin(o,.05):zin(o,-.06))&&S.h+(S.mode==='air'?Math.max(0,S.cy||0):0)<o.top-.01&&!(G_RAMPUP&&S.mode==='ground'&&rampUp(o.top))){if(PARK&&S.mode==='ground'){pkBonk(o);break;}bail('Hit the '+nmOf(o.kind));break;}}   /* in the air, measure from the part that will touch (a tail or nose kicked up for a slide sits above the wheels) */
   if(S.mode==='ground'&&!MENU&&G_BRUSH)for(const o of obs){const rp=G_RAMPBRUSH&&(o.kind==='ramp'||o.kind==='downramp')&&!o.qp&&!zin(o,.1);if(!(o.grind||rp)||S.x+.4<o.x0||S.x-.4>o.x1||(!rp&&S.h-REST>o.top-.02))continue;   /* v176: rolling past a kicker or bank in the next lane, the board keeps clear of its side instead of its trucks cutting into it */ohw(o);const tz=topZ(o);if(!tz)continue;const ow=o.zA!=null?o.zB-o.zA:0,tw=tz[1]-tz[0],sp=(ow>tw&&ow<=Math.max(3*tw,tw+.4))||(ROUNDK.includes(o.kind)&&o.zA!=null)?[o.zA,o.zB]:tz;const z=S.lz,hw=.17;   /* v81: clear a piece that bulges out below its top (a paper-towel roll, a barrier's base), board and shoes included - but not the far-flung outline of legs, trays or stands, which used to push the board sideways for the whole length (a stuck drift) */if(z+hw>sp[0]&&z-hw<sp[1]){const dz=z<(sp[0]+sp[1])/2?sp[0]-hw-z:sp[1]+hw-z;S.lz+=dz*Math.min(1,16*dt);S.vz*=.6;}}   /* v73: rolling right beside a ledge or rail, the board scoots off its side instead of clipping into it */
   if(S.mode!=='bail'){const gf=gsurf(S.x+.4);if(gf[3]!=='gap'&&gf[3]!=='ramp'&&S.h-REST<gf[0]-.12&&!rampTo(gf[0])){if(lipCatch(gf))return;if(PARK)pkBonk(null);else bail('Hit the '+nmOf(gf[3]));}   /* you ride up a ramp or a pole jam, you don't hit it */}}
  S.zo+=(((S.mode==='grind'||near)?-S.cz:S.noRail?S.bz:S.ride&&S.ride.box&&S.ride.box[1]<.2?S.ride.box[1]-.2:0)-S.zo)*Math.min(1,(S.mode==='grind'?16:7)*dt);   /* the trucks lock onto the edge or bar fast, no snap */   /* riding a one-sided top: sit back from its front edge */
@@ -6578,7 +6578,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
  const tv=(()=>{const e=document.createElement('div');e.className='vrow';e.id='oturn';e.innerHTML='<span>Turning</span><input type="range" min="50" max="150" step="5" aria-label="Turning sensitivity"><b></b>';const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(TURNK*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',((v-50))+'%');};ri.oninput=()=>{TURNK=Math.max(.5,Math.min(1.5,ri.value/100));try{localStorage.setItem('fbturn',TURNK.toFixed(2));}catch(e){}syn();};ri.onchange=ri.oninput;syn();return e;})();   /* v78: how quick and how hard the rides turn, 50-150% */
- const extra={oturn:tv,omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (79)';
+ const extra={oturn:tv,omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (80)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','oturn','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
@@ -7209,7 +7209,7 @@ function bkSync(dt){if(__VK==='sk'||!BK.model)return;if(typeof RPL!=='undefined'
   let zt=0;if(part!=='mid'&&part!=='nose'&&part!=='tail'&&part!=='bn'&&part!=='bl'){let fs=-1;try{fs=gFar();}catch(e){}zt=-fs*(ledge?.105:.085)*sc/.7*(Math.cos(S.yaw+(S.by||0))>=0?1:-1);}
   BK.gz=(BK.gz||0)+(zt-(BK.gz||0))*Math.min(1,dt*20);zOff=BK.gz;
   BK.gy+=(yOff-BK.gy)*Math.min(1,dt*22);yOff=BK.gy;}
- else{BK.gy+=(0-BK.gy)*Math.min(1,dt*(S.mode==='air'?7:14));yOff=BK.gy-lift;BK.gz=(BK.gz||0)*Math.pow(.002,dt);zOff=BK.gz;
+ else{BK.gy+=(0-BK.gy)*Math.min(1,dt*(S.mode==='air'?7:14));yOff=BK.gy-lift;BK.gz=(typeof brAirZ==='function')?brAirZ(BK.gz||0,dt):(BK.gz||0)*Math.pow(.002,dt);zOff=BK.gz;
   if(S.mode==='ground'||S.mode==='bail'){if(a>.004){px=-wb/2;py=ground;}else if(a<-.004){px=wb/2;py=ground;}}
   else{px=0;py=ground+wr*1.1;}}
  /* realism v1 (bike + scooter hop): not a board's tail snap. Front wheel up first (bars pulled, hips back), the back wheel scooped up after it, the bike levels at the top with the bars pushed forward; a scooter lands both wheels together, a BMX a hair back wheel first */
@@ -7802,6 +7802,133 @@ function bkFit(dt){const q=BK.pp,o=S.on,ddt=dt||.016;if(!q||S.mode!=='grind'||!o
  if(!best){bkSetPose(q,0,0,0,0);q.zOff=z00;q.yOff=y00;return;}
  const k=Math.min(1,ddt*30),dz=best.sh*sz/ez,dy=clamp(best.dy,-.4,.4);GF.cf.z+=dz*k;GF.cf.y+=dy*k;GF.cf.a=fa;q.zOff=z00+GF.cf.z;q.yOff=y00+GF.cf.y;GF.okF=true;}
 {const _bs=bkSolve;bkSolve=function(dt){GF.okF=false;const t0=performance.now();if(G_GFIT)try{bkFit(dt);}catch(e){}GF.ms=(GF.ms||0)*.9+(performance.now()-t0)*.1;if(GF.okF){BKT.a=BKT.z=BKT.y=BKT.t=0;BKT.gen=null;BKFIX.a=GF.cf.a||0;BKFIX.z=BKFIX.y=BKFIX.t=0;bkSetPose(BK.pp,BKFIX.a,0,0,0);return;}return _bs.apply(this,arguments);};}   /* a clean fit needs no solver nudges */
+/* v80 BMX: the bike rests on what it touches. Every frame the bike's real shape is checked against the desk and the pieces
+   around it, and it is placed so nothing goes through anything:
+   - grinds: the peg that's down sits on the rail (or on the ledge's edge, wheel hanging beside the face); the sprocket sits on it
+     for sprocket and crank arm grinds. Anything else that would cut into the rail or ledge is cleared by leaning the bike out
+     a touch or lifting the free end, the way a rider holds it. No searching back and forth, so no shaking on the rail.
+   - riding, landing, rolling off: no wheel or part of the frame ever goes into the desk, a rail or a ledge.
+   The old fitter and nudge solver stay for the scooter. */
+var G_BKREST=true;
+/* rolling into the side of something on a bike, it's the front tyre that hits it first (the board's nose is shorter) */
+function bkReach(){try{if(S.mode==='ground'&&BK.model&&!BK.model.userData.I.scooter&&G_BKREST){const I=BK.model.userData.I,sc=BK.model.scale.x;return I.fa[0]*sc+I.wr*sc*.85;}}catch(e){}return .32;}
+const BR={v:new THREE.Vector3(),c:new THREE.Vector3(),c2:new THREE.Vector3(),IM:new THREE.Matrix4(),RI:new THREE.Matrix3(),M:new THREE.Matrix4(),A:new THREE.Matrix4(),
+ pts:null,key:null,peg:null,pkey:null,T:null,r:0,a:0,rT:0,aT:0,zs:0,o:null,lo:null,n:0,lift:0,fa:0,L:[],wp:null};
+function brPts(){if(BR.key===BK.model.uuid&&BR.pts)return BR.pts;const L=bkPts(),U=BK.model.userData,out=[];let tot=0;
+ for(const it of L){let t=0;for(let q=it.m;q&&q!==BK.model;q=q.parent){if(q===U.fw)t=1;if(q===U.rw)t=2;}if(/:peg$/.test(it.m.name||'')||(BK.mats&&(BK.mats.pegs||[]).includes(it.m.material)))t=3;out.push({m:it.m,a:it.a,t});tot+=it.a.length;}
+ const st=Math.max(1,Math.round(tot/520));out.forEach(o=>{o.a=o.a.filter((p,i)=>i%st===0);});BR.pts=out;BR.key=BK.model.uuid;BR.wp=new Float32Array(tot*3+2*2*3*80+30);return out;}
+/* the pegs in the bike's own space: which end, which side, how far in and out they reach, how thick they are */
+function brPegs(){const M=BK.model;if(BR.pkey===M.uuid&&BR.peg)return BR.peg;M.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(M.matrixWorld).invert(),I=M.userData.I,P={},WD=brWheelDims(),hub=Math.max(WD[0].wh,WD[1].wh)/(M.scale.x||1)+.004;   /* a peg starts where the hub ends (some bikes' pegs are one bar through the axle) */
+ M.traverse(m=>{if(!m.isMesh||!m.geometry)return;const isPeg=/:peg$/.test(m.name||'')||(BK.mats&&(BK.mats.pegs||[]).includes(m.material));if(!isPeg)return;
+  if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();const bb=m.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld));
+  const cx=(bb.min.x+bb.max.x)/2,cy=(bb.min.y+bb.max.y)/2,e=cx>0?'F':'R',r=Math.min(bb.max.y-bb.min.y,bb.max.x-bb.min.x)/2;
+  [-1,1].forEach(s=>{const z0=s>0?bb.min.z:-bb.max.z,z1=s>0?bb.max.z:-bb.min.z;if(z1<.03)return;const k=e+s,zi=Math.max(.03,hub,z0),p=P[k];if(z1-zi<.03)return;
+   if(!p||z1-zi>p.zo-p.zi)P[k]={x:cx,y:cy,r:Math.max(.012,r),zi,zo:z1};});});
+ [['F',I.fa],['R',I.ra]].forEach(([e,ax])=>[-1,1].forEach(s=>{if(!P[e+s])P[e+s]={x:ax[0],y:ax[1],r:.024,zi:hub,zo:hub+.12,fake:1};}));   /* no peg there (the Kiddo's back end): the axle end takes it */
+ BR.peg=P;BR.pkey=M.uuid;return P;}
+/* what's under a point: the desk, and the top of any piece near the bike (cut from the piece's real mesh) */
+function brList(air){const L=BR.L;L.length=0;const x=S.x;for(const o of obs){if(o.x1<x-1.7||o.x0>x+1.7||o.kind==='gap'||!o.g)continue;
+  const rampy=o.kind==='ramp'||o.kind==='downramp';if(rampy&&!air)continue;if(!(o.grind||RAILK.includes(o.kind)||rampy||o===S.on||o===S.ride||o===BR.lo))continue;
+  const S0=bkSil(o);if(!S0)continue;const IM=new THREE.Matrix4().copy(o.g.matrixWorld).invert().elements;L.push({o,S0,e:IM,ty:o.g.matrixWorld.elements[13]});}return L;}
+function brHF(x,y,z,L,want){let h=-1e9,who=null;const d=deskAt(x);if(d&&Math.abs(z)<=DW/2)h=d.y,who='desk';
+ for(const s of L){const e=s.e,lx=e[0]*x+e[4]*y+e[8]*z+e[12],lz=e[2]*x+e[6]*y+e[10]*z+e[14];const col=bkSilAt(s.o,lx);if(!col)continue;const b=Math.round((lz-s.S0.z0)/s.S0.B);if(b<0||b>=s.S0.n)continue;const v=col[b];if(v<.02)continue;const t=s.ty+v;if(t>h){h=t;who=s.o;}}
+ if(want)BR.who=who;return h;}
+function brPose(q,T,r,a){const Mp=BK.pose.matrix,A=BR.A;Mp.makeTranslation(q.px+T[0],q.py+T[1],T[2]);A.makeRotationY(q.tw);Mp.multiply(A);A.makeRotationZ(q.myA+a);Mp.multiply(A);A.makeRotationX(q.roll+r);Mp.multiply(A);A.makeTranslation(-q.px,-q.py,0);Mp.multiply(A);A.makeTranslation(0,q.ground,0);Mp.multiply(A);BK.pose.matrixWorldNeedsUpdate=true;BK.pose.updateMatrixWorld(true);}
+/* world positions of the sample points for this pose; returns how far the lowest one is above what's under it (negative = into it) */
+function brGaps(L,dz){const P=brPts(),v=BR.v,wp=BR.wp;let n=0,mg=1e9,mt=-1;const U=BK.model.userData;
+ for(const it of P){if(it.t===1||it.t===2)continue;let vis=true;for(let q=it.m;q&&q!==BK.root;q=q.parent)if(q.visible===false){vis=false;break;}if(!vis)continue;const W=it.m.matrixWorld;
+  for(const p of it.a){v.copy(p).applyMatrix4(W);v.z+=dz;const g=v.y-brHF(v.x,v.y,v.z,L);if(g<mg){mg=g;mt=it.t;}wp[n++]=v.x;wp[n++]=v.y;wp[n++]=v.z;}}
+ /* the wheels as solid discs: tyre and rim, the spoke cone and the hub, both faces - nothing slips between sample points */
+ const D=brWheelDims();[U.fw,U.rw].forEach((wg,k)=>{const d=D[k],e=wg.matrixWorld.elements,s=Math.hypot(e[0],e[1],e[2])||1;const ax=e[0]/s,ay=e[1]/s,az=e[2]/s,bx=e[4]/s,by=e[5]/s,bz=e[6]/s,nx=e[8]/s,ny=e[9]/s,nz=e[10]/s,cx=e[12],cy=e[13],cz=e[14]+dz,t=k?2:1;
+  for(const [rf,w,na] of BRRING){const r=d.R*rf,ww=w<0?d.wh:w>1?d.wt:(d.wt+d.wh)/2;for(let i=0;i<na;i++){const th=i*6.2832/na,c=Math.cos(th)*r,sn=Math.sin(th)*r;for(const sd of [-1,1]){const x=cx+ax*c+bx*sn+nx*sd*ww,y=cy+ay*c+by*sn+ny*sd*ww,z=cz+az*c+bz*sn+nz*sd*ww;const g=y-brHF(x,y,z,L);if(g<mg){mg=g;mt=t;}if(n<wp.length-3){wp[n++]=x;wp[n++]=y;wp[n++]=z;}}}}});
+ BR.np=n;return{mg,mt};}
+const BRRING=[[1,2,28],[.8,2,24],[.55,1,16],[.3,-1,10]];   /* [radius fraction, width (2 tyre, 1 spokes, -1 hub), points round] */
+function brRI(){BK.root.updateMatrixWorld(true);BR.IM.copy(BK.root.matrixWorld).invert();BR.RI.setFromMatrix4(BR.IM);}
+function brDelta(dx,dy,dz){return BR.v.set(dx,dy,dz).applyMatrix3(BR.RI);}
+/* a thin rail can slip between sample points, so each wheel is also checked as a solid disc against the rail's tube: how far up it
+   has to go to clear it (0 = clear). Works for wheels crossing the rail at an angle (feeble, smith, luc-e) and for sideways grinds. */
+const BRW={C:new THREE.Vector3(),N:new THREE.Vector3(),u:new THREE.Vector3(),A:new THREE.Vector3(),d0:new THREE.Vector3(),e:new THREE.Vector3()};
+function brRails(L){const out=[];for(const s of L){const o=s.o;if(!RAILK.includes(o.kind))continue;const e=s.e,lx=e[0]*S.x+e[4]*o.top+e[8]*(o.oz||0)+e[12];const col=bkSilAt(o,lx);if(!col)continue;let mx=-1e9;for(let b=0;b<s.S0.n;b++)if(col[b]>mx)mx=col[b];if(mx<.02)continue;let w=0;for(let b=0;b<s.S0.n;b++)if(col[b]>=mx-.03)w++;const rr=w*s.S0.B/2;if(rr>.06)continue;
+  const len=o.x1-o.x0,t0=o.t0!=null?o.t0:o.top,dr=o.dr||0;out.push({o,rr:Math.max(.008,rr),x0:o.x0,x1:o.x1,y0:t0-Math.max(.008,rr),sl:-dr/len,z:o.oz||0});}return out;}
+function brDisc(C,N,R,w,r){const u=BRW.u.set(1,r.sl,0).normalize(),A=BRW.A.set(r.x0,r.y0,r.z),L=(r.x1-r.x0)*Math.sqrt(1+r.sl*r.sl);
+ const ac=A.clone().sub(C),na=N.dot(ac),nu=N.dot(u),lim=w+r.rr;let t0=0,t1=L;
+ if(Math.abs(nu)<1e-6){if(Math.abs(na)>lim)return false;}else{let a=(-lim-na)/nu,b=(lim-na)/nu;if(a>b){const t=a;a=b;b=t;}t0=Math.max(t0,a);t1=Math.min(t1,b);if(t0>t1)return false;}
+ const d0=BRW.d0.copy(ac).addScaledVector(N,-na),e=BRW.e.copy(u).addScaledVector(N,-nu);const ee=e.dot(e);let t=ee>1e-9?-d0.dot(e)/ee:t0;t=Math.min(t1,Math.max(t0,t));const g=d0.addScaledVector(e,t).lengthSq();return g<(R+r.rr)*(R+r.rr);}
+/* each wheel's real size, measured once from its mesh: the tyre (radius, half width) and the hub (wider than the tyre, small radius) */
+function brWheelDims(){const M=BK.model;if(BR.wdk===M.uuid&&BR.wd)return BR.wd;M.updateMatrixWorld(true);const U=M.userData,v=new THREE.Vector3(),out=[];
+ for(const wg of [U.fw,U.rw]){const inv=new THREE.Matrix4().copy(wg.matrixWorld).invert(),rs=[];wg.traverse(m=>{if(!m.isMesh||!m.geometry||!m.geometry.attributes.position)return;const P=m.geometry.attributes.position,W=new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld),st=Math.max(1,P.count/1500|0);for(let i=0;i<P.count;i+=st){v.fromBufferAttribute(P,i).applyMatrix4(W);rs.push(Math.hypot(v.x,v.y),Math.abs(v.z));}});
+  let R=0;for(let i=0;i<rs.length;i+=2)R=Math.max(R,rs[i]);let wt=0,wh=0;for(let i=0;i<rs.length;i+=2){if(rs[i]>.8*R)wt=Math.max(wt,rs[i+1]);else if(rs[i]<.3*R)wh=Math.max(wh,rs[i+1]);}
+  const s=new THREE.Vector3().setFromMatrixScale(wg.matrixWorld).x;out.push({R:R*s,wt:Math.max(.006,wt*s),Rh:.3*R*s,wh:Math.max(wt,wh)*s});}
+ BR.wd=out;BR.wdk=M.uuid;return out;}
+/* the lowest the bike can sit (from 'base' up) with no wheel - tyre, spokes or hub - through a rail */
+function brWheelLift(RL,dz,base){base=base||0;if(!RL.length)return base;const U=BK.model.userData,D=brWheelDims();let need=base;
+ for(let pass=0;pass<2;pass++)[U.fw,U.rw].forEach((wg,k)=>{const d=D[k],C=BRW.C.setFromMatrixPosition(wg.matrixWorld);C.z+=dz;const N=BRW.N.set(0,0,1).transformDirection(wg.matrixWorld);const y0=C.y;
+  const hit=r=>brDisc(C,N,d.R,d.wt,r)||brDisc(C,N,d.R*.62,(d.wt+d.wh)/2,r)||brDisc(C,N,d.Rh,d.wh,r);   /* tyre and rim, the spoke cone, the hub */
+  for(const r of RL){if(C.x+d.R<r.x0-.02||C.x-d.R>r.x1+.02)continue;C.y=y0+need;if(!hit(r))continue;let lo=need,hi=need+2*d.R+2*r.rr+.02;for(let i=0;i<12;i++){const m=(lo+hi)/2;C.y=y0+m;if(hit(r))lo=m;else hi=m;}need=hi;}C.y=y0;});
+ return need;}
+/* ---- grinds ---- */
+function brContact(part,s,rail,need){const P=brPegs(),I=BK.model.userData.I,M=BK.model,out=[];
+ if(part==='mid'){out.push(BR.c.set(0,(I.bb||.33)*.62,0).applyMatrix4(M.matrixWorld).clone());return out;}
+ const ends=part==='front'?['F']:part==='back'?['R']:['F','R'],sc=M.scale.x||1;
+ /* where along the peg it bears: out toward the end on a rail (further out when the bike is turned across it, so the wheel's
+    sweep stays on your side of the rail), near the inside on a ledge so the wheel runs right beside the face */
+ for(const e of ends){const p=P[e+s]||P[e+(-s)];if(!p)continue;const z=Math.min(p.zo-.014/sc,Math.max(p.zi+(rail?.7:.3)*(p.zo-p.zi),(need||0)/sc));out.push(BR.c.set(p.x,p.y-p.r,s*z).applyMatrix4(M.matrixWorld).clone());}
+ return out;}
+function brGrind(dt){const q=BK.pp,o=S.on,I=BK.model.userData.I;const part=(S.gg&&S.gg[5])||'both';if(!['both','front','back','mid'].includes(part))return false;
+ const rail=RAILK.includes(o.kind);let fs=-1;try{fs=gFar();}catch(e){}if(!fs)fs=-1;
+ let tz;if(rail)tz=o.oz||0;else{const t=topZ(o);if(t)tz=(fs>0?t[0]:t[1])+fs*(part==='mid'?.05:.012);else tz=o.oz||0;}
+ if(part==='both')q.myA=(S.pitch||0)*Math.cos((S.yaw||0)+(S.by||0));if(part==='mid')q.myA=0;
+ const chat=Math.abs(q.dy||0)*.5;q.dy=0;
+ brRI();const L=brList(true),RL=brRails(L);
+ /* which peg faces the rail: the far side, in the bike's own frame */
+ BK.model.updateMatrixWorld(true);const ld=BR.c2.set(0,0,fs).transformDirection(BR.M.copy(BK.model.matrixWorld).invert());const s=ld.z>=0?1:-1;
+ if(BR.o!==o){BR.o=o;BR.lo=o;BR.r=BR.rT=0;BR.a=BR.aT=0;BR.n=0;BR.cool=0;BR.T=[q.dx||0,(q.yOff||0),q.zOff||0];BR.zs=null;}
+ const re=BK.root.matrixWorld.elements,yr=Math.atan2(Math.abs(re[2]),Math.abs(re[0])),Rw=I.wr*BK.model.scale.x,rr0=(RL.find(r=>r.o===o)||{rr:.02}).rr,WD=brWheelDims(),need=Math.sin(yr)*Rw+Math.max(WD[0].wt,WD[1].wt,Math.min(WD[0].wh,WD[1].wh))+(rail?rr0:0)+.008;
+ const ev=(r,a,keep)=>{const T=BR.T.slice();brPose(q,T,r,a);const C=brContact(part,s,rail,need);if(!C.length)return null;let cz=0;for(const c of C)cz+=c.z;cz/=C.length;
+  BR.zs=0;const dz=tz-cz;const g=brGaps(L,dz);let cmin=1e9;const cg=[];for(const c of C){let h=brHF(c.x,c.y,c.z+dz,L,true);if(BR.who!==o&&part!=='mid'){const len=o.x1-o.x0,top=o.t0!=null?o.t0-(o.dr||0)*Math.min(1,Math.max(0,(c.x-o.x0)/len)):o.top;h=Math.max(h,top);}const v=c.y-h;cg.push(v);if(part!=='mid'&&v<cmin)cmin=v;}if(cmin<g.mg){g.mg=cmin;g.mt=3;}
+  const sh=brWheelLift(RL,dz,-g.mg),wl=sh,wh=sh>-g.mg+.003;let cmax=-1e9;for(const v of cg)cmax=Math.max(cmax,v+sh);
+  const ok=part==='mid'?(g.mt!==1&&g.mt!==2&&!wh):cmax<=.007;const d=brDelta(0,sh,dz);if(keep){BR.T=[T[0]+d.x,T[1]+d.y,T[2]+d.z];}return{ok,cmax,mt:g.mt};};
+ /* hold what works; look for the smallest lean / lift that clears only when something cuts in */
+ const R=[0,.05,-.05,.1,-.1,.16,-.16,.22,-.22],A=[0,.06,-.06,.12,-.12,.2,-.2,.28];
+ BR.n++;let cur=ev(BR.rT,BR.aT,false);
+ if((!cur||!cur.ok)&&!(BR.cool>0)){let best=null,bestB=null,tries=0;outer:for(const a of A)for(const r of R){if(++tries>60)break outer;const e=ev(r,a,false);if(!e)continue;if(e.ok){best=[r,a];break outer;}if(!bestB||e.cmax<bestB[2])bestB=[r,a,e.cmax];}
+  if(best){BR.rT=best[0];BR.aT=best[1];}else{if(bestB&&bestB[2]<.025){BR.rT=bestB[0];BR.aT=bestB[1];}else{BR.rT=0;BR.aT=0;}BR.cool=12;}}   /* nothing holds it on the peg: ride it neutral (still never through the rail) and look again in a moment */
+ if(BR.cool>0)BR.cool--;
+ else if(BR.n%8===0&&(BR.rT||BR.aT)){const r2=Math.abs(BR.rT)<.051?0:BR.rT-Math.sign(BR.rT)*.05,a2=Math.abs(BR.aT)<.061?0:BR.aT-Math.sign(BR.aT)*.06,e=ev(r2,a2,false);if(e&&e.ok){BR.rT=r2;BR.aT=a2;}}   /* ease back toward the clean pose when the rail allows */
+ const k=Math.min(1,dt*12);BR.r+=(BR.rT-BR.r)*k;BR.a+=(BR.aT-BR.a)*k;BR.zs*=Math.exp(-dt*16);if(Math.abs(BR.zs)<.0005)BR.zs=0;
+ ev(BR.r,BR.a,true);BR.T[1]+=chat*.5;brPose(q,BR.T,BR.r,BR.a);
+ q.dx=BR.T[0];q.yOff=BR.T[1];q.dy=0;q.zOff=BR.T[2];q.myA+=BR.a;q.roll+=BR.r;BK.gy=BR.T[1];BK.gz=BR.T[2];BR.lift=0;BR.fa=0;return true;}
+/* ---- everything else: never into the desk or a piece ---- */
+function brFree(dt){const q=BK.pp,air=S.mode==='air';brRI();const L=brList(air);
+ const T=[q.dx||0,(q.yOff||0)+(q.dy||0),q.zOff||0];brPose(q,T,0,0);let g=brGaps(L,0);const RL=brRails(L);
+ let fa=0;
+ /* rolling along: a pitched bike tips back onto both wheels instead of digging a wheel in */
+ if(g.mg<-.004&&S.mode==='ground'&&!S.man&&(g.mt===1||g.mt===2)&&Math.abs(q.myA)>.01){const sg=-Math.sign(q.myA);for(let f=.02;f<=Math.abs(q.myA)+.001;f+=.02){brPose(q,T,0,sg*f);const g2=brGaps(L,0);fa=sg*f;if(g2.mg>=-.004)break;}}
+ const kD=Math.min(1,dt*10);BR.fa+=(fa-BR.fa)*(Math.abs(fa)>Math.abs(BR.fa)?1:kD);if(Math.abs(BR.fa)<1e-4&&!fa)BR.fa=0;
+ /* then sit it on whatever is under it at that pitch */
+ brPose(q,T,0,BR.fa);g=brGaps(L,0);let need=g.mg<-.004?-g.mg:0;need=RL.length?Math.max(need,brWheelLift(RL,0,need)):need;
+ /* riding right beside a bench or a ledge: a bike is wider than a board (bars, pedals, pegs), so it rides a touch further out instead of through it */
+ let side=0;if(need>.004&&S.mode==='ground'){const P=BR.wp;let lo=1e9,ix=-1;for(let i=0;i<BR.np;i+=3){const gg=P[i+1]-brHF(P[i],P[i+1],P[i+2],L,false);if(gg<lo){lo=gg;ix=i;}}
+  if(ix>=0){brHF(P[ix],P[ix+1],P[ix+2],L,true);const ob=BR.who;if(ob&&ob!=='desk'&&ob!==S.ride){const t=topZ(ob),oc=t?(t[0]+t[1])/2:(ob.oz||0),sg=S.lz>oc?1:-1;
+   for(let d=.02;d<=.2001;d+=.02){const g2=brGaps(L,sg*d);if(g2.mg>=-.004){side=sg*d;need=0;break;}}}}}
+ BR.side=(BR.side||0)+(side-(BR.side||0))*(Math.abs(side)>Math.abs(BR.side||0)?1:Math.min(1,dt*6));if(Math.abs(BR.side)<.0005&&!side)BR.side=0;
+ if(BR.side){const d=brDelta(0,0,BR.side);T[0]+=d.x;T[2]+=d.z;}
+ /* a deep hit into the side of a piece is a slam, not a lift: leave it to the crash */
+ if(need>.14){const P=BR.wp;let lo=1e9,ix=-1;for(let i=0;i<BR.np;i+=3){const gg=P[i+1]-brHF(P[i],P[i+1],P[i+2],L,false);if(gg<lo){lo=gg;ix=i;}}let deskHit=true;if(ix>=0){brHF(P[ix],P[ix+1],P[ix+2],L,true);deskHit=BR.who==='desk'||BR.who===BR.lo;}if(!deskHit)need=0;}
+ BR.lift=need>=BR.lift?need:BR.lift+(need-BR.lift)*kD;if(BR.lift<.0005&&!need)BR.lift=0;
+ T[1]+=BR.lift;brPose(q,T,0,BR.fa);q.yOff=T[1]-(q.dy||0);q.dx=T[0];q.zOff=T[2];q.myA+=BR.fa;return true;}
+/* lining up for a rail: on the way down onto it the bike moves over so the peg, not the wheel, comes down on it */
+function brAirZ(gz,dt){const dec=gz*Math.pow(.002,dt);if(!G_BKREST||__VK==='sk'||!BK.model||BK.model.userData.I.scooter)return dec;if(brHoldZ())return gz;
+ if(S.mode==='air'&&S.vy<0){let o=null;for(const c of obs){if(!RAILK.includes(c.kind))continue;if(S.x<c.x0-.3||S.x>c.x1)continue;if(Math.abs((c.oz||0)-S.lz)>.12)continue;const hh=S.h-REST-c.top;if(hh<-.02||hh>.45)continue;o=c;break;}
+  if(o){const cdz=(o.oz||0)-S.lz;let fs=Math.abs(cdz)>.01?Math.sign(cdz):-1;if(Math.abs(cdz)<=.01){try{fs=gFar()||-1;}catch(e){}}const P=brPegs(),sc=BK.model.scale.x,p=P['R1']||P['F1'],lat=p?sc*(p.zi+.7*(p.zo-p.zi)):.085;
+   const tgt=-fs*lat*(Math.cos((S.yaw||0)+(S.by||0))>=0?1:-1);return gz+(tgt-gz)*Math.min(1,dt*14);}}
+ return dec;}
+/* coming off a rail the bike keeps its place beside it until it's clear, then lines back up: the wheels never cut back through the rail */
+function brHoldZ(){if(!G_BKREST||__VK==='sk'||!BK.model||BK.model.userData.I.scooter)return false;const o=BR.lo;if(!o||S.mode!=='air'||o.kind==='gap')return false;if(S.x-.6>o.x1+.05||S.x+.6<o.x0-.05){BR.lo=null;return false;}return S.h-REST<o.top+.3;}
+{const _bs2=bkSolve;bkSolve=function(dt){if(G_BKREST&&__VK!=='sk'&&BK.model&&!BK.model.userData.I.scooter&&BK.pp){try{BKT.a=BKT.z=BKT.y=BKT.t=0;BKT.gen=null;BKFIX.a=BKFIX.z=BKFIX.y=BKFIX.t=0;
+  let done=false;if(S.mode==='grind'&&S.on&&S.on.kind!=='gap')done=brGrind(dt||.016);else{BR.o=null;}
+  if(!done&&S.mode!=='bail')done=brFree(dt||.016);if(done)return;}catch(e){if(window.__brErr!==e.message){window.__brErr=e.message;console.log('BRERR',e.message,e.stack&&e.stack.split('\n')[1]);}}}
+ return _bs2.apply(this,arguments);};}
 /* measure pieces before you reach them: the cross-section and its columns are worked out a few per frame while a piece is
    still ahead, so landing a grind never waits on it */
 {const _u4=update;update=skW(update,function(dt){const r=_u4.apply(this,arguments);try{if(G_GFIT&&!MENU&&!S.paused){let budget=3;for(const o of obs){if(budget<=0)break;if(o.x1<S.x-1||o.x0>S.x+9||o.kind==='gap'||!o.grind&&!RAILK.includes(o.kind))continue;
