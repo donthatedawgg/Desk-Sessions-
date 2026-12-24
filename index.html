@@ -6635,7 +6635,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
  const tv=(()=>{const e=document.createElement('div');e.className='vrow';e.id='oturn';e.innerHTML='<span>Turning</span><input type="range" min="50" max="150" step="5" aria-label="Turning sensitivity"><b></b>';const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(TURNK*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',((v-50))+'%');};ri.oninput=()=>{TURNK=Math.max(.5,Math.min(1.5,ri.value/100));try{localStorage.setItem('fbturn',TURNK.toFixed(2));}catch(e){}syn();};ri.onchange=ri.oninput;syn();return e;})();   /* v78: how quick and how hard the rides turn, 50-150% */
- const extra={oturn:tv,omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (91)';
+ const extra={oturn:tv,omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (92)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','oturn','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
@@ -9219,90 +9219,114 @@ function achEv(k,d){/*ALL*/if(!G_ACH||INTRO||MENU)return;d=d||{};const P=achSt()
  if(k==='grind'){C.grinds++;if(C.grinds>=100)achGive('g100');}
  if(k==='trickManual')achGive('man');if(k==='mult'&&d.v>=8)achGive('x8');if(k==='bank'&&d.v>=10000)achGive('bank');}
 {const _e=ev;ev=function(k,d){/*ALL*/const r=_e.apply(this,arguments);try{if(RUN&&!MENU)achEv(k,d);}catch(e){}return r;};}
-/* ===== v91 PLAYABLE TUTORIAL: one per ride (skateboard, BMX, scooter). A step at a time: read the move, see the flick, then land it to move on.
-   Runs on a Grind Practice style desk (long and flat, rails and ledges coming up, no gaps), never ends on a fall. Each ride pays a one-time reward. ===== */
+/* ===== v91 PLAYABLE TUTORIAL: one per ride (skateboard, BMX, scooter). v92: every step starts with the ride stopped and a demo played on the
+   real joysticks (a ghost thumb doing the move, with PULL / FLICK / HOLD calls), then you try it while the ghost keeps showing the move on the
+   sticks. The instructions shrink to a slim bar up top so the desk and the obstacles stay in view. Grind Practice style desk, never ends on a fall. ===== */
 const TUTR=()=>typeof VEH==='undefined'?'sk':VEH==='bmx'?'bmx':VEH==='sc'?'sc':'sk';
 const TUTRN={sk:'Skateboard',bmx:'BMX',sc:'Scooter'};
-const tutStick=(dx,dy,lbl,side)=>{const x=50+dx*24,y=50-dy*24,a=(dx||dy)?`<path d="M50,50 L${x.toFixed(1)},${y.toFixed(1)}" class="gp" pathLength="100" marker-end="url(#gah)" style="animation-duration:1.2s"/>`:`<circle cx="50" cy="50" r="13" fill="none" stroke="#ff5a1f" stroke-width="3" class="tut-pulse"/>`;
- return `<div class="tut-st"><svg viewBox="0 0 100 100" width="64" height="64" style="height:64px;width:64px;display:block"><circle cx="50" cy="50" r="34" class="gc"/>${a}<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" class="gt"/></svg><span>${side}</span><b>${lbl}</b></div>`;};
-const tutFlick=n=>{try{const t=TD.find(x=>x.n===n);if(t)return `<div class="tut-fl">${gsvg(t,64).replace('<svg ','<svg style="height:64px;display:block" ')}</div>`;}catch(e){}return '';};
 const tutHop=r=>r==='sk'?'Ollie':'Bunny Hop';
 const tutLand=(re)=>(k,d)=>k==='trick'&&(re.test(d.b||'')||re.test(d.n||''));
 const tutGr=(name)=>(k,d)=>k==='grind'&&d.n===name;
+/* ---- stick choreography: tracks of [time, x, y, call] keyframes, played on a loop ---- */
+const tutMx=()=>{try{return REG?-1:1;}catch(e){return 1;}};   /* same mirroring as the trick book drawings */
+function tutPath(n,t0,out){let t=null;try{t=TD.find(x=>x.n===n);}catch(e){}const pts=(t?gpath(t).pts:[[0,0],[0,-1],[0,1]]).map(p=>{const r=Math.hypot(p[0],p[1]),k=r>1?1/r:1;return[p[0]*k*tutMx(),p[1]*k];});
+ let lo=0;pts.forEach((p,i)=>{if(p[1]<pts[lo][1])lo=i;});const K=[[t0,0,0,'']];let t1=t0+.42;K.push([t1,pts[lo][0],pts[lo][1],'PULL']);K.push([t1+.16,pts[lo][0],pts[lo][1],'PULL']);t1+=.16;
+ let L=0;for(let i=lo+1;i<pts.length;i++)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);const T=Math.max(.16,Math.min(.55,L*.13));let acc=0;
+ for(let i=lo+1;i<pts.length;i++){acc+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);K.push([t1+T*acc/Math.max(.001,L),pts[i][0],pts[i][1],'FLICK']);}
+ const te=t1+T;if(out)out.end=te;K.push([te+.18,pts[pts.length-1][0],pts[pts.length-1][1],'FLICK']);K.push([te+.4,0,0,'']);return K;}
+const tutHold=(t0,t1,x,y,c)=>[[t0,0,0,''],[t0+.2,x,y,c],[t1,x,y,c],[t1+.2,0,0,'']];
+function tutGest(s){const r=TUT.r,hop=tutHop(r),o={};
+ if(s.id==='steer')return{D:3.2,L:[[0,0,0,''],[.35,-1,0,'LEFT'],[1.15,-1,0,'LEFT'],[1.5,0,0,''],[1.85,1,0,'RIGHT'],[2.65,1,0,'RIGHT'],[3,0,0,'']],R:null};
+ if(s.id==='180'){const R=tutPath(hop,.5,o);return{D:o.end+1.2,L:tutHold(.15,o.end+.35,1,0,'HOLD'),R};}
+ if(s.id[0]==='g'){const R=tutPath(hop,.3,o),hx=s.hx,hy=s.hy,t=o.end+.45;R.splice(R.length-1,1);R.push([t,0,0,'LAND']);R.push([t+.22,hx,hy,hx||hy?'HOLD':'LET GO']);R.push([t+1.5,hx,hy,hx||hy?'HOLD':'LET GO']);R.push([t+1.7,0,0,'']);return{D:t+2.1,L:null,R,pulse:!(hx||hy)?[t,t+1.5]:null};}
+ if(s.id==='out'){const R=[[0,0,0,'ON THE RAIL'],[.9,0,0,'ON THE RAIL']].concat(tutPath(s.fl,.9,o));return{D:o.end+1.1,L:null,R};}
+ const R=tutPath(s.fl||hop,.3,o);return{D:o.end+1,L:null,R};}
+function tutAt(K,t){if(!K)return null;if(t<=K[0][0])return K[0];for(let i=1;i<K.length;i++)if(t<=K[i][0]){const a=K[i-1],b=K[i],u=(t-a[0])/Math.max(1e-4,b[0]-a[0]);return[t,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u,u<.5?a[3]:b[3]];}return K[K.length-1];}
 function tutSteps(r){const rd=r==='sk'?'board':r==='bmx'?'bike':'scooter',hop=tutHop(r),pop=r==='sk'?'pop':'hop';
- const steer={id:'steer',t:'STEER',d:'The LEFT stick is your body. Push it left and right to carve across the desk.',g:()=>tutStick(-1,0,'LEFT','L')+tutStick(1,0,'RIGHT','L'),n:2,f:null,lr:1};
- const ollie={id:'hop',t:r==='sk'?'OLLIE':'BUNNY HOP',d:`The RIGHT stick is your ${rd}. Pull it down, then flick it straight up to ${pop}.`,g:()=>tutFlick(hop),n:2,f:tutLand(r==='sk'?/^(Ollie|Nollie)$/:/^(Bunny Hop|Nose Hop)$/),miss:'Pull straight down, then flick straight up.'};
- const spin={id:'180',t:'180',d:`Hold the LEFT stick left or right as you ${pop} and the whole ${r==='sk'?'body':rd} turns. Either way counts.`,g:()=>tutStick(1,0,'HOLD \u2190/\u2192','L')+tutFlick(hop),n:1,f:tutLand(/180/),miss:`Keep holding the left stick sideways while you ${pop}.`};
- const gstep=(id,t,name,dx,dy,lbl,how)=>({id,t,d:`Rails and ledges are coming up. Line up with one, ${pop} onto it and ${how} as you land.`,g:()=>tutStick(dx,dy,lbl,'R'),n:1,f:tutGr(name),miss:`Watch the name above the right stick: it shows the grind you will lock into.`});
- const out={id:'out',t:r==='sk'?'FLIP OUT':'TRICK OUT',d:`While you're grinding, flick a ${r==='sk'?'flip':'trick'} with the RIGHT stick to pop off the rail with it.`,g:()=>tutFlick(r==='sk'?'Kickflip':r==='bmx'?'Barspin':'Tailwhip'),n:1,f:(k,d)=>k==='trick'&&TUT.fo,miss:`Flick the ${r==='sk'?'flip':'trick'} while you're still on the rail.`};
- if(r==='sk')return[steer,ollie,
-  {id:'kf',t:'KICKFLIP',d:'Pull down, then flick up at an angle. The flick\u2019s shape is the trick.',g:()=>tutFlick('Kickflip'),n:1,f:tutLand(/^Kickflip$/),miss:'Flick up and out at an angle, like the drawing.'},
-  spin,gstep('g1','50-50','50-50',0,0,'LET GO','let go of the right stick'),gstep('g2','5-0','5-0',0,-1,'HOLD ↓','hold the right stick down'),gstep('g3','NOSEGRIND','Nosegrind',0,1,'HOLD ↑','hold the right stick up'),out];
- if(r==='bmx')return[steer,ollie,
-  {id:'bs',t:'BARSPIN',d:'Pull down, then flick in the direction shown. Each flick shape is a different trick.',g:()=>tutFlick('Barspin'),n:1,f:tutLand(/Barspin/),miss:'Follow the drawing: the direction of the flick picks the trick.'},
-  spin,gstep('g1','DOUBLE PEG','Double Peg',0,0,'LET GO','let go of the right stick'),gstep('g2','ICEPICK','Icepick',0,-1,'HOLD ↓','hold the right stick down'),gstep('g3','TOOTHPICK','Toothpick',0,1,'HOLD ↑','hold the right stick up'),out];
- return[steer,ollie,
-  {id:'tw',t:'TAILWHIP',d:'Pull down, then flick in the direction shown to whip the deck round. Each flick shape is a different trick.',g:()=>tutFlick('Tailwhip'),n:1,f:tutLand(/Tailwhip|Whip/),miss:'Follow the drawing: the direction of the flick picks the trick.'},
-  spin,gstep('g1','50-50','Double Peg',0,0,'LET GO','let go of the right stick'),gstep('g2','ICEPICK','Icepick',0,-1,'HOLD ↓','hold the right stick down'),gstep('g3','NOSEGRIND','Toothpick',0,1,'HOLD ↑','hold the right stick up'),out];}
-const TUT={on:false,r:'sk',L:[],i:0,p:0,fo:false,lr:{l:0,r:0},done:false,miniT:0,busy:false};
+ const steer={id:'steer',t:'STEER',d:'The LEFT stick is your body. Push it left and right to carve across the desk.',n:2,f:null,lr:1};
+ const ollie={id:'hop',t:r==='sk'?'OLLIE':'BUNNY HOP',d:`The RIGHT stick is your ${rd}. Pull it down, then flick it straight up to ${pop}.`,fl:hop,n:2,f:tutLand(r==='sk'?/^(Ollie|Nollie)$/:/^(Bunny Hop|Nose Hop)$/),miss:'Pull straight down, then flick straight up.'};
+ const spin={id:'180',t:'180',d:`Hold the LEFT stick left or right and ${pop} with the RIGHT stick: the whole ${r==='sk'?'body':rd} turns. Either way counts.`,n:1,f:tutLand(/180/),miss:`Keep holding the left stick sideways while you ${pop}.`};
+ const gstep=(id,t,name,hx,hy,how)=>({id,t,hx,hy,d:`A rail or ledge is coming up. Line up with it, ${pop} onto it and ${how} as you land.`,n:1,f:tutGr(name),miss:'Watch the name above the right stick: it shows the grind you will lock into.'});
+ const tr=r==='sk'?'Kickflip':r==='bmx'?'Barspin':'Tailwhip';
+ const out={id:'out',t:r==='sk'?'FLIP OUT':'TRICK OUT',fl:tr,d:`While you're on the rail, flick a ${r==='sk'?'flip':'trick'} with the RIGHT stick to pop off with it.`,n:1,f:(k,d)=>k==='trick'&&TUT.fo,miss:`Flick it while you're still on the rail.`};
+ const trick=r==='sk'?{id:'kf',t:'KICKFLIP',fl:'Kickflip',d:'Pull down, then flick up at an angle. The shape of the flick is the trick.',n:1,f:tutLand(/^Kickflip$/),miss:'Flick up and out at an angle, like the ghost thumb.'}
+  :r==='bmx'?{id:'bs',t:'BARSPIN',fl:'Barspin',d:'Pull down, then flick up at an angle to spin the bars.',n:1,f:tutLand(/Barspin/),miss:'Flick up and out at an angle, like the ghost thumb.'}
+  :{id:'tw',t:'TAILWHIP',fl:'Tailwhip',d:'Pull down, then roll your thumb round the edge to whip the deck round.',n:1,f:tutLand(/Tailwhip|Whip/),miss:'Roll round the edge, like the ghost thumb.'};
+ const G=r==='sk'?[['50-50','50-50'],['5-0','5-0'],['NOSEGRIND','Nosegrind']]:r==='bmx'?[['DOUBLE PEG','Double Peg'],['ICEPICK','Icepick'],['TOOTHPICK','Toothpick']]:[['50-50','Double Peg'],['ICEPICK','Icepick'],['NOSEGRIND','Toothpick']];
+ return[steer,ollie,trick,spin,gstep('g1',G[0][0],G[0][1],0,0,'let go of the right stick'),gstep('g2',G[1][0],G[1][1],0,-1,'hold the right stick down'),gstep('g3',G[2][0],G[2][1],0,1,'hold the right stick up'),out];}
+const TUT={on:false,r:'sk',L:[],i:0,p:0,fo:false,lr:{l:0,r:0},done:false,busy:false,demo:false,g:null,t0:0,missT:0};
 const tutEl=(()=>{const st=document.createElement('style');st.textContent=`
-#tut{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 92px);transform:translateX(-50%);width:min(380px,calc(100vw - 24px));z-index:40;display:none;pointer-events:none;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
-#tut .tc{background:var(--glass,rgba(17,17,19,.82));-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line,rgba(255,255,255,.12));border-radius:18px;padding:11px 14px 12px;color:#f4efe6;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .25s,box-shadow .25s}
-#tut .th{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.12em;color:rgba(255,255,255,.62);text-transform:uppercase}
-#tut .th .tr{color:var(--org,#ff5a1f)}#tut .th button{margin-left:auto;pointer-events:auto;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:999px;font:600 12px -apple-system,Arial,sans-serif;padding:5px 11px}
-#tut .tt{font-family:var(--disp,Anton,Impact,sans-serif);font-size:30px;letter-spacing:.04em;line-height:1.05;margin:4px 0 2px;color:#fff}
-#tut .tm{display:flex;gap:12px;align-items:center}#tut .tb{font-size:14px;line-height:1.35;color:rgba(255,255,255,.88);flex:1}
-#tut .tg{display:flex;gap:8px;flex:none}#tut .tut-st{display:flex;flex-direction:column;align-items:center;font-size:9px;font-weight:700;letter-spacing:.08em;color:rgba(255,255,255,.6)}#tut .tut-st b{color:#fff;font-size:10px}
-#tut .tf{display:flex;align-items:center;gap:10px;margin-top:9px}#tut .tbar{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}#tut .tbar i{display:block;height:100%;width:0;background:var(--org,#ff5a1f);border-radius:3px;transition:width .35s}
-#tut .tn{font-size:12px;font-weight:800;color:#fff;min-width:34px;text-align:right}
-#tut .tx{font-size:12.5px;color:#ffd0bd;margin-top:6px;display:none}#tut.miss .tx{display:block}
-#tut.mini .tb,#tut.mini .tg,#tut.mini .tx{display:none}#tut.mini .tt{font-size:22px}#tut.mini .tc{padding:9px 14px 10px}
-#tut.ok .tc{box-shadow:0 0 0 2px #36d27a,0 10px 30px rgba(0,0,0,.35);transform:scale(1.03)}#tut.ok .tt::after{content:"  \\2713";color:#36d27a}
+#tut{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 88px);transform:translateX(-50%);width:min(360px,calc(100vw - 150px));z-index:40;display:none;pointer-events:none;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
+#tut .tc{pointer-events:auto;display:flex;align-items:center;gap:8px;background:rgba(14,14,16,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 6px 6px 12px;color:#fff;transition:box-shadow .25s,transform .25s}
+#tut .ts{font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--org,#ff5a1f);white-space:nowrap}#tut .tt{font-family:var(--disp,Anton,Impact,sans-serif);font-size:19px;letter-spacing:.04em;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+#tut .tn{font-size:12px;font-weight:800;color:rgba(255,255,255,.85)}#tut button{background:rgba(255,255,255,.1);border:0;color:#fff;border-radius:999px;height:28px;min-width:28px;font:700 12px -apple-system,Arial,sans-serif;padding:0 9px}
+#tut .tbar{position:absolute;left:16px;right:16px;bottom:-4px;height:3px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden}#tut .tbar i{display:block;height:100%;width:0;background:var(--org,#ff5a1f);transition:width .35s}
+#tut .tx{margin:8px auto 0;width:max-content;max-width:100%;font-size:12.5px;font-weight:600;color:#fff;background:rgba(170,40,10,.82);border-radius:10px;padding:6px 10px;display:none;text-align:center}#tut.miss .tx{display:block}
+#tut.ok .tc{box-shadow:0 0 0 2px #36d27a;transform:scale(1.04)}#tut.ok .tt::after{content:"  \\2713";color:#36d27a}
 #tut.shake .tc{animation:tutsh .35s}@keyframes tutsh{25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
-.tut-pulse{animation:tutpl 1.2s ease-in-out infinite;transform-origin:50px 50px}@keyframes tutpl{50%{opacity:.25;transform:scale(1.5)}}
+.stick .tgh{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23% 0 0 -23%;border-radius:50%;background:radial-gradient(circle at 38% 32%,#ffb08a,#ff5a1f 60%,#b8360c);opacity:0;pointer-events:none;box-shadow:0 0 18px rgba(255,90,31,.7);z-index:2}
+.stick .tgt{position:absolute;left:50%;top:50%;width:22%;height:22%;margin:-11% 0 0 -11%;border-radius:50%;background:#ff5a1f;opacity:0;pointer-events:none;z-index:1}
+.stick .tcap{position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);font:800 12px -apple-system,Arial,sans-serif;letter-spacing:.1em;color:#ff7a45;text-shadow:0 1px 3px rgba(0,0,0,.8);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s}
+.stick .tring{position:absolute;inset:-8px;border-radius:50%;border:3px solid #ff5a1f;opacity:0;pointer-events:none}
+body.tutdemo .stick .tring{opacity:1;animation:tutrg 1.6s ease-in-out infinite}@keyframes tutrg{50%{opacity:.35;transform:scale(1.05)}}
 #tutov{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}#tutov.open{display:flex}
-#tutov .tv{width:min(360px,calc(100vw - 32px));background:var(--glass,rgba(17,17,19,.9));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line,rgba(255,255,255,.12));border-radius:22px;padding:22px 20px 18px;color:#f4efe6;text-align:center}
+#tutov.demo{align-items:flex-start;background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.25) 55%,rgba(0,0,0,0) 72%);padding-top:calc(env(safe-area-inset-top,0px) + 86px)}
+#tutov .tv{width:min(360px,calc(100vw - 32px));background:var(--glass,rgba(17,17,19,.9));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line,rgba(255,255,255,.12));border-radius:22px;padding:20px 20px 16px;color:#f4efe6;text-align:center}
 #tutov .tk{font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--org,#ff5a1f)}#tutov h3{font-family:var(--disp,Anton,Impact,sans-serif);font-weight:400;font-size:38px;letter-spacing:.04em;margin:6px 0 8px;color:#fff;line-height:1}
-#tutov p{font-size:14.5px;line-height:1.4;color:rgba(255,255,255,.85);margin:0 0 14px}#tutov .tl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px;text-align:left}
+#tutov p{font-size:14.5px;line-height:1.4;color:rgba(255,255,255,.88);margin:0 0 12px}#tutov .tl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px;text-align:left}
 #tutov .tl div{background:rgba(255,255,255,.06);border-radius:12px;padding:9px 10px;font-size:12px;line-height:1.3;color:rgba(255,255,255,.8)}#tutov .tl b{display:block;color:#fff;font-size:12px;letter-spacing:.06em;margin-bottom:2px}
-#tutov .tw{font-size:13px;font-weight:800;color:#ffd23a;margin:-4px 0 14px}#tutov .row{display:flex;gap:10px;justify-content:center}#tutov button{flex:1;border-radius:14px;padding:13px 10px;font:400 22px var(--disp,Anton,Impact,sans-serif);letter-spacing:.06em;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff}#tutov button.p{background:var(--org,#ff5a1f);border-color:var(--org,#ff5a1f)}
-#qstut{display:block;width:100%;margin:10px 0 0;padding:12px 14px;border-radius:14px;border:0;background:var(--org,#ff5a1f);color:#fff;font:400 22px var(--disp,Anton,Impact,sans-serif);letter-spacing:.05em;text-transform:uppercase;text-align:center}#qstut small{display:block;font:600 11.5px -apple-system,"Helvetica Neue",Arial,sans-serif;letter-spacing:0;text-transform:none;opacity:.9;margin-top:2px}
+#tutov .tw{font-size:13px;font-weight:800;color:#ffd23a;margin:-4px 0 14px}#tutov .tq{font-size:12px;font-weight:800;letter-spacing:.12em;color:#ff7a45;margin:-2px 0 14px}#tutov .tq::before{content:"\\2193  "}
+#tutov .row{display:flex;gap:10px;justify-content:center}#tutov button{flex:1;border-radius:14px;padding:13px 10px;font:400 22px var(--disp,Anton,Impact,sans-serif);letter-spacing:.06em;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff}#tutov button.p{background:var(--org,#ff5a1f);border-color:var(--org,#ff5a1f)}#tutov button.sm{flex:none;font:600 13px -apple-system,Arial,sans-serif;padding:13px 14px;letter-spacing:0}
 body.tutmode #hint{display:none!important}body.tutmode #toast{top:calc(env(safe-area-inset-top,0px) + 40%)}
+#qstut{display:block;width:100%;margin:10px 0 0;padding:12px 14px;border-radius:14px;border:0;background:var(--org,#ff5a1f);color:#fff;font:400 22px var(--disp,Anton,Impact,sans-serif);letter-spacing:.05em;text-transform:uppercase;text-align:center}#qstut small{display:block;font:600 11.5px -apple-system,"Helvetica Neue",Arial,sans-serif;letter-spacing:0;text-transform:none;opacity:.9;margin-top:2px}
 #hwtut{display:block;width:100%;margin:12px 0 2px;padding:12px 14px;border-radius:14px;border:0;background:var(--org,#ff5a1f);color:#fff;font:800 15px -apple-system,"Helvetica Neue",Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase}#hwtut small{display:block;font-weight:600;font-size:11px;letter-spacing:.02em;text-transform:none;opacity:.88;margin-top:2px}`;
- document.head.appendChild(st);const e=document.createElement('div');e.id='tut';e.innerHTML='<div class="tc"><div class="th"><span class="tr"></span><span class="ts"></span><button type="button" id="tutskip">Skip</button></div><div class="tt"></div><div class="tm"><div class="tb"></div><div class="tg"></div></div><div class="tx"></div><div class="tf"><div class="tbar"><i></i></div><span class="tn"></span></div></div>';document.body.appendChild(e);
+ document.head.appendChild(st);const e=document.createElement('div');e.id='tut';e.innerHTML='<div class="tc"><span class="ts"></span><span class="tt"></span><span class="tn"></span><button type="button" id="tutshow" aria-label="Show me again">?</button><button type="button" id="tutskip">Skip</button><div class="tbar"><i></i></div></div><div class="tx"></div>';document.body.appendChild(e);
  const o=document.createElement('div');o.id='tutov';o.innerHTML='<div class="tv"></div>';document.body.appendChild(o);
- e.querySelector('.tc').addEventListener('click',ev=>{if(ev.target.id==='tutskip')return;e.classList.toggle('mini');TUT.miniT=-99;});e.querySelector('.tc').style.pointerEvents='auto';
- e.querySelector('#tutskip').addEventListener('click',()=>{if(TUT.on&&!TUT.busy)tutNext(true);});return e;})();
+ e.querySelector('#tutskip').addEventListener('click',()=>{if(TUT.on&&!TUT.busy)tutNext();});e.querySelector('#tutshow').addEventListener('click',()=>{if(TUT.on&&!TUT.busy)tutDemo();});
+ const gh=s=>{const el=SK[s].el;['tgt','tgh','tcap','tring'].forEach(c=>{const x=document.createElement(c==='tcap'?'span':'b');x.className=c;el.appendChild(x);});};try{gh('L');gh('R');}catch(x){}return e;})();
 const tutQ=s=>tutEl.querySelector(s);
-const tutTx=s=>{try{return TUT.r==='sc'&&typeof scName==='function'?scName(s):s;}catch(e){return s;}};
-function tutDraw(){const s=TUT.L[TUT.i];if(!s)return;const N=TUT.L.length;tutQ('.tr').textContent=TUTRN[TUT.r]+' tutorial';tutQ('.ts').textContent='· Step '+(TUT.i+1)+' of '+N;tutQ('.tt').textContent=s.t;tutQ('.tb').textContent=s.d;tutQ('.tg').innerHTML=s.g();tutQ('.tx').textContent=s.miss?'Not quite \u2014 '+s.miss:'';
- tutQ('.tbar i').style.width=((TUT.i+Math.min(1,TUT.p/s.n))/N*100).toFixed(1)+'%';tutQ('.tn').textContent=s.n>1?Math.min(TUT.p,s.n)+' / '+s.n:'';tutEl.classList.remove('mini','ok','miss');TUT.miniT=0;}
-function tutStart(){TUT.r=TUTR();TUT.L=tutSteps(TUT.r);TUT.i=0;TUT.p=0;TUT.fo=false;TUT.lr={l:0,r:0};TUT.done=false;TUT.on=true;TUT.busy=false;tutDraw();
+/* the ghost thumb: runs on its own clock, so it plays while the ride is stopped for the demo and keeps playing while you try */
+function tutGhost(){requestAnimationFrame(tutGhost);const on=TUT.on&&TUT.g&&RUN&&!MENU&&(TUT.demo||(!S.paused&&MODE==='tut'));
+ for(const k of ['L','R']){const s=SK[k];if(!s||!s.el)continue;const gh=s.el.querySelector('.tgh'),tr=s.el.querySelector('.tgt'),cp=s.el.querySelector('.tcap');if(!gh)continue;
+  const K=on?TUT.g[k]:null,busy=!TUT.demo&&s.id!==null;if(!K||busy||TUT.busy){gh.style.opacity=0;tr.style.opacity=0;cp.style.opacity=0;continue;}
+  const D=TUT.g.D,t=((performance.now()-TUT.t0)/1000)%D,a=tutAt(K,t),Rs=s.el.offsetWidth*.3,x=a[1]*Rs,y=-a[2]*Rs,mv=Math.hypot(a[1],a[2])>.05;
+  const pl=TUT.g.pulse&&k==='R'&&t>TUT.g.pulse[0]&&t<TUT.g.pulse[1];gh.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${pl?1+.12*Math.sin(t*12):1})`;gh.style.opacity=TUT.demo?.95:.6;
+  const b=tutAt(K,Math.max(0,t-.09));tr.style.transform=`translate(${(b[1]*Rs).toFixed(1)}px,${(-b[2]*Rs).toFixed(1)}px)`;tr.style.opacity=mv?(TUT.demo?.5:.3):0;
+  if(cp.textContent!==a[3])cp.textContent=a[3];cp.style.opacity=a[3]?1:0;}}
+requestAnimationFrame(tutGhost);
+function tutPill(){const s=TUT.L[TUT.i];if(!s)return;const N=TUT.L.length;tutQ('.ts').textContent=(TUT.i+1)+'/'+N;tutQ('.tt').textContent=s.t;tutQ('.tn').textContent=s.n>1?Math.min(TUT.p,s.n)+'/'+s.n:'';
+ tutQ('.tbar i').style.width=((TUT.i+Math.min(1,TUT.p/s.n))/N*100).toFixed(1)+'%';tutQ('.tx').textContent=s.miss?'Not quite \u2014 '+s.miss:'';}
+function tutDraw(){const s=TUT.L[TUT.i];if(!s)return;TUT.g=tutGest(s);TUT.t0=performance.now();tutEl.classList.remove('ok','miss');tutPill();tutDemo();}
+function tutDemo(){const s=TUT.L[TUT.i];if(!s)return;TUT.t0=performance.now();TUT.demo=true;document.body.classList.add('tutdemo');const N=TUT.L.length,both=TUT.g&&TUT.g.L&&TUT.g.R;
+ tutOv(`<div class="tk">${TUTRN[TUT.r].toUpperCase()} TUTORIAL \u00b7 STEP ${TUT.i+1} OF ${N}</div><h3>${s.t}</h3><p>${s.d}</p><div class="tq">WATCH THE ${both?'STICKS':TUT.g&&TUT.g.L?'LEFT STICK':'RIGHT STICK'}</div><div class="row"><button class="p" type="button" id="tuttry">TRY IT</button><button class="sm" type="button" id="tutsk2">Skip</button></div>`,
+  {tuttry:()=>{tutOvClose();},tutsk2:()=>{tutOvClose();tutNext();}},'demo');}
+function tutStart(){TUT.r=TUTR();TUT.L=tutSteps(TUT.r);TUT.i=0;TUT.p=0;TUT.fo=false;TUT.lr={l:0,r:0};TUT.done=false;TUT.on=true;TUT.busy=false;TUT.g=null;TUT.demo=false;tutPill();document.body.classList.add('tutmode');
  const R=TUT.r,rd=R==='sk'?'board':R==='bmx'?'bike':'scooter',first=!(PRO.P.tut&&PRO.P.tut[R]);
- tutOv(`<div class="tk">PLAYABLE TUTORIAL</div><h3>${TUTRN[R].toUpperCase()}</h3><p>${TUT.L.length} quick steps. Each one shows you a move, then you land it to unlock the next.</p><div class="tl"><div><b>LEFT STICK</b>Your body: steer and spin.</div><div><b>RIGHT STICK</b>Your ${rd}: ${R==='sk'?'pop':'hop'}, flick tricks and pick grinds.</div></div>${first?'<div class="tw">Finish it for +300 bearings and +250 XP</div>':''}<div class="row"><button class="p" type="button" id="tutgo">LET\u2019S GO</button></div>`,{tutgo:()=>tutOvClose()});}
-function tutOv(h,act){const o=$('tutov');o.querySelector('.tv').innerHTML=h;for(const k in act){const b=o.querySelector('#'+k);if(b)b.onclick=act[k];}o.classList.add('open');S.paused=true;try{skEnd(SK.L);skEnd(SK.R);}catch(e){}}
-function tutOvClose(){$('tutov').classList.remove('open');S.paused=false;}
-function tutHit(){const s=TUT.L[TUT.i];if(!s||TUT.busy)return;TUT.p++;tutQ('.tbar i').style.width=((TUT.i+Math.min(1,TUT.p/s.n))/TUT.L.length*100).toFixed(1)+'%';if(s.n>1)tutQ('.tn').textContent=Math.min(TUT.p,s.n)+' / '+s.n;tutEl.classList.remove('miss');
- if(TUT.p>=s.n){TUT.busy=true;tutEl.classList.remove('mini');tutEl.classList.add('ok');try{AU.sfx('clank');}catch(e){}try{hap(30,'land');}catch(e){}setTimeout(()=>tutNext(false),1300);}else{try{AU.sfx('tick');}catch(e){}}}
-function tutNext(skip){TUT.busy=false;TUT.i++;TUT.p=0;TUT.lr={l:0,r:0};if(TUT.i<TUT.L.length){tutDraw();return;}tutFinish();}
-function tutFinish(){TUT.on=false;TUT.done=true;tutEl.style.display='none';const R=TUT.r;PRO.P.tut=PRO.P.tut||{};const first=!PRO.P.tut[R];let rw='';
+ tutOv(`<div class="tk">PLAYABLE TUTORIAL</div><h3>${TUTRN[R].toUpperCase()}</h3><p>${TUT.L.length} quick steps. Each one shows you the move on the sticks first, then you land it yourself to unlock the next.</p><div class="tl"><div><b>LEFT STICK</b>Your body: steer and spin.</div><div><b>RIGHT STICK</b>Your ${rd}: ${R==='sk'?'pop':'hop'}, flick tricks and pick grinds.</div></div>${first?'<div class="tw">Finish it for +300 bearings and +250 XP</div>':''}<div class="row"><button class="p" type="button" id="tutgo">LET\u2019S GO</button></div>`,{tutgo:()=>{$('tutov').classList.remove('open');tutDraw();}});}
+function tutOv(h,act,cls){const o=$('tutov');o.className=cls||'';o.querySelector('.tv').innerHTML=h;for(const k in act){const b=o.querySelector('#'+k);if(b)b.onclick=act[k];}o.classList.add('open');S.paused=true;try{skEnd(SK.L);skEnd(SK.R);}catch(e){}}
+function tutOvClose(){$('tutov').classList.remove('open');TUT.demo=false;document.body.classList.remove('tutdemo');TUT.t0=performance.now();S.paused=false;}
+function tutHit(){const s=TUT.L[TUT.i];if(!s||TUT.busy)return;TUT.p++;tutPill();tutEl.classList.remove('miss');
+ if(TUT.p>=s.n){TUT.busy=true;tutEl.classList.add('ok');try{AU.sfx('clank');}catch(e){}try{hap(30,'land');}catch(e){}setTimeout(()=>{if(TUT.on)tutNext();},1300);}else{try{AU.sfx('tick');}catch(e){}}}
+function tutNext(){TUT.busy=false;TUT.i++;TUT.p=0;TUT.lr={l:0,r:0};if(TUT.i<TUT.L.length){tutDraw();return;}tutFinish();}
+function tutFinish(){TUT.on=false;TUT.done=true;TUT.g=null;tutEl.style.display='none';const R=TUT.r;PRO.P.tut=PRO.P.tut||{};const first=!PRO.P.tut[R];let rw='';
  if(first){PRO.P.tut[R]=1;try{PRO.give(300,250);}catch(e){}rw='<div class="tw">+300 bearings \u00b7 +250 XP</div>';}try{PRO.save();}catch(e){}try{topUI();}catch(e){}
  const others=['sk','bmx','sc'].filter(x=>x!==R&&!(PRO.P.tut&&PRO.P.tut[x])).map(x=>TUTRN[x]);
- tutOv(`<div class="tk">TUTORIAL COMPLETE</div><h3>YOU\u2019VE GOT IT</h3><p>That\u2019s the basics on the ${TUTRN[R].toLowerCase()==='bmx'?'BMX':TUTRN[R].toLowerCase()}. Every other trick is in the Trick Book: same sticks, new flicks.${others.length?' Try the '+others.join(' and ')+' tutorial too.':''}</p>${rw}<div class="row"><button class="p" type="button" id="tutkeep">KEEP RIDING</button><button type="button" id="tutmenu">MENU</button></div>`,
+ tutOv(`<div class="tk">TUTORIAL COMPLETE</div><h3>YOU\u2019VE GOT IT</h3><p>That\u2019s the basics on the ${R==='bmx'?'BMX':TUTRN[R].toLowerCase()}. Every other trick is in the Trick Book: same sticks, new flicks.${others.length?' Try the '+others.join(' and ')+' tutorial too.':''}</p>${rw}<div class="row"><button class="p" type="button" id="tutkeep">KEEP RIDING</button><button type="button" id="tutmenu">MENU</button></div>`,
   {tutkeep:()=>{tutOvClose();MODE='free';if(RUN)RUN.mode='free';document.body.classList.remove('tutmode');},tutmenu:()=>{tutOvClose();RUN=null;goMenu();}});}
-function tutEv(k,d){if(!TUT.on||TUT.busy)return;const s=TUT.L[TUT.i];if(!s||!s.f)return;d=d||{};
- if(s.f(k,d))tutHit();else if(k==='trick'||(k==='grind'&&s.id[0]==='g')){tutEl.classList.remove('mini');tutEl.classList.add('miss');tutEl.classList.remove('shake');void tutEl.offsetWidth;tutEl.classList.add('shake');}}
+function tutEv(k,d){if(!TUT.on||TUT.busy||TUT.demo)return;const s=TUT.L[TUT.i];if(!s||!s.f)return;d=d||{};
+ if(s.f(k,d))tutHit();else if(k==='trick'||(k==='grind'&&s.id[0]==='g')){tutEl.classList.add('miss');TUT.missT=3;tutEl.classList.remove('shake');void tutEl.offsetWidth;tutEl.classList.add('shake');}}
 function tutTick(dt){const show=TUT.on&&MODE==='tut'&&RUN&&!MENU&&!S.paused&&!(typeof RPL!=='undefined'&&RPL.on);tutEl.style.display=show?'block':'none';document.body.classList.toggle('tutmode',!!(TUT.on&&MODE==='tut'&&RUN&&!MENU));if(!show)return;
- const s=TUT.L[TUT.i];if(!s)return;if(!TUT.busy){TUT.miniT+=dt;if(TUT.miniT>5.5&&!tutEl.classList.contains('miss'))tutEl.classList.add('mini');}
+ if(TUT.missT>0){TUT.missT-=dt;if(TUT.missT<=0)tutEl.classList.remove('miss');}
+ const s=TUT.L[TUT.i];if(!s)return;
  if(s.lr&&!TUT.busy){const x=SK.L&&SK.L.id!=null?SK.L.x:0;if(x<-.45)TUT.lr.l+=dt;if(x>.45)TUT.lr.r+=dt;const n=(TUT.lr.l>.35?1:0)+(TUT.lr.r>.35?1:0);if(n>TUT.p){TUT.p=n-1;tutHit();}}}
 /* hooks: events, the frame tick, flip-out detection, spawning, the mode picker and the How to Play panel */
 {const _e=ev;ev=function(k,d){const r=_e.apply(this,arguments);try{if(MODE==='tut'&&RUN&&!MENU)tutEv(k,d);}catch(e){}return r;};}
 {const _aw=award;award=function(){TUT.fo=!!(S.foN||'');try{return _aw.apply(this,arguments);}finally{TUT.fo=false;}};}
 {const _rs=runStep;runStep=function(dt){const r=_rs.apply(this,arguments);try{tutTick(dt||0);}catch(e){}return r;};}
 setInterval(()=>{try{if(tutEl.style.display==='block'&&(MENU||S.paused||MODE!=='tut'||!RUN))tutEl.style.display='none';}catch(e){}},150);
-{const _sg=startGame;startGame=function(mode){if(mode==='tut'){hwMark();try{qsMark(qsRide());}catch(e){}}const r=_sg.apply(this,arguments);try{if(MODE==='tut')tutStart();else{TUT.on=false;tutEl.style.display='none';}}catch(e){}return r;};}
-{const _er=endRun;endRun=function(){if(MODE==='tut'&&RUN&&!RUN.over){TUT.on=false;tutEl.style.display='none';RUN=null;goMenu();return;}return _er.apply(this,arguments);};}
-{const _gm=goMenu;goMenu=function(){TUT.on=false;tutEl.style.display='none';document.body.classList.remove('tutmode');$('tutov').classList.remove('open');return _gm.apply(this,arguments);};}
+{const _sg=startGame;startGame=function(mode){if(mode==='tut'){hwMark();try{qsMark(qsRide());}catch(e){}}const r=_sg.apply(this,arguments);try{if(MODE==='tut')tutStart();else{TUT.on=false;TUT.g=null;tutEl.style.display='none';}}catch(e){}return r;};}
+{const _er=endRun;endRun=function(){if(MODE==='tut'&&RUN&&!RUN.over){TUT.on=false;TUT.g=null;tutEl.style.display='none';RUN=null;goMenu();return;}return _er.apply(this,arguments);};}
+{const _gm=goMenu;goMenu=function(){TUT.on=false;TUT.g=null;TUT.demo=false;tutEl.style.display='none';document.body.classList.remove('tutmode','tutdemo');$('tutov').classList.remove('open');return _gm.apply(this,arguments);};}
 {const _mu=modeUI;modeUI=function(){const r=_mu.apply(this,arguments);try{const e=document.querySelector('#modeg em[data-m="tut"]');if(e){const R=TUTR();e.textContent=PRO.P.tut&&PRO.P.tut[R]?'COMPLETED \u2713 \u00b7 '+TUTRN[R]:'START HERE \u00b7 '+TUTRN[R]+' \u00b7 +300';}}catch(e){}return r;};}
 (()=>{const b=document.createElement('button');b.type='button';b.id='hwtut';const lab=()=>{const R=TUTR();b.innerHTML='\u25b6 Play the '+TUTRN[R]+' tutorial<small>Learn the basics hands-on, one move at a time</small>';};lab();
  const c=$('hwc');c.insertBefore(b,$('hwb'));b.onclick=()=>{hwClose();$('modep').classList.remove('open');$('optp').classList.remove('open','game');$('pause').classList.remove('open');startGame('tut');};
