@@ -6635,7 +6635,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
  const tv=(()=>{const e=document.createElement('div');e.className='vrow';e.id='oturn';e.innerHTML='<span>Turning</span><input type="range" min="50" max="150" step="5" aria-label="Turning sensitivity"><b></b>';const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(TURNK*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',((v-50))+'%');};ri.oninput=()=>{TURNK=Math.max(.5,Math.min(1.5,ri.value/100));try{localStorage.setItem('fbturn',TURNK.toFixed(2));}catch(e){}syn();};ri.onchange=ri.oninput;syn();return e;})();   /* v78: how quick and how hard the rides turn, 50-150% */
- const extra={oturn:tv,omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (94)';
+ const extra={oturn:tv,omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (95)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','oturn','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
@@ -9229,11 +9229,12 @@ const tutLand=(re)=>(k,d)=>k==='trick'&&(re.test(d.b||'')||re.test(d.n||''));
 const tutGr=(name)=>(k,d)=>k==='grind'&&d.n===name;
 /* ---- stick choreography: tracks of [time, x, y, call] keyframes, played on a loop ---- */
 const tutMx=()=>{try{return REG?-1:1;}catch(e){return 1;}};   /* same mirroring as the trick book drawings */
-function tutPath(n,t0,out){let t=null;try{t=TD.find(x=>x.n===n);}catch(e){}const pts=(t?gpath(t).pts:[[0,0],[0,-1],[0,1]]).map(p=>{const r=Math.hypot(p[0],p[1]),k=r>1?1/r:1;return[p[0]*k*tutMx(),p[1]*k];});
- let lo=0;pts.forEach((p,i)=>{if(p[1]<pts[lo][1])lo=i;});const K=[[t0,0,0,'']];let t1=t0+.42;K.push([t1,pts[lo][0],pts[lo][1],'PULL']);K.push([t1+.16,pts[lo][0],pts[lo][1],'PULL']);t1+=.16;
- let L=0;for(let i=lo+1;i<pts.length;i++)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);const T=Math.max(.16,Math.min(.55,L*.13));let acc=0;
- for(let i=lo+1;i<pts.length;i++){acc+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);K.push([t1+T*acc/Math.max(.001,L),pts[i][0],pts[i][1],'FLICK']);}
- const te=t1+T;if(out)out.end=te;K.push([te+.18,pts[pts.length-1][0],pts[pts.length-1][1],'FLICK']);K.push([te+.4,0,0,'']);return K;}
+function tutPath(n,t0,out,tt){let t=tt||null;if(!t)try{t=TD.find(x=>x.n===n);}catch(e){}let pts=(t?gpath(t).pts:[[0,0],[0,-1],[0,1]]).map(p=>{const r=Math.hypot(p[0],p[1]),k=r>1?1/r:1;return[p[0]*k*tutMx(),p[1]*k];});   /* v95: plays the drawn gesture point by point, whatever its shape (nollie pushes, rolls, two-step flicks) */
+ if(pts.length<2||Math.hypot(pts[0][0],pts[0][1])>.05)pts.unshift([0,0]);const N=pts.length,K=[[t0,0,0,'']];let tc=t0;const p1=pts[1],wc=p1[1]<-.4?'PULL':p1[1]>.4?'PUSH':'PUSH';
+ tc+=.38;K.push([tc,p1[0],p1[1],wc]);tc+=.14;K.push([tc,p1[0],p1[1],wc]);
+ let L=0;for(let i=2;i<N;i++)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);const roll=N>4&&L>1.6,cap=roll?'ROLL':'FLICK',T=roll?Math.min(.75,L*.16):Math.max(.16,Math.min(.4,L*.12));let acc=0;
+ for(let i=2;i<N;i++){const sl=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);acc+=sl;const last=i===N-1,c=!roll&&!last&&N>3?'THEN':cap;K.push([tc+T*acc/Math.max(.001,L),pts[i][0],pts[i][1],c]);}
+ const te=tc+T;if(out)out.end=te;K.push([te+.2,pts[N-1][0],pts[N-1][1],cap]);K.push([te+.42,0,0,'']);return K;}
 const tutHold=(t0,t1,x,y,c)=>[[t0,0,0,''],[t0+.2,x,y,c],[t1,x,y,c],[t1+.2,0,0,'']];
 function tutGest(s){if(s.gest)return s.gest();const r=TUT.r,hop=tutHop(r),o={};
  if(s.id==='steer')return{D:3.2,L:[[0,0,0,''],[.35,-1,0,'LEFT'],[1.15,-1,0,'LEFT'],[1.5,0,0,''],[1.85,1,0,'RIGHT'],[2.65,1,0,'RIGHT'],[3,0,0,'']],R:null};
@@ -9395,7 +9396,7 @@ function bkStep(b){const r=TUTR(),hop=tutHop(r),pop=r==='sk'?'pop':'hop',A=mir(b
  const st={id:'one',t:nm.toUpperCase(),n:1,miss};
  if(b.k==='t'){const lm=A.match(/holding L\s*([←→↑↓])/)||A.match(/^L\s*([←→↑↓])\s*\+/),dbl=/×2/.test(A);
   st.d=(typeof bkHow==='function'?bkHow(A):tPlain(A));st.f=(k,d)=>k==='trick'&&tutIs(d,b.n);
-  st.gest=()=>{const o={},R=tutPath(b.n,.4,o);let end=o.end;if(dbl){const o2={},R2=tutPath(b.n,end+.05,o2);R.splice(R.length-2,2);R2.shift();R.push(...R2);end=o2.end;}
+  st.gest=()=>{const o={},R=tutPath(b.n,.4,o,b.t);let end=o.end;if(dbl){const o2={},R2=tutPath(b.n,end+.05,o2,b.t);R.splice(R.length-2,2);R2.shift();R.push(...R2);end=o2.end;}
    const L=lm?tutHold(.15,end+.3,TAV[lm[1]][0],TAV[lm[1]][1],'HOLD'):null;return{D:end+1.1,L,R};};return st;}
  if(b.k==='g'&&/L\+R\s*([↓↑])/.test(A)){const v=TAV[A.match(/L\+R\s*([↓↑])/)[1]];st.d=`Rolling along, push BOTH sticks ${v[1]<0?'down':'up'}, then let go of the left and keep holding the right to balance.`;
   st.f=k=>k==='manual'||k==='manualT';st.gest=()=>({D:3,L:[[0,0,0,''],[.3,v[0],v[1],'BOTH'],[1.1,v[0],v[1],'BOTH'],[1.3,0,0,'LET GO']],R:[[0,0,0,''],[.3,v[0],v[1],'BOTH'],[1.1,v[0],v[1],'KEEP HOLDING'],[2.4,v[0],v[1],'KEEP HOLDING'],[2.6,0,0,'']]});return st;}
