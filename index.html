@@ -6578,7 +6578,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
  const tv=(()=>{const e=document.createElement('div');e.className='vrow';e.id='oturn';e.innerHTML='<span>Turning</span><input type="range" min="50" max="150" step="5" aria-label="Turning sensitivity"><b></b>';const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(TURNK*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',((v-50))+'%');};ri.oninput=()=>{TURNK=Math.max(.5,Math.min(1.5,ri.value/100));try{localStorage.setItem('fbturn',TURNK.toFixed(2));}catch(e){}syn();};ri.onchange=ri.oninput;syn();return e;})();   /* v78: how quick and how hard the rides turn, 50-150% */
- const extra={oturn:tv,omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (84)';
+ const extra={oturn:tv,omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (85)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','oturn','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
@@ -6677,6 +6677,116 @@ if(G_SET2)(function(){const pp=document.querySelector('#optp .pp'),body=pp&&pp.q
  let cur='play';try{const v=localStorage.getItem('fbsettab');if(v&&PG.some(p=>p[0]===v))cur=v;}catch(e){}
  const show=k=>{cur=k;nav.querySelectorAll('button').forEach(b=>{const on=b.dataset.k===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});pages.querySelectorAll('.spg').forEach(p=>p.classList.toggle('on',p.dataset.k===k));pages.scrollTop=0;try{localStorage.setItem('fbsettab',k);}catch(e){}};
  nav.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.k!==cur){show(b.dataset.k);try{AU.sfx('clack');}catch(e){}}});show(cur);})();
+/* v85 PAUSE HUB: a real pause screen. Big labelled actions on the left (Resume, Instant Replay, Restart, Main Menu),
+   this run's numbers and one-tap quick settings on the right, full Settings one tap away (with a Back button that comes
+   straight back here). Restart and Main Menu ask once so a stray tap never ends a run. */
+const G_PHUB=true;
+if(G_PHUB)(function(){const pz=$('pause');if(!pz)return;
+ const SV=p=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
+ const IC={res:'<path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="none"/>',
+  rpl:'<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v4.5H8"/><path d="M10.5 9v6l4.5-3z" fill="currentColor" stroke="none"/>',
+  rst:'<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v4.5h-4.5"/>',
+  menu:'<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>',
+  set:'<path d="M4 6.5h9M17 6.5h3M4 12h3M11 12h9M4 17.5h11M19 17.5h1"/><circle cx="15" cy="6.5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17.5" r="2"/>',
+  book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M8 8h8M8 11.5h6"/>',
+  how:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .9-1 1.6v.6M12 16.9v.1"/>',
+  st:'<path d="M4 8.5h14.5M15 5l3.5 3.5L15 12"/><path d="M20 15.5H5.5M9 12l-3.5 3.5L9 19"/>',
+  mus:'<path d="M9 18V5.5l11-2v12.5"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+  sfx:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.4a7.8 7.8 0 0 1 0 11.2"/>'};
+ const st=document.createElement('style');st.textContent=`
+#pause.ph2{align-items:stretch!important;justify-content:stretch;background:linear-gradient(90deg,rgba(8,6,5,.93) 0%,rgba(8,6,5,.82) 46%,rgba(8,6,5,.6) 100%)!important}
+#pause.ph2>.pp{display:none!important}
+#phub{position:relative;flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(14px,3vw,34px);padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));box-sizing:border-box;width:100%;max-width:1100px;margin:auto;color:#f4efe6;font-family:var(--ui)}
+#phub .pl,#phub .pr{display:flex;flex-direction:column;gap:9px;min-height:0;justify-content:center}
+#phub .tag{align-self:flex-start;font:400 13px/1 "Permanent Marker",cursive;color:#0d0d0f;background:#ff5a1f;padding:5px 10px 4px;transform:rotate(-3deg);box-shadow:3px 3px 0 #0d0d0f;margin-bottom:-2px}
+#phub h2{margin:0;font:400 clamp(34px,7.4vh,56px)/.95 Anton,Impact,sans-serif;letter-spacing:.03em;color:#fff;text-transform:uppercase;transform:skewX(-7deg);transform-origin:left;text-shadow:3px 3px 0 #ff5a1f}
+#phub .sub{font:700 11px/1.2 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:rgba(244,239,230,.6);margin:0 0 4px}
+#phub .sub b{color:#ffc23d;font-weight:800}
+#phub button{appearance:none;-webkit-appearance:none;border:0;margin:0;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#phub .act{display:flex;align-items:center;gap:13px;min-height:50px;padding:8px 16px 8px 13px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);text-align:left;transition:transform .08s,background .15s}
+#phub .act:active{transform:scale(.97)}
+#phub .act svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:#ff5a1f}
+#phub .act span{display:flex;flex-direction:column;gap:3px;min-width:0}
+#phub .act b{font:400 19px/1 Anton,Impact,sans-serif;letter-spacing:.07em;text-transform:uppercase}
+#phub .act small{font:500 11.5px/1.15 var(--ui);color:rgba(244,239,230,.58);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#phub .act.go{background:#ff5a1f;border-color:#ff5a1f;color:#0d0d0f;min-height:60px;box-shadow:4px 4px 0 #0d0d0f,0 0 0 1px rgba(0,0,0,.2) inset}
+#phub .act.go svg{color:#0d0d0f;width:26px;height:26px}#phub .act.go b{font-size:25px}#phub .act.go small{color:rgba(13,13,15,.7)}
+#phub .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
+#phub .act.out svg{color:#f4efe6}
+#phub .run{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:12px;background:rgba(0,0,0,.35);border:1px solid rgba(255,194,61,.22);overflow:hidden}
+#phub .run div{padding:9px 12px;border-left:1px solid rgba(255,255,255,.07)}#phub .run div:first-child{border-left:0}
+#phub .run small{display:block;font:700 10px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:rgba(244,239,230,.55);margin-bottom:6px}
+#phub .run b{font:400 22px/1 Anton,Impact,sans-serif;letter-spacing:.03em;color:#ffc23d}
+#phub .gcap{font:700 10.5px/1 var(--ui);letter-spacing:.18em;text-transform:uppercase;color:rgba(244,239,230,.55);margin:4px 2px 0}
+#phub .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#phub .tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:7px;min-height:72px;padding:10px 11px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);text-align:left;transition:transform .08s}
+#phub .tile:active{transform:scale(.96)}
+#phub .tile svg{width:21px;height:21px;fill:none;stroke:#ff5a1f;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#phub .tile span{display:flex;flex-direction:column;gap:3px;min-width:0;width:100%}
+#phub .tile b{font:400 14px/1 Anton,Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+#phub .tile small{font:600 11px/1.1 var(--ui);color:rgba(244,239,230,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#phub .tile.tg small{color:#ffc23d;letter-spacing:.08em;text-transform:uppercase;font-weight:800}
+#phub .tile.tg.off small{color:rgba(244,239,230,.42)}#phub .tile.tg.off svg{stroke:rgba(244,239,230,.42)}
+#phub .cf{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(6,5,4,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:2}
+#phub .cf.on{display:flex}
+#phub .cfc{width:min(360px,86vw);padding:18px;border-radius:16px;background:#17130f;border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 50px rgba(0,0,0,.6)}
+#phub .cfc h3{margin:0 0 6px;font:400 26px/1 Anton,Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;transform:skewX(-6deg);transform-origin:left}
+#phub .cfc p{margin:0 0 14px;font:500 13.5px/1.35 var(--ui);color:rgba(244,239,230,.7)}
+#phub .cfc .two .act{justify-content:center;min-height:48px}#phub .cfc .two .act b{font-size:17px}
+#optp.game.fromhub .gonly{display:none!important}
+@media (orientation:portrait),(max-width:620px){#phub{grid-template-columns:1fr;align-content:center;overflow-y:auto}#phub .pl,#phub .pr{justify-content:flex-start}}
+#phub .act b,#phub .tile b{white-space:nowrap}
+@media (max-width:760px){#phub{gap:14px}#phub .act{gap:9px;padding:8px 10px}#phub .act b{font-size:16px;letter-spacing:.04em}#phub .act.go b{font-size:22px}#phub .tile{padding:9px}#phub .tile b{font-size:12.5px;letter-spacing:.03em}#phub .tile small{font-size:10.5px}#phub .run b{font-size:19px}}
+@media (max-height:360px){#phub .act{min-height:44px}#phub .act.go{min-height:52px}#phub .tile{min-height:60px}#phub h2{font-size:32px}#phub .act small{display:none}}
+@media (prefers-reduced-motion:reduce){#phub .act,#phub .tile{transition:none}}`;document.head.appendChild(st);
+ const MN={free:'Free Ride',score:'Score Run',long:'Longest Run',grind:'Grind Practice',missions:'Missions',daily:'Daily Challenge'},RN={sk:'Skateboard',bmx:'BMX',sc:'Scooter'};
+ const h=document.createElement('div');h.id='phub';h.setAttribute('role','dialog');h.setAttribute('aria-modal','true');h.setAttribute('aria-labelledby','phh');
+ const act=(id,cls,ic,lab,sub)=>`<button type="button" class="act ${cls}" id="${id}">${SV(IC[ic])}<span><b>${lab}</b><small>${sub}</small></span></button>`;
+ const tile=(id,cls,ic,lab)=>`<button type="button" class="tile ${cls}" id="${id}">${SV(IC[ic])}<span><b>${lab}</b><small></small></span></button>`;
+ h.innerHTML=`<div class="pl"><div class="tag">Desk Sessions</div><h2 id="phh">Paused</h2><div class="sub" id="phsub"></div>
+ ${act('phres','go','res','Resume','Back to your run')}
+ ${act('phrpl','','rpl','Instant Replay','Watch your last 10 seconds, save the clip')}
+ <div class="two">${act('phmenu','out','menu','Main Menu','')}${act('phrst','out','rst','Restart','Start over')}</div></div>
+ <div class="pr"><div class="gcap">This run</div><div class="run"><div><small>Score</small><b id="phsc">0</b></div><div><small>Distance</small><b id="phdm">0 m</b></div><div><small id="phbl">Best</small><b id="phbs">0</b></div></div>
+ <div class="gcap">Quick settings</div><div class="tiles">${tile('phset','','set','Settings')}${tile('phbk','','book','Trick Book')}${tile('phhw','','how','How to Play')}${tile('phst','','st','Stance')}${tile('phmus','tg','mus','Music')}${tile('phsfx','tg','sfx','Sound FX')}</div></div>
+ <div class="cf" id="phcf"><div class="cfc" role="alertdialog" aria-labelledby="phcft"><h3 id="phcft"></h3><p id="phcfp"></p><div class="two">${act('phno','out','res','Cancel','')}<button type="button" class="act go" id="phyes"><span><b></b></span></button></div></div></div>`;
+ pz.appendChild(h);pz.classList.add('ph2');
+ const q=id=>document.getElementById(id),sm=(id,t)=>{const e=q(id).querySelector('small');if(e)e.textContent=t;};
+ q('phno').querySelector('small').remove();q('phno').querySelector('svg').remove();q('phmenu').querySelector('small').id='phmsub';
+ const fm=n=>{try{return fmt(n);}catch(e){return String(n);}};
+ function hubUI(){try{
+  q('phsub').innerHTML='';const parts=[RN[VEH]||'Skateboard',(MAPN[MAPK()]||'').toString(),MN[MODE]||'Free Ride'];parts.forEach((t,i)=>{const s=document.createElement(i===2?'b':'span');s.textContent=(i?' · ':'')+t;q('phsub').appendChild(s);});
+  const sc=Math.round((S.score||0)+(S.cp||0));q('phsc').textContent=fm(sc);q('phdm').textContent=fm(meters(S.x||0))+' m';
+  let best=0,bl='Best';try{if(MODE==='long'){best=(recOf(MAPK()).d||0);bl='Best';q('phbs').textContent=fm(best)+' m';}else{best=(PRO.P.best[MODE]||0);q('phbs').textContent=fm(best);}}catch(e){q('phbs').textContent='—';}q('phbl').textContent=bl;
+  const live=!!(RUN&&!RUN.over);q('phmsub').textContent=live?'Saves this run':'Leave the desk';
+  q('phrst').style.display='';
+  sm('phset','All options');
+  let n=0,t=0;try{n=Object.keys(got).filter(k=>rows[k]).length;t=BOOK.length;}catch(e){}sm('phbk',n+' / '+t+' landed');
+  sm('phhw','Controls');sm('phst',REG?'Regular':'Goofy');
+  const mu=!(AU.muted&&AU.muted());sm('phmus',mu?'On':'Off');q('phmus').classList.toggle('off',!mu);q('phmus').setAttribute('aria-pressed',mu);
+  const fx=!!AU.sfxOn;sm('phsfx',fx?'On':'Off');q('phsfx').classList.toggle('off',!fx);q('phsfx').setAttribute('aria-pressed',fx);
+ }catch(e){console.warn('pause hub',e);}}
+ const clk=()=>{try{AU.sfx('clack');}catch(e){}};
+ let cfDo=null;const cfOpen=(t,p,yes,fn)=>{q('phcft').textContent=t;q('phcfp').textContent=p;q('phyes').querySelector('b').textContent=yes;cfDo=fn;q('phcf').classList.add('on');};
+ const cfClose=()=>{q('phcf').classList.remove('on');cfDo=null;};
+ q('phno').onclick=()=>{clk();cfClose();};q('phyes').onclick=()=>{const f=cfDo;cfClose();if(f)f();};
+ pauseOpen=function(){if(MENU||S.paused)return;S.paused=true;skEnd(SK.L);skEnd(SK.R);$('optp').classList.remove('open','game','fromhub');cfClose();hubUI();pz.classList.add('open');try{bookCount();}catch(e){}};
+ const _pc=pauseClose;pauseClose=function(){cfClose();$('optp').classList.remove('fromhub');return _pc.apply(this,arguments);};
+ try{$('pz').onclick=()=>pauseOpen();$('presume').onclick=()=>pauseClose();}catch(e){}
+ q('phres').onclick=()=>{clk();pauseClose();};
+ q('phrpl').onclick=()=>{clk();try{rplStart('pause');}catch(e){}if(typeof RPL!=='undefined'&&RPL.on){pz.classList.remove('open');}else{try{toast('Nothing to replay yet','Ride a little first');}catch(e){}}};
+ q('phrst').onclick=()=>{clk();cfOpen('Restart run?','You start again from the top. This run\u2019s score won\u2019t count.','Restart',()=>{pauseClose();try{startGame(MODE);}catch(e){console.warn(e);}});};
+ q('phmenu').onclick=()=>{clk();const live=!!(RUN&&!RUN.over);if(!live){pauseClose();try{goMenu();}catch(e){}return;}cfOpen('End this run?','Your score, bearings and XP from this run are saved, then you go to the main menu.','Main Menu',()=>{try{$('mn').click();}catch(e){}});};
+ q('phset').onclick=()=>{clk();$('opth').textContent='SETTINGS';$('optx').textContent='BACK';try{optUI();}catch(e){}$('optp').classList.add('open','game','fromhub');};
+ q('phbk').onclick=()=>{clk();try{$('bk').click();}catch(e){}};q('phhw').onclick=()=>{clk();try{$('hw').click();}catch(e){}};
+ q('phst').onclick=()=>{clk();try{$('st').click();}catch(e){}hubUI();};
+ q('phmus').onclick=()=>{clk();try{AU.setMute(!AU.muted());optUI();}catch(e){}hubUI();};
+ q('phsfx').onclick=()=>{try{AU.setSfx(!AU.sfxOn);optUI();}catch(e){}clk();hubUI();};
+ /* Settings opened from here: Back comes back to this screen instead of resuming */
+ {const ox=$('optx'),_o=ox.onclick;ox.onclick=function(e){const op=$('optp');if(op.classList.contains('fromhub')){op.classList.remove('open','game','fromhub');hubUI();clk();return;}return _o&&_o.call(this,e);};}
+ /* keep the numbers fresh when you come back from the book, the guide or settings */
+ new MutationObserver(()=>{if(pz.classList.contains('open'))hubUI();}).observe(document.body,{attributes:true,attributeFilter:['class'],subtree:false});
+ window.__phubUI=hubUI;})();
 /* every row label in the same sentence case (some rows set their own markup in caps) */
 (function(){const fix=()=>{document.querySelectorAll('#optp .sec .mb>span:first-child').forEach(s=>{const t=s.textContent;if(t.length>2&&t===t.toUpperCase()&&/[A-Z]/.test(t)){const n=t.charAt(0)+t.slice(1).toLowerCase();if(n!==t)s.textContent=n;}});};
  new MutationObserver(fix).observe($('optp'),{subtree:true,childList:true,characterData:true});fix();})();
@@ -8938,7 +9048,7 @@ function padLoop(){/*ALL*/requestAnimationFrame(padLoop);if(!G_PAD||!navigator.g
   if(typeof RPL!=='undefined'&&RPL.on){if(padTap(1,b)||padTap(0,b))$('rx').click();else if(padTap(2,b))clipGo();else if(padTap(3,b))$('rspd').click();}
   else if(MENU){if(padTap(0,b)){if(vis('mplay'))$('mplay').click();}
    else if(padTap(1,b)){for(const id of ['lbx','optx','sxx','bkx','hwx']){if(vis(id)){$(id).click();break;}}}}
-  else if(S.paused){if(padTap(9,b)||padTap(0,b)){if(vis('optx'))$('optx').click();else if(vis('presume'))$('presume').click();}}
+  else if(S.paused){if(vis('phcf')&&$('phcf').classList.contains('on')){if(padTap(0,b))$('phyes').click();else if(padTap(1,b))$('phno').click();}else if(padTap(9,b)||padTap(0,b)){if(vis('optx'))$('optx').click();else if(vis('presume'))$('presume').click();else if(vis('phres'))$('phres').click();}else if(padTap(1,b)){if(vis('optx'))$('optx').click();else if(vis('phres'))$('phres').click();}else if(padTap(3,b)||padTap(8,b)){if(vis('phrpl'))$('phrpl').click();}}
   else{if(padTap(9,b))pauseOpen();else if(padTap(8,b))try{rplStart('game');}catch(e){}}}catch(e){}
  PAD.prev=b.map(x=>!!(x&&x.pressed));}
 requestAnimationFrame(padLoop);
