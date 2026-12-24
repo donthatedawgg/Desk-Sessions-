@@ -6578,7 +6578,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
  const tv=(()=>{const e=document.createElement('div');e.className='vrow';e.id='oturn';e.innerHTML='<span>Turning</span><input type="range" min="50" max="150" step="5" aria-label="Turning sensitivity"><b></b>';const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(TURNK*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',((v-50))+'%');};ri.oninput=()=>{TURNK=Math.max(.5,Math.min(1.5,ri.value/100));try{localStorage.setItem('fbturn',TURNK.toFixed(2));}catch(e){}syn();};ri.onchange=ri.oninput;syn();return e;})();   /* v78: how quick and how hard the rides turn, 50-150% */
- const extra={oturn:tv,omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (87)';
+ const extra={oturn:tv,omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (88)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','oturn','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
@@ -8825,7 +8825,7 @@ function clipGo(){/*ALL*/if(!G_CLIP||!RPL.on)return;if(CLIP.busy){return;}if(CLI
  const cv=R.domElement;if(!cv.captureStream||typeof MediaRecorder==='undefined'){toast('Clips not supported','on this device');return;}
  let st;try{st=(G_CLIPTX&&clipCC(cv))||cv.captureStream(30);}catch(e){try{CLIP.cc=null;st=cv.captureStream(30);}catch(e2){toast('Clips not supported','on this device');return;}}
  const dst=AU.tap?AU.tap():null;if(dst)try{dst.stream.getAudioTracks().forEach(t=>st.addTrack(t));}catch(e){}
- const mime=clipMime();let rec;try{rec=new MediaRecorder(st,Object.assign({videoBitsPerSecond:6e6},mime?{mimeType:mime}:{}));}catch(e){try{rec=new MediaRecorder(st);}catch(e2){if(dst)AU.untap(dst);toast('Clips not supported','on this device');return;}}
+ const mime=clipMime();let rec;try{rec=new MediaRecorder(st,Object.assign({videoBitsPerSecond:(typeof G_HIQ!=='undefined'&&G_HIQ)?24e6:6e6,audioBitsPerSecond:192000},mime?{mimeType:mime}:{}));}catch(e){try{rec=new MediaRecorder(st);}catch(e2){if(dst)AU.untap(dst);toast('Clips not supported','on this device');return;}}
  CLIP.busy=true;CLIP.ch=[];CLIP.rec=rec;CLIP.dst=dst;
  rec.ondataavailable=e=>{if(e.data&&e.data.size)CLIP.ch.push(e.data);};
  rec.onstop=()=>{CLIP.cc=null;if(CLIP.dst)AU.untap(CLIP.dst);CLIP.dst=null;try{st.getTracks().forEach(t=>t.stop());}catch(e){}CLIP.busy=false;RPL.clip=false;CLIP.type=(rec.mimeType||mime||'video/webm').split(';')[0];
@@ -9086,6 +9086,7 @@ body.rpl #score,body.rpl #timer,body.rpl #mis{visibility:hidden!important}
  /* framing: draw the rider in the free space between the title and the panel */
  const FR={y:0,k:null,top:0,bot:0},V=new THREE.Vector3();
  function frame(){const w=innerWidth,h=innerHeight;if(!RPL.on){return;}
+  if(document.body.classList.contains('rex')){cam.clearViewOffset();cam.updateProjectionMatrix();FR.lt=null;return;}
   let target=0;if(!document.body.classList.contains('rex')){
    if(FR.k!==w+'x'+h+(($('redp')||{}).className||'')){const p=$('redp'),hd=document.querySelector('#rpl .rl');FR.top=(hd?hd.getBoundingClientRect().bottom:60)+12;FR.bot=(p?p.getBoundingClientRect().top:h)-14;FR.k=w+'x'+h+(p?p.className:'');}
    const vc=(FR.top+FR.bot)/2;let ys=h/2;try{deck.getWorldPosition(V);V.y+=.12;const pv=V.clone().project(cam0());ys=(1-pv.y)/2*h;}catch(e){}
@@ -9099,6 +9100,44 @@ body.rpl #score,body.rpl #timer,body.rpl #mis{visibility:hidden!important}
  {const _x=rplStop;rplStop=function(){try{const v=FR.view;if(v)cam.setViewOffset(v.fullWidth,v.fullHeight,v.offsetX,v.offsetY,v.width,v.height);else cam.clearViewOffset();cam.updateProjectionMatrix();FR.view=null;FR.lt=null;}catch(e){}return _x.apply(this,arguments);};}
  addEventListener('resize',()=>{FR.k=null;});
 })();
+
+/* ===== v88 HIGH-QUALITY CLIP EXPORT =====
+   Saved clips used to be a stretched copy of the screen: the game canvas (screen size, and in landscape only a thin middle strip of it) was scaled up
+   to 1080x1920 and squeezed into 6 Mbit/s, so details smeared. Now, while a clip exports, the game renders the replay natively in the clip's own
+   9:16 frame at full 1080x1920 (supersampled on sharp screens, then scaled down for clean edges), records it at up to 60 fps, and encodes it as
+   H.264 High profile at 24 Mbit/s (Instagram's own upload target is lower, so nothing is lost on the way to a Story). The screen shows a live
+   preview of exactly what is being recorded. Everything goes back to normal the moment the export finishes or is cancelled. */
+const G_HIQ=true,HIQ={on:false,ew:1080,eh:1920,mode:null,pr:1,svPR:null};
+(function(){if(!G_HIQ)return;
+ /* the game reads the screen size through innerWidth/innerHeight everywhere (renderer, lens, composer, camera); during an export those report the clip's frame */
+ try{const own=o=>{for(let p=o;p;p=Object.getPrototypeOf(p)){const d=Object.getOwnPropertyDescriptor(p,'innerWidth');if(d)return [p,d,Object.getOwnPropertyDescriptor(p,'innerHeight')];}return null;};
+  const f=own(window);if(f&&f[1].get&&f[2]&&f[2].get&&(f[0]!==window||f[1].configurable)){const gw=f[1].get,gh=f[2].get;
+   Object.defineProperty(window,'innerWidth',{configurable:true,enumerable:true,get(){return HIQ.on&&HIQ.mode==='frame'?HIQ.ew:gw.call(window);}});
+   Object.defineProperty(window,'innerHeight',{configurable:true,enumerable:true,get(){return HIQ.on&&HIQ.mode==='frame'?HIQ.eh:gh.call(window);}});
+   HIQ.can=innerWidth>0&&innerHeight>0;}}catch(e){HIQ.can=false;}
+ /* while exporting nothing else may change the resolution (the frame-rate governor, the lens chain) */
+ {const _sp=R.setPixelRatio.bind(R);R.setPixelRatio=function(v){return _sp(HIQ.on?HIQ.pr:v);};}
+ try{const P=THREE.EffectComposer&&THREE.EffectComposer.prototype;if(P&&P.setPixelRatio){const _c=P.setPixelRatio;P.setPixelRatio=function(v){return _c.call(this,HIQ.on?HIQ.pr:v);};}}catch(e){}
+ const st=document.createElement('style');st.textContent=`
+body.rex.hiq #rexp{background:#0b0806!important;align-items:center!important}
+#rexprog .rexpv{position:static!important;inset:auto!important;transform:none!important;display:block;height:min(52vh,460px)!important;width:auto!important;aspect-ratio:9/16;margin:0 auto 14px;border-radius:14px;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+@media (orientation:landscape) and (max-height:560px){body.rex.hiq #rexprog{display:grid;grid-template-columns:auto 1fr;column-gap:18px;align-items:center}body.rex.hiq #rexprog .rexpv{grid-row:1/6;height:min(72vh,420px)!important;margin:0}body.rex.hiq #rexprog>:not(.rexpv){grid-column:2}body.rex.hiq #rexp .rexs{max-width:620px}}
+#rexprog .rexq{display:inline-block;justify-self:start;margin:0 0 8px;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;color:#ffc23d;border:1px solid rgba(255,194,61,.4);border-radius:999px;padding:5px 8px}`;document.head.appendChild(st);
+})();
+function hiqOn(){if(!G_HIQ||HIQ.on)return;HIQ.svPR=PR;const dpr=Math.min(3,devicePixelRatio||1);
+ HIQ.mode=HIQ.can?'frame':'px';HIQ.pr=HIQ.mode==='frame'?(dpr>=3?1.33:dpr>=2?1.15:1):Math.max(PR,dpr);   /* a little supersampling where the GPU has headroom */
+ HIQ.on=true;document.body.classList.add('hiq');try{R.setPixelRatio(HIQ.pr);resize();if(COMP){COMP._fpr=null;}if(typeof LCOMP!=='undefined'&&LCOMP)LCOMP._fpr=null;}catch(e){console.warn('hiq',e);}}
+function hiqOff(){if(!HIQ.on)return;HIQ.on=false;document.body.classList.remove('hiq');try{PR=HIQ.svPR||PR;R.setPixelRatio(PR);resize();if(COMP)COMP._fpr=null;if(typeof LCOMP!=='undefined'&&LCOMP)LCOMP._fpr=null;}catch(e){}HIQ.mode=null;}
+/* the clip frame: 1080x1920 at up to 60 fps, drawn 1:1 from the native render (or cover-cropped from the sharper screen render as a fallback) */
+{const _cc=clipCC;clipCC=function(cv){if(!G_HIQ||!G_RED)return _cc(cv);const c=document.createElement('canvas');if(!c.captureStream)return null;c.width=1080;c.height=1920;const g=c.getContext('2d',{alpha:false});if(!g)return null;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';CLIP.cc={c,g,cover:true};
+ try{const pv=$('rexprog');if(pv){let q=pv.querySelector('.rexq');if(!q){q=document.createElement('span');q.className='rexq';pv.insertBefore(q,pv.firstChild);}q.textContent='1080 × 1920 · HD';pv.querySelectorAll('.rexpv').forEach(x=>x.remove());c.className='rexpv';pv.insertBefore(c,q.nextSibling);}}catch(e){}
+ return c.captureStream(60);};}
+{const _m=clipMime;clipMime=function(){if(G_HIQ){for(const m of ['video/mp4;codecs=avc1.640028','video/mp4;codecs=avc1.4d0028','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=h264','video/webm']){try{if(MediaRecorder.isTypeSupported(m))return m;}catch(e){}}}return _m();};}
+/* turn it on right before the recorder starts, off when it ends however it ends */
+{const _e=redExport;redExport=function(){if(RPL.on&&!CLIP.busy&&RPL.out-RPL.in>=.5){hiqOn();}const r=_e.apply(this,arguments);if(!CLIP.busy)hiqOff();return r;};}
+{const _s=clipStop;clipStop=function(){const r=_s.apply(this,arguments);try{const rec=CLIP.rec;if(rec&&rec.state!=='inactive'){rec.addEventListener('stop',()=>hiqOff(),{once:true});}else hiqOff();}catch(e){hiqOff();}return r;};}
+{const _c=redClose;redClose=function(){const r=_c.apply(this,arguments);hiqOff();return r;};}
+{const _d=redDone;redDone=function(){hiqOff();return _d.apply(this,arguments);};}
 
 
 /* ===== achievements: 13 per ride, each ride its own list (Game Center IDs ds.ach.<ride>.<key>). Unlocked locally, shown in
