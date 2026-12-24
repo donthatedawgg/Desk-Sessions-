@@ -6635,7 +6635,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
  const tv=(()=>{const e=document.createElement('div');e.className='vrow';e.id='oturn';e.innerHTML='<span>Turning</span><input type="range" min="50" max="150" step="5" aria-label="Turning sensitivity"><b></b>';const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(TURNK*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',((v-50))+'%');};ri.oninput=()=>{TURNK=Math.max(.5,Math.min(1.5,ri.value/100));try{localStorage.setItem('fbturn',TURNK.toFixed(2));}catch(e){}syn();};ri.onchange=ri.oninput;syn();return e;})();   /* v78: how quick and how hard the rides turn, 50-150% */
- const extra={oturn:tv,omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (96)';
+ const extra={oturn:tv,omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (97)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','oturn','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
@@ -9234,15 +9234,17 @@ function tutPath(n,t0,out,tt){let t=tt||null;if(!t)try{t=TD.find(x=>x.n===n);}ca
  tc+=.38;K.push([tc,p1[0],p1[1],wc]);tc+=.14;K.push([tc,p1[0],p1[1],wc]);
  let L=0;for(let i=2;i<N;i++)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);const roll=N>4&&L>1.6,cap=roll?'ROLL':'FLICK',T=roll?Math.min(.75,L*.16):Math.max(.16,Math.min(.4,L*.12));let acc=0;
  for(let i=2;i<N;i++){const sl=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);acc+=sl;const last=i===N-1,c=!roll&&!last&&N>3?'THEN':cap;K.push([tc+T*acc/Math.max(.001,L),pts[i][0],pts[i][1],c]);}
- const te=tc+T;if(out)out.end=te;K.push([te+.2,pts[N-1][0],pts[N-1][1],cap]);K.push([te+.42,0,0,'']);return K;}
+ const te=tc+T;if(out){out.end=te;out.start=t0;out.pull=t0+.38;}K.push([te+.2,pts[N-1][0],pts[N-1][1],cap]);K.push([te+.42,0,0,'']);return K;}
 const tutHold=(t0,t1,x,y,c)=>[[t0,0,0,''],[t0+.2,x,y,c],[t1,x,y,c],[t1+.2,0,0,'']];
 function tutGest(s){if(s.gest)return s.gest();const r=TUT.r,hop=tutHop(r),o={};
  if(s.id==='steer')return{D:3.2,L:[[0,0,0,''],[.35,-1,0,'LEFT'],[1.15,-1,0,'LEFT'],[1.5,0,0,''],[1.85,1,0,'RIGHT'],[2.65,1,0,'RIGHT'],[3,0,0,'']],R:null};
- if(s.id==='180'){const R=tutPath(hop,.5,o);return{D:o.end+1.2,L:tutHold(.15,o.end+.35,1,0,'HOLD'),R};}
+ if(s.id==='180'){const R=tutPath(hop,.5,o);return{D:o.end+1.2,L:tutSync(o,1,0,'HOLD'),R};}
  if(s.id[0]==='g'){const R=tutPath(hop,.3,o),hx=s.hx,hy=s.hy,t=o.end+.45;R.splice(R.length-1,1);R.push([t,0,0,'LAND']);R.push([t+.22,hx,hy,hx||hy?'HOLD':'LET GO']);R.push([t+1.5,hx,hy,hx||hy?'HOLD':'LET GO']);R.push([t+1.7,0,0,'']);return{D:t+2.1,L:null,R,pulse:!(hx||hy)?[t,t+1.5]:null};}
  if(s.id==='out'){const R=[[0,0,0,'ON THE RAIL'],[.9,0,0,'ON THE RAIL']].concat(tutPath(s.fl,.9,o));return{D:o.end+1.1,L:null,R};}
  const R=tutPath(s.fl||hop,.3,o);return{D:o.end+1,L:null,R};}
-function tutAt(K,t){if(!K)return null;if(t<=K[0][0])return K[0];for(let i=1;i<K.length;i++)if(t<=K[i][0]){const a=K[i-1],b=K[i],u=(t-a[0])/Math.max(1e-4,b[0]-a[0]);return[t,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u,u<.5?a[3]:b[3]];}return K[K.length-1];}
+/* v97: the left stick moves on the right stick's clock: it goes over as the right stick pulls back, holds through the flick, and comes back with it */
+const tutSync=(o,x,y,c)=>[[o.start,0,0,''],[o.pull,x,y,c],[o.end+.2,x,y,c],[o.end+.42,0,0,'']];const tutLandL=(t,x,y,c)=>[[t,0,0,''],[t+.22,x,y,c],[t+1.5,x,y,c],[t+1.7,0,0,'']];
+function tutAt(K,t){if(!K)return null;if(t<=K[0][0])return K[0];for(let i=1;i<K.length;i++)if(t<=K[i][0]){const a=K[i-1],b=K[i],u0=(t-a[0])/Math.max(1e-4,b[0]-a[0]),u=u0*u0*(3-2*u0);return[t,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u,u<.5?a[3]:b[3]];}return K[K.length-1];}
 function tutSteps(r){const rd=r==='sk'?'board':r==='bmx'?'bike':'scooter',hop=tutHop(r),pop=r==='sk'?'pop':'hop';
  const steer={id:'steer',t:'STEER',d:'The LEFT stick is your body. Push it left and right to carve across the desk.',n:2,f:null,lr:1};
  const ollie={id:'hop',t:r==='sk'?'OLLIE':'BUNNY HOP',d:`The RIGHT stick is your ${rd}. Pull it down, then flick it straight up to ${pop}.`,fl:hop,n:2,f:tutLand(r==='sk'?/^(Ollie|Nollie)$/:/^(Bunny Hop|Nose Hop)$/),miss:'Pull straight down, then flick straight up.'};
@@ -9289,7 +9291,7 @@ const tutQ=s=>tutEl.querySelector(s);
 /* the ghost thumb: runs on its own clock, so it plays while the ride is stopped for the demo and keeps playing while you try */
 function tutGhost(){requestAnimationFrame(tutGhost);const on=TUT.on&&TUT.g&&RUN&&!MENU&&(TUT.demo||(!S.paused&&MODE==='tut'));
  for(const k of ['L','R']){const s=SK[k];if(!s||!s.el)continue;const gh=s.el.querySelector('.tgh'),tr=s.el.querySelector('.tgt'),cp=s.el.querySelector('.tcap');if(!gh)continue;
-  const K=on?TUT.g[k]:null,busy=!TUT.demo&&s.id!==null;if(!K||busy||TUT.busy){gh.style.opacity=0;tr.style.opacity=0;cp.style.opacity=0;continue;}
+  const K=on?TUT.g[k]:null,busy=!TUT.demo&&(SK.L.id!==null||SK.R.id!==null);if(!K||busy||TUT.busy){gh.style.opacity=0;tr.style.opacity=0;cp.style.opacity=0;continue;}
   const D=TUT.g.D,t=((performance.now()-TUT.t0)/1000)%D,a=tutAt(K,t),Rs=s.el.offsetWidth*.3,x=a[1]*Rs,y=-a[2]*Rs,mv=Math.hypot(a[1],a[2])>.05;
   const pl=TUT.g.pulse&&k==='R'&&t>TUT.g.pulse[0]&&t<TUT.g.pulse[1];gh.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${pl?1+.12*Math.sin(t*12):1})`;gh.style.opacity=TUT.demo?.95:.6;
   const b=tutAt(K,Math.max(0,t-.09));tr.style.transform=`translate(${(b[1]*Rs).toFixed(1)}px,${(-b[2]*Rs).toFixed(1)}px)`;tr.style.opacity=mv?(TUT.demo?.5:.3):0;
@@ -9397,7 +9399,7 @@ function bkStep(b){const r=TUTR(),hop=tutHop(r),pop=r==='sk'?'pop':'hop',A=mir(b
  if(b.k==='t'){const lm=A.match(/holding L\s*([←→↑↓])/)||A.match(/^L\s*([←→↑↓])\s*\+/),dbl=/×2/.test(A);
   st.d=(typeof bkHow==='function'?bkHow(A):tPlain(A));st.f=(k,d)=>k==='trick'&&tutIs(d,b.n);
   st.gest=()=>{const o={},R=tutPath(b.n,.4,o,b.t);let end=o.end;if(dbl){const o2={},R2=tutPath(b.n,end+.05,o2,b.t);R.splice(R.length-2,2);R2.shift();R.push(...R2);end=o2.end;}
-   const L=lm?tutHold(.15,end+.3,TAV[lm[1]][0],TAV[lm[1]][1],'HOLD'):null;return{D:end+1.1,L,R};};return st;}
+   const L=lm?tutSync({start:.4,pull:.78,end},TAV[lm[1]][0],TAV[lm[1]][1],'HOLD'):null;return{D:end+1.1,L,R};};return st;}
  if(b.k==='g'&&/L\+R\s*([↓↑])/.test(A)){const v=TAV[A.match(/L\+R\s*([↓↑])/)[1]];st.d=`Rolling along, push BOTH sticks ${v[1]<0?'down':'up'}, then let go of the left and keep holding the right to balance.`;
   st.f=k=>k==='manual'||k==='manualT';st.gest=()=>({D:3,L:[[0,0,0,''],[.3,v[0],v[1],'BOTH'],[1.1,v[0],v[1],'BOTH'],[1.3,0,0,'LET GO']],R:[[0,0,0,''],[.3,v[0],v[1],'BOTH'],[1.1,v[0],v[1],'KEEP HOLDING'],[2.4,v[0],v[1],'KEEP HOLDING'],[2.6,0,0,'']]});return st;}
  if(b.k==='g'){st.d=(/^Rail on/.test(A)?'':'Line up with a rail or ledge and '+pop+' onto it. ')+tPlain(A);st.f=(k,d)=>k==='grind'&&(d.n===b.n||b.n.replace(/^(FS|BS) /,'')===d.n);
@@ -9406,16 +9408,16 @@ function bkStep(b){const r=TUTR(),hop=tutHop(r),pop=r==='sk'?'pop':'hop',A=mir(b
    else if(/R hold toward the ledge/.test(A)){hv=[1,0];cap='TOWARD LEDGE';}else if(/R hold away from the ledge/.test(A)){hv=[-1,0];cap='AWAY FROM IT';}
    else if((m=A.match(/R hold ([↓↑↗↖↘↙])/))){const v=TAV[m[1]];if(/\+ toward/.test(A)){hv=[.7,.7*v[1]];cap='HOLD + TOWARD';}else if(/\+ away/.test(A)){hv=[-.7,.7*v[1]];cap='HOLD + AWAY';}else{hv=v;cap='HOLD';}}
    else hv=[0,0];
-   if(/lean L ↑/.test(A))L=tutHold(t,t+1.3,0,1,'LEAN');
-   else if(/L all the way (toward|away|sideways)/.test(A)){const x=/away/.test(A.match(/L all the way (toward|away|sideways)/)[1])?-1:1;L=tutHold(t-.25,t+1.3,x,0,'ALL THE WAY');}
+   if(/lean L ↑/.test(A))L=tutLandL(t,0,1,'LEAN');
+   else if(/L all the way (toward|away|sideways)/.test(A)){const x=/away/.test(A.match(/L all the way (toward|away|sideways)/)[1])?-1:1;L=tutLandL(t,x,0,'ALL THE WAY');}
    R.push([t,0,0,'LAND']);R.push([t+.22,hv[0],hv[1],cap]);R.push([t+1.5,hv[0],hv[1],cap]);R.push([t+1.7,0,0,'']);return{D:t+2.1,L,R,pulse:!(hv[0]||hv[1])?[t,t+1.5]:null};};return st;}
  /* spins, skids, reverts, powerslides, transfers, poles */
  st.d=tPlain(A);st.f=(k,d)=>(k==='trick'||k==='grind')&&(tutIs(d,b.n)||(/Transfer/.test(b.n)&&/Transfer/.test(d.n||'')));let m;
- if((m=A.match(/hold L ([←→]) as you pop/)))st.gest=()=>{const o={},R=tutPath(hop,.5,o),v=TAV[m[1]];return{D:o.end+1.2,L:tutHold(.15,o.end+.35,v[0],v[1],'HOLD'),R};};
+ if((m=A.match(/hold L ([←→]) as you pop/)))st.gest=()=>{const o={},R=tutPath(hop,.5,o),v=TAV[m[1]];return{D:o.end+1.2,L:tutSync(o,v[0],v[1],'HOLD'),R};};
  else if((m=A.match(/L stick in a circle ([↺↻])/)))st.gest=()=>{const cw=m[1]==='↻',K=[[0,0,0,''],[.2,0,-1,'SPIN']];for(let i=1;i<=12;i++){const a=-Math.PI/2+(cw?-1:1)*i*Math.PI*2/12;K.push([.2+i*.08,Math.cos(a),Math.sin(a),'SPIN']);}K.push([1.4,0,0,'']);return{D:2.2,L:K,R:null};};
  else if((m=A.match(/R tap ([←→])/)))st.gest=()=>{const v=TAV[m[1]];return{D:2,L:null,R:[[0,0,0,''],[.6,0,0,'AS YOU LAND'],[.7,v[0],v[1],'TAP'],[.86,0,0,''],[2,0,0,'']]};};
  else if((m=A.match(/hold R ([←→])/)))st.gest=()=>{const v=TAV[m[1]];return{D:2.4,L:null,R:tutHold(.3,1.7,v[0],v[1],'HOLD')};};
- else if(/hold L toward the next rail/.test(A))st.gest=()=>{const o={},R=tutPath(hop,.9,o);return{D:o.end+1.1,L:tutHold(.2,o.end+.3,1,0,'TOWARD RAIL'),R:[[0,0,0,'ON THE RAIL']].concat(R)};};
+ else if(/hold L toward the next rail/.test(A))st.gest=()=>{const o={},R=tutPath(hop,.9,o);return{D:o.end+1.1,L:tutSync(o,1,0,'TOWARD RAIL'),R:[[0,0,0,'ON THE RAIL']].concat(R)};};
  else st.gest=()=>{const o={},R=tutPath(hop,.3,o);return{D:o.end+1,L:null,R};};
  return st;}
 function bkTeach(n){const b=BOOK.find(x=>x.n===n);if(!b)return;TUT.next=[bkStep(b)];TUT.bk=n;
@@ -9465,45 +9467,54 @@ function bkFilter(){const q=(($('bksq')||{}).value||'').trim().toLowerCase();$('
   bkRows();}catch(e){}return r;};}
 $('bkl').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.btch');if(!b)return;e.stopPropagation();e.preventDefault();try{AU.sfx('tick');}catch(_){}bkTeach(b.dataset.n);});
 try{bkRows();}catch(e){}
-/* ===== v96 two looks: HOW TO PLAY = the coach's lesson path (grip-tape panel, cream tutorial card, numbered lessons on a line);
-   TRICK BOOK = the collection (black and gold, two-column trick cards like a sticker album, landed cards turn gold). ===== */
+/* ===== v97 one look, the game's own: the Quick Start / guide card style (warm dark panel, orange Anton titles, round orange badges)
+   for How to Play (home and every guide page alike) and for the Trick Book, each laid out for its job. ===== */
 (()=>{const st=document.createElement('style');st.textContent=`
-#hwp #hwc.home{background:var(--grip,#141416)!important;border-color:rgba(255,255,255,.14)!important}
-#hwhome .hk{color:rgba(244,239,230,.6)}#hwhome .ht{color:#f4efe6}
-#hwhome .hero{background:#f4efe6!important;border:0!important;color:#141416;box-shadow:0 10px 26px rgba(0,0,0,.4);transform:rotate(-.6deg)}
-#hwhome .hero::after{content:"";position:absolute;right:-28px;top:-28px;width:110px;height:110px;border-radius:50%;background:rgba(255,90,31,.16)}
-#hwhome .hero b{color:#141416!important}#hwhome .hero p{color:rgba(20,20,22,.75)!important}
-#hwhome .hico{background:#141416!important;border-color:#141416!important}
-#hwhome .hero .hs span{background:rgba(20,20,22,.08)!important;color:#141416!important}#hwhome .hero .hs span.rw{color:#b8360c!important}#hwhome .hero .hs span.ok{background:rgba(30,150,80,.14)!important;color:#1d7a45!important}
-#hwhome .hgo{position:relative;z-index:1;background:#141416!important;color:#f4efe6!important;box-shadow:4px 4px 0 var(--org,#ff5a1f)!important;border-radius:12px!important}
-#hwhome .hl{color:rgba(244,239,230,.55)}
-#hwhome .hrows{position:relative;padding-left:2px}#hwhome .hrows::before{content:"";position:absolute;left:19px;top:20px;bottom:20px;width:2px;background:repeating-linear-gradient(180deg,rgba(255,90,31,.55) 0 6px,transparent 6px 12px)}
-#hwhome .hrow{background:transparent!important;border:0!important;border-radius:12px!important;padding:9px 6px 9px 0!important;margin:0!important}
-#hwhome .hrow .ri{position:relative;z-index:1;width:38px!important;height:38px!important;border-radius:50%!important;background:#141416!important;border:2px solid var(--org,#ff5a1f);color:#f4efe6!important;font:400 15px/1 var(--disp,Anton,Impact,sans-serif);letter-spacing:.02em}
-#hwhome .hrow .ri svg{display:none}#hwhome .hrow .rt b{color:#f4efe6}#hwhome .hrow .rt span{color:rgba(244,239,230,.6)}#hwhome .hrow .rc{color:var(--org,#ff5a1f)}
-#hwhome .hft button.p{background:var(--org,#ff5a1f)!important;color:#fff!important;border-color:var(--org,#ff5a1f)!important}
-#bkp{background:#0a0a0b!important}
-#bkp>#bkh>span{color:var(--gold,#ffb21f)!important}
-#bkpg{background:linear-gradient(180deg,rgba(255,178,31,.16),rgba(255,178,31,.04))!important;border-color:rgba(255,178,31,.4)!important}#bkpg .pgt small{color:var(--gold,#ffb21f)!important}
-#bkp #bkf button.on{background:var(--gold,#ffb21f)!important;border-color:var(--gold,#ffb21f)!important;color:#111!important}
+#hwp #hwc{background:linear-gradient(180deg,#221710,#140d08)!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+#hwhome .hk{font:700 11px/1 -apple-system,"Helvetica Neue",Arial,sans-serif;letter-spacing:.2em;color:var(--org,#ff5a1f)}
+#hwhome .ht{font:400 40px/.95 Anton,"Bebas Neue",Impact,sans-serif;color:var(--org,#ff5a1f);margin:6px 70px 4px 0}
+#hwhome .hsub{margin:0 0 14px;font:400 15px/1.1 Anton,"Bebas Neue",Impact,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink,#f4efe6);opacity:.9}
+#hwhome .hero{background:linear-gradient(90deg,rgba(255,90,31,.18),rgba(255,90,31,.04))!important;border:1px solid rgba(255,90,31,.38)!important;border-radius:16px!important;padding:12px 14px 14px!important;margin-bottom:16px!important}
+#hwhome .hero .hr{align-items:center}#hwhome .hico{flex:0 0 66px!important;width:66px!important;height:72px!important;border:0!important;background:none!important;border-radius:0!important}#hwhome .hico i{display:none}#hwhome .hico svg{width:66px;height:72px}
+#hwhome .hero b{font:400 19px/1 Anton,"Bebas Neue",Impact,sans-serif!important;letter-spacing:.06em!important;color:var(--org,#ff5a1f)!important}#hwhome .hero p{color:var(--ink,#f4efe6)!important;font-size:13.5px!important}
+#hwhome .hero .hs{margin:10px 0 12px!important}#hwhome .hero .hs span{background:rgba(0,0,0,.3)!important;color:var(--ink,#f4efe6)!important}#hwhome .hero .hs span.rw{color:var(--org,#ff5a1f)!important}#hwhome .hero .hs span.ok{color:#5fe39a!important}
+#hwhome .hgo{background:var(--org,#ff5a1f)!important;color:#111!important;border-radius:12px!important;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)!important;font:400 21px/1 Anton,"Bebas Neue",Impact,sans-serif!important;padding:13px 10px!important}
+#hwhome .hl{font:700 11px/1 -apple-system,Arial,sans-serif;letter-spacing:.2em;color:rgba(244,239,230,.55);margin:0 2px 8px}
+#hwhome .hrow{align-items:center!important;padding:11px 12px!important;margin:7px 0!important;border-radius:14px!important;background:rgba(255,255,255,.045)!important;border:1px solid rgba(255,255,255,.07)!important}
+#hwhome .hrow .ri{width:34px!important;height:34px!important;border-radius:50%!important;background:var(--org,#ff5a1f)!important;color:#141416!important;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25);font:800 14px/1 -apple-system,"Helvetica Neue",Arial,sans-serif}
+#hwhome .hrow .ri svg{width:18px!important;height:18px!important;stroke-width:2.4}
+#hwhome .hrow .rt b{font:400 17px/1 Anton,"Bebas Neue",Impact,sans-serif!important;letter-spacing:.06em!important;color:var(--org,#ff5a1f)!important;margin:2px 0 4px}#hwhome .hrow .rt span{color:var(--ink,#f4efe6)!important;opacity:.78;font-size:13px!important}
+#hwhome .hrow .rc{color:rgba(244,239,230,.4)!important}
+#hwhome .hft button{border-radius:12px!important}#hwhome .hft button.p{background:var(--org,#ff5a1f)!important;border-color:var(--org,#ff5a1f)!important;color:#111!important;font-weight:800!important}
+#hwback{background:rgba(255,255,255,.07)!important;border:0!important}
+#hwc:not(.home) #hwn button{border-radius:12px!important}#hwc:not(.home) #hwn #hwnext{background:var(--org,#ff5a1f)!important;border-color:var(--org,#ff5a1f)!important;color:#111!important}
+#hwhome .hico .qs-lb{display:none}#hwhome .hico svg{height:60px!important}
+#hwb .tp{display:block!important;padding:11px 12px!important;margin:7px 0!important;border-radius:14px!important;background:rgba(255,255,255,.045)!important;border:1px solid rgba(255,255,255,.07)}#hwb .tp>span:first-child{display:inline-block!important;width:auto!important;flex:none!important;margin:0 0 6px;padding:3px 8px;border-radius:6px;background:var(--org,#ff5a1f);color:#141416!important;font:800 11px/1.3 -apple-system,Arial,sans-serif!important;letter-spacing:.08em!important}#hwb .tp .tpx{display:block;font:500 14px/1.42 -apple-system,"Helvetica Neue",Arial,sans-serif;color:var(--ink,#f4efe6)}
+#bkp{background:linear-gradient(180deg,#221710,#140d08)!important}
+#bkp>#bkh{background:#221710!important}#bkp>#bkh>span{font:400 30px/1 Anton,"Bebas Neue",Impact,sans-serif!important;color:var(--org,#ff5a1f)!important;letter-spacing:.02em!important}
+#bkpg{background:linear-gradient(90deg,rgba(255,90,31,.18),rgba(255,90,31,.04))!important;border:1px solid rgba(255,90,31,.35)!important}#bkpg .pgt b em{color:var(--org,#ff5a1f)!important}#bkpg .pgb i{background:var(--org,#ff5a1f)!important}
+#bks input{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.08)!important}
+#bkp #bkf button{border-color:rgba(255,255,255,.12)!important;color:var(--ink,#f4efe6)!important}#bkp #bkf button.on{background:var(--org,#ff5a1f)!important;border-color:var(--org,#ff5a1f)!important;color:#111!important}
+#bktut{background:rgba(255,255,255,.045)!important;border:1px solid rgba(255,255,255,.08)!important}#bktut b{color:var(--org,#ff5a1f)}
+#bklearn{background:rgba(255,255,255,.045)!important;border-color:rgba(255,255,255,.08)!important}#bklearn .lnh b{color:var(--org,#ff5a1f)}
 #bkp #bkl{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}
-#bkp #bkl .bs{grid-column:1/-1;margin:18px 2px 4px!important;padding-bottom:8px;border-bottom:2px solid rgba(255,178,31,.35)}#bkp #bkl .bs b{color:var(--gold,#ffb21f)!important}
-#bkp #bkl .bi{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;margin:0!important;padding:12px 10px 10px!important;border-radius:16px!important;background:#151517!important;border:1px solid rgba(255,255,255,.08)!important;position:relative;min-width:0;text-align:left}
-#bkp #bkl .bi.got{background:linear-gradient(180deg,rgba(255,178,31,.14),#151517 60%)!important;border-color:rgba(255,178,31,.55)!important}
-#bkp #bkl .bi.got::after{content:"\\2713";position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:var(--gold,#ffb21f);color:#111;font:900 12px/22px -apple-system,Arial,sans-serif;text-align:center}
+#bkp #bkl .bs{grid-column:1/-1;margin:18px 2px 4px!important}#bkp #bkl .bs b{font:400 20px/1 Anton,"Bebas Neue",Impact,sans-serif!important;color:var(--org,#ff5a1f)!important}#bkp #bkl .bs small{color:var(--ink,#f4efe6)!important;opacity:.72}
+#bkp #bkl .bi{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;margin:0!important;padding:12px 10px 10px!important;border-radius:14px!important;background:rgba(255,255,255,.045)!important;border:1px solid rgba(255,255,255,.07)!important;position:relative;min-width:0}
+#bkp #bkl .bi.got{border-color:rgba(255,90,31,.55)!important;background:linear-gradient(180deg,rgba(255,90,31,.12),rgba(255,255,255,.03))!important}
+#bkp #bkl .bi.got::after{content:"\\2713";position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:var(--org,#ff5a1f);color:#141416;font:900 12px/22px -apple-system,Arial,sans-serif;text-align:center;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
 #bkp #bkl .bi.got>span::after{content:""!important}
-#bkp #bkl .bi>em{order:0;align-self:center!important;justify-self:auto!important;height:58px;display:flex!important;align-items:center;justify-content:center;margin:0 0 2px!important}
-#bkp #bkl .bi>em .gs{height:56px!important;max-width:none!important}#bkp #bkl .bi>em .gs[viewBox^="0 0 200"]{width:auto!important;height:46px!important}
-#bkp #bkl .bi>.bic{order:0;align-self:center;width:58px!important;height:58px!important;border-radius:50%!important;background:rgba(255,178,31,.1)!important;color:var(--gold,#ffb21f)!important;margin:0 0 2px}#bkp #bkl .bi>.bic svg{width:28px!important;height:28px!important}
-#bkp #bkl .bi>span{order:1;text-align:left!important;align-self:stretch!important;font-size:14.5px!important;white-space:normal!important;line-height:1.2!important;min-height:2.4em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#bkp #bkl .bi>.bm{order:2;flex-wrap:wrap}
-#bkp #bkl .bi.tx>em{order:3;height:auto;display:-webkit-box!important;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:11.5px!important;margin:2px 0 0!important}
-#bkp #bkl .bi>.btch{order:4;margin-top:auto;width:100%;height:32px;border-radius:10px!important;background:transparent!important;border:1.5px solid var(--org,#ff5a1f)!important;color:var(--org,#ff5a1f)!important;box-shadow:none!important}
-#bkp #bkl .bi>.btch:active{background:var(--org,#ff5a1f)!important;color:#fff!important}
-#bkp #bkl .bi>.bd{order:5;margin:4px 0 0!important}
-#bkp #bkl .bi.open{grid-column:1/-1}#bkp #bkl .bi.open.tx>em{-webkit-line-clamp:unset}
-#bktut{border-color:rgba(255,255,255,.12)!important;background:#151517!important}#bktut .ti{background:var(--org,#ff5a1f)!important}`;document.head.appendChild(st);})();
-{const _hh=hwHome;hwHome=function(){const r=_hh.apply(this,arguments);try{const h=$('hwhome'),rs=[...h.querySelectorAll('.hrow')];if(rs.length){const w=document.createElement('div');w.className='hrows';rs[0].before(w);rs.forEach((x,i)=>{x.querySelector('.ri').insertAdjacentText('beforeend',String(i+1).padStart(2,'0'));w.appendChild(x);});}const hl=h.querySelector('.hl');if(hl)hl.textContent='Lessons';}catch(e){}return r;};}
+#bkp #bkl .bi>em{order:0;align-self:center!important;height:60px;display:flex!important;align-items:center;justify-content:center;margin:0 0 2px!important}#bkp #bkl .bi>em .gs{height:58px!important;max-width:none!important;width:auto!important}#bkp #bkl .bi>em .gs[viewBox^="0 0 200"]{width:auto!important;height:46px!important}
+#bkp #bkl .bi>.bic{order:0;align-self:center;width:52px!important;height:52px!important;border-radius:50%!important;background:var(--org,#ff5a1f)!important;color:#141416!important;margin:4px 0 4px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}#bkp #bkl .bi>.bic svg{width:24px!important;height:24px!important}
+#bkp #bkl .bi>span{order:1;text-align:left!important;align-self:stretch!important;font:400 16px/1.05 Anton,"Bebas Neue",Impact,sans-serif!important;letter-spacing:.04em!important;text-transform:uppercase;color:var(--ink,#f4efe6)!important;white-space:normal!important;min-height:2.1em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#bkp #bkl .bi>.bm{order:2;flex-wrap:wrap}#bkp #bkl .bi>.bm small{color:rgba(244,239,230,.6)}
+#bkp #bkl .bi.tx>em{order:3;height:auto;display:-webkit-box!important;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:11.5px!important;margin:2px 0 0!important;color:rgba(244,239,230,.7)!important}
+#bkp #bkl .bi>.btch{order:4;margin-top:auto;width:100%;height:34px;border-radius:10px!important;background:var(--org,#ff5a1f)!important;border:0!important;color:#141416!important;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)!important;font:400 15px/1 Anton,"Bebas Neue",Impact,sans-serif!important;letter-spacing:.08em}
+#bkp #bkl .bi>.bd{order:5;margin:4px 0 0!important}#bkp #bkl .bi.open{grid-column:1/-1}#bkp #bkl .bi.open.tx>em{-webkit-line-clamp:unset}`;document.head.appendChild(st);})();
+{const _hh=hwHome;hwHome=function(){const r=_hh.apply(this,arguments);try{const h=$('hwhome'),R=TUTR();
+  const ht=h.querySelector('.ht');if(ht&&!h.querySelector('.hsub')){ht.insertAdjacentHTML('afterend','<div class="hsub">'+(R==='sk'?'Learn to skate the desk':'Learn to ride the desk')+'</div>');}
+  const ic=h.querySelector('.hico');if(ic&&typeof qsSvg==='function'&&!ic.querySelector('svg')){ic.innerHTML=QSDEFS+qsSvg('flick');}
+  const hl=h.querySelector('.hl');if(hl)hl.textContent='Step by step';
+  h.querySelectorAll('.hrow').forEach((x,i)=>{const ri=x.querySelector('.ri');if(ri)ri.textContent=String(i+1);});}catch(e){}return r;};}
 {const _g=gcSubmit;gcSubmit=function(m,sc,dm,cb){/*ALL*/try{if(G_ACH){if(sc>=50000)achGive('s50');if(dm>=1000)achGive('km');}}catch(e){}return _g.apply(this,arguments);};}
 /* re-send everything once Game Center is up (covers unlocks earned offline) */
 setTimeout(()=>{/*ALL*/try{const P=achSt();const ids=Object.keys(P.ach);if(ids.length)achGC(ids);}catch(e){}},6000);
