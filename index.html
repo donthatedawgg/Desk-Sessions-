@@ -3090,6 +3090,7 @@ function rplRec(){if(!G_RPL||MENU||S.paused||RPL.on||(typeof INTRO!=='undefined'
  if(RPL.tm.length&&RPL.clk-RPL.tm[RPL.tm.length-1]<1/60-.002)return;
  const b=[];const P=o=>b.push(o.position.x,o.position.y,o.position.z),Q=o=>{const q=o.quaternion;b.push(q.x,q.y,q.z,q.w);};
  P(deck);Q(deck);Q(yawG);P(prG);Q(prG);Q(pitchG);P(flipG);Q(flipG);P(SHG);Q(SHG);FEET.forEach(f=>{P(f);Q(f);});P(cam);Q(cam);b.push(cam.fov,deck.visible?1:0,SHG.visible?1:0);P(blob);b.push(blob.scale.x,blob.scale.y,blob.material.opacity,WROT.a);try{rplBkRec(b);}catch(e){}
+ b.tl=TLR;   /* v100: the truck counter-lean is saved with each frame, so the replay keeps the wheels flat on the desk when the deck leans */
  if(RPL.cut){b.cut=1;RPL.cut=0;}RPL.buf.push(b);RPL.tm.push(RPL.clk);while(RPL.tm.length>2&&RPL.clk-RPL.tm[0]>RPL.max){RPL.buf.shift();RPL.tm.shift();}while(RPL.ev.length&&RPL.ev[0].t<RPL.tm[0]-1)RPL.ev.shift();
  rplWorld(S.x,true);}
 
@@ -3132,7 +3133,7 @@ const RPV=new THREE.Vector3(),RPT=new THREE.Vector3();
 function rplApply(){const n=RPL.buf.length;if(n<2)return;const t=RPL.tm[0]+RPL.pt,i0=Math.min(n-2,rplIdx(t)),t0=RPL.tm[i0],t1=RPL.tm[i0+1],A=RPL.buf[i0],B=RPL.buf[i0+1],u=B.cut?0:t1>t0?clamp((t-t0)/(t1-t0),0,1):0;   /* across a respawn it cuts, never slides */let k=0;
  const L=j=>A[j]+(B[j]-A[j])*u,P=o=>{o.position.set(L(k),L(k+1),L(k+2));k+=3;},
   Q=o=>{const s=A[k]*B[k]+A[k+1]*B[k+1]+A[k+2]*B[k+2]+A[k+3]*B[k+3]<0?-1:1,q=j=>A[k+j]+(s*B[k+j]-A[k+j])*u;o.quaternion.set(q(0),q(1),q(2),q(3)).normalize();k+=4;};   /* the short way round, so a flip never spins backwards between samples */
- P(deck);Q(deck);Q(yawG);P(prG);Q(prG);Q(pitchG);P(flipG);Q(flipG);P(SHG);Q(SHG);FEET.forEach(f=>{P(f);Q(f);});P(cam);Q(cam);cam.fov=L(k);k++;deck.visible=L(k++)>.5;SHG.visible=L(k++)>.5;P(blob);blob.scale.set(L(k),L(k+1),1);blob.material.opacity=L(k+2);if(A.length>k+3)wheelSet(L(k+3));k+=4;try{rplBkApply(A,B,u,k);}catch(e){}if(!G_RPLNT)try{rplTk();}catch(e){}
+ P(deck);Q(deck);Q(yawG);P(prG);Q(prG);Q(pitchG);P(flipG);Q(flipG);P(SHG);Q(SHG);FEET.forEach(f=>{P(f);Q(f);});P(cam);Q(cam);cam.fov=L(k);k++;deck.visible=L(k++)>.5;SHG.visible=L(k++)>.5;P(blob);blob.scale.set(L(k),L(k+1),1);blob.material.opacity=L(k+2);if(A.length>k+3)wheelSet(L(k+3));k+=4;try{rplBkApply(A,B,u,k);}catch(e){}if(__VK==='sk'&&A.tl!=null&&B.tl!=null){const fp=flipG.position.clone();truckLean(A.tl+(B.tl-A.tl)*u);flipG.position.copy(fp);}if(!G_RPLNT)try{rplTk();}catch(e){}
  const d=deck.position;RPT.set(d.x,d.y+.12,d.z);const z=RPL.zm;
  if(RPL.cm===0){cam.fov=clamp(cam.fov/z,12,100);}
  else if(RPL.cm===1){const r=RPL.dist,cp=Math.cos(RPL.pit);cam.position.set(RPT.x-r*cp*Math.cos(RPL.yaw),RPT.y+r*Math.sin(RPL.pit),RPT.z+r*cp*Math.sin(RPL.yaw));rplCol();cam.lookAt(RPT);cam.fov=50;}
@@ -3800,6 +3801,15 @@ function air180__SK(sg){S.b180=true;S.bsg=sg;S.byT=S.by+sg*Math.PI*SPD();   /* b
  if(!td){S.td={n:d+' 180',pts:250};return;}
  const t2=AIR[td.n+'|'+sgN]||(td.sc==='o'?TT[(sgN>0?'bt':'ft')+'|'+td.fl]:null);S.td=t2?Object.assign({},t2,{y:0}):Object.assign({},td,{n:(td.nol&&!td.fl&&!td.y?'Nollie '+d+' 180':(td.nol?'Nollie ':'')+(sgN>0?'BS':'FS')+' 180 '+td.n.replace('Nollie ','')),pts:td.pts+250});}
 function air180(){return(__VK==='sk'?air180__SK:air180__BX).apply(this,arguments);}
+/* v100 big spins (Bigspin, Frontside Bigspin, Biggerspin, Frontside Biggerspin, the Bigflips and Big Heelflips, all their nollie versions): the board's 360 was squeezed
+   into 0.4 s with a fast-middle curve, too quick to see. Now the pop gets a touch more height, the board and body turn use the whole jump, and the spin starts
+   out of the pop and slows into the catch, so you can watch the board come round */
+function bigSlow(){const td=S.td;if(__VK!=='sk'||!td||!td.air||!/\bBig/.test(td.n)||td.slow||S.mode!=='air')return;td.slow=1;
+ if(S.vy>0&&(S.popT||0)<.25)S.vy*=1.12;const al=airLeft(),D=Math.max(.32,Math.min(al-.05,al*.93));
+ if(S.bya&&D>S.bya.d){S.bya={a0:S.by,a1:S.bya.a1,t:0,d:D,h:1};}
+ if(S.ya&&S.ya.t<S.ya.d){S.ya={a0:S.yaw,a1:S.ya.a1,t:0,d:D,h:1};}
+ if(S.fa&&S.fa.t<S.fa.d&&D>S.fa.d){S.fa={a0:S.flip,a1:S.fa.a1,t:0,d:D};}}
+{const _a=air180__SK;air180__SK=function(){const r=_a.apply(this,arguments);try{bigSlow();}catch(e){}return r;};}
 /* v214 wheels that roll for real: on the ground they turn at exactly road speed for their size, the right way round whether the board is pointing forward or
    fakie; in the air they keep spinning and slowly wind down, on a grind or slide they bleed off fast; the spin is saved into the replay too */
 const WROT={a:0,w:0};
@@ -3811,7 +3821,7 @@ function wheelSet(a){wheels.forEach(w=>w.rotation.z=a);HDW.forEach(w=>w.rotation
 /* v211 carving like a real board: the deck leans over on the trucks (it rolls about the axle line), while the hangers and all four wheels stay flat on the ground.
    The trucks also turn a little into the carve (front and back opposite ways), so no wheel ever dips into the desk or lifts off it */
 const TLK=.35;
-function truckLean(r){if(Math.abs(r)<1e-4)r=0;let ay=null;
+let TLR=0;function truckLean(r){if(Math.abs(r)<1e-4)r=0;TLR=r;let ay=null;
  if(__VK!=='sk'){flipG.position.set(0,0,0);return;}flipG.traverse(o=>{let k=o.userData&&o.userData.pk;if(k==='wheelF'||k==='wheelF2')k='wheel';if(k!=='wheel'&&k!=='truck'&&k!=='truckF')return;const u=o.userData,r0=u.tlr||0,y0=u.tly||0;
   if((r0||y0)&&u.tlp){o.position.copy(u.tlp);}else u.tlp=o.position.clone();   /* the resting spot, before any lean */
   const P=u.tlp,cy=k==='wheel'?P.y:(u.tlc!=null?u.tlc:(u.tlc=P.y-.063)),tx=k==='wheel'?(u.tlx!=null?u.tlx:(u.tlx=P.x)):P.x;
@@ -6635,7 +6645,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
  const tv=(()=>{const e=document.createElement('div');e.className='vrow';e.id='oturn';e.innerHTML='<span>Turning</span><input type="range" min="50" max="150" step="5" aria-label="Turning sensitivity"><b></b>';const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(TURNK*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',((v-50))+'%');};ri.oninput=()=>{TURNK=Math.max(.5,Math.min(1.5,ri.value/100));try{localStorage.setItem('fbturn',TURNK.toFixed(2));}catch(e){}syn();};ri.onchange=ri.oninput;syn();return e;})();   /* v78: how quick and how hard the rides turn, 50-150% */
- const extra={oturn:tv,omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (99)';
+ const extra={oturn:tv,omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (100)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','oturn','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
