@@ -6578,7 +6578,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
  const tv=(()=>{const e=document.createElement('div');e.className='vrow';e.id='oturn';e.innerHTML='<span>Turning</span><input type="range" min="50" max="150" step="5" aria-label="Turning sensitivity"><b></b>';const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(TURNK*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',((v-50))+'%');};ri.oninput=()=>{TURNK=Math.max(.5,Math.min(1.5,ri.value/100));try{localStorage.setItem('fbturn',TURNK.toFixed(2));}catch(e){}syn();};ri.onchange=ri.oninput;syn();return e;})();   /* v78: how quick and how hard the rides turn, 50-150% */
- const extra={oturn:tv,omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (85)';
+ const extra={oturn:tv,omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (86)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','oturn','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
@@ -8891,7 +8891,7 @@ body.rex #rexp{display:flex}
 #rexp .rexb.pri{background:var(--org)}
 #rexp .rexb.ig{color:#fff;background:linear-gradient(90deg,#f9ce34,#ee2a7b 45%,#6228d7)}`;document.head.appendChild(st);}
 function redSync(){if(!$('redp'))return;const D=RPL.out-RPL.in;$('redlen').textContent=redFmt(D)+' clip';$('redpos').textContent=redFmt(RPL.pt-RPL.in)+' / '+redFmt(D);
- $('redplay').classList.toggle('on',!!RPL.play);$('redspd').textContent=({2:'2X',1:'1X SPEED',.5:'0.5X SLOW',.25:'0.25X SLOW'})[RPL.sp]||'1X';$('redcam').textContent='CAM · '+RPL_CAMS[RPL.cm];
+ $('redplay').classList.toggle('on',!!RPL.play);if(!$('redspd').classList.contains('two')){$('redspd').textContent=({2:'2X',1:'1X SPEED',.5:'0.5X SLOW',.25:'0.25X SLOW'})[RPL.sp]||'1X';$('redcam').textContent='CAM · '+RPL_CAMS[RPL.cm];}
  $('redfit').style.display=RPL.in>0.05||RPL.out<rplDur()-.05?'':'none';}
 function redExport(){if(!RPL.on||CLIP.busy)return;if(RPL.out-RPL.in<.5){toast('Clip too short','drag the handles apart');return;}
  RED.cancel=false;CLIP.blob=null;document.body.classList.add('rex');$('rexp').classList.remove('done');$('rext').textContent='Exporting clip';$('rexx').textContent='Cancel';$('rexfill').style.width='0';$('rexpct').textContent='0%';
@@ -8993,6 +8993,104 @@ function sloFit(){RPL.sm=RPL.sm.filter(g=>g.b>RPL.in+.1&&g.a<RPL.out-.1).map(g=>
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&CLIP.busy&&document.body.classList.contains('rex')){try{redClose();}catch(e){}setTimeout(()=>{try{toast('Export stopped','keep the app open while it exports');}catch(e){}},400);}});
 /* the export progress follows output time, so a slow section doesn't make the bar crawl */
 {const _e=redExport;redExport=function(){RPL._outT=rplOutLen();return _e.apply(this,arguments);};}
+
+/* ===== v86 REPLAY EDITOR 2: compact, collapsible, never covers the rider =====
+   - One slim panel: header (clip length, time, collapse), slow-mo lane + trim bar, one row of controls (play, speed, cam, + slow-mo, export).
+   - Collapse it to a thin bar (play, progress, time, expand) any time; it remembers how you left it.
+   - The camera is framed inside the space the panel leaves free: the rider is always drawn above the panel (and below the title), on every
+     camera, opened or collapsed. The saved clip is framed normally (full screen, centred).
+   - Slow-mo: + SLOW-MO drops a section on the trick under the playhead and opens it for editing: big drag handles, ½× / ¼× / delete / done,
+     and the section loops while you edit so you see exactly what you're slowing. Tap any blue band to edit it again. */
+const G_RED2=true;
+if(G_RED2)(function(){
+ const st=document.createElement('style');st.textContent=`
+#rpl #rhint{top:calc(env(safe-area-inset-top,0px) + 70px)!important;left:16px;right:16px;text-align:center;transition:opacity .5s}
+#rpl #rhint.gone{opacity:0!important}
+#redp{left:50%!important;right:auto!important;transform:translateX(-50%);box-sizing:border-box;width:min(560px,calc(100% - 16px));bottom:calc(env(safe-area-inset-bottom,0px) + 8px)!important;padding:8px 10px 10px!important;border-radius:18px!important;background:rgba(16,11,8,.8)!important;transition:padding .2s}
+#redp .redrow{align-items:center!important;margin:0 2px 6px!important;gap:8px!important;min-height:26px}
+#redp #redlen{font-size:15px!important}#redp #redpos{font-size:11px!important}
+#redp #redfit{flex:none;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(255,255,255,.07);color:#fff;font:800 9.5px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;padding:6px 8px}
+#redcol{flex:none;width:34px;height:28px;margin-right:-2px;border:0;border-radius:9px;background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center;padding:0}
+#redcol svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+#redp.col #redcol svg{transform:rotate(180deg)}
+#rpl #redp .rtt{height:36px!important}#rpl #redp .rtt i{height:36px!important}
+#rpl #redp .rtt b{height:40px!important;width:20px!important;margin-left:-10px!important}#rpl #redp .rtt b::after{top:12px!important;left:8px!important}
+#rpl #redp .rtt s{height:48px!important}
+#redp .redsm{height:20px!important;margin:0 0 5px!important}
+#redp .redsm em{height:20px!important}#redp .redsm em i{top:-6px!important;width:28px!important;height:32px!important}
+#redp .redsm em i.l{left:-15px!important}#redp .redsm em i.r{right:-15px!important}#redp .redsm em i::after{left:11px!important;top:5px!important;height:22px!important}
+#redp .redctl{margin:8px 0 0!important;gap:6px!important}
+#redplay{width:40px!important;height:40px!important}
+#redp .redchip{padding:11px 3px!important;font-size:10px!important;letter-spacing:.05em!important}
+body.rpl #score,body.rpl #timer,body.rpl #mis{visibility:hidden!important}
+#redp .redchip.two{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 3px!important}#redp .redchip.two small{font:800 8px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;color:rgba(255,255,255,.5)}#redp .redchip.two b{font:800 11px/1 Inter,system-ui,sans-serif;letter-spacing:.06em}
+#redp .redchip.slo{border-color:rgba(89,168,255,.55)!important;background:rgba(64,156,255,.16)!important;color:#d6ebff!important}
+#redexp.mini{flex:1.25;width:auto!important;min-width:0;gap:6px!important;border-radius:999px!important;font-size:15px!important;padding:10px 6px 9px!important;box-shadow:0 3px 0 #8a2e04!important}
+#redexp.mini svg{width:16px!important;height:16px!important}
+#redp .redsmc{display:none!important;margin:8px 0 0!important;gap:6px!important}
+#redp.smed .redsmc{display:flex!important}#redp.smed .redctl{display:none!important}
+#redp .redsmc .lab{flex:none;font:800 10px/1.1 Inter,system-ui,sans-serif;letter-spacing:.12em;color:#8cc4ff;text-transform:uppercase;padding:0 2px}
+#redp .redsmc button{padding:11px 3px!important;font-size:10.5px!important}
+#redp .redsmc .ok{background:#fff!important;color:#111!important;border-color:#fff!important}
+#redp .redsmc .rm{display:block!important}
+#redmini{display:none;align-items:center;gap:10px}
+#redmini .bar{position:relative;flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}
+#redmini .bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--org);border-radius:3px}
+#redmini b{font:700 11px/1 ui-monospace,Menlo,monospace;color:rgba(255,255,255,.8);white-space:nowrap}
+#redmini .mp{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:#fff;display:grid;place-items:center;padding:0}
+#redmini .mp::before{content:"";width:0;height:0;border-left:11px solid #111;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
+#redmini .mp.on::before{width:10px;height:13px;border:0;margin:0;background:linear-gradient(90deg,#111 0 3.5px,transparent 3.5px 6.5px,#111 6.5px)}
+#redp.col{padding:7px 8px!important}
+#redp.col #redmini{display:flex}
+#redp.col .redrow,#redp.col .redtrk,#redp.col .redctl,#redp.col .redsmc{display:none!important}
+#redp.col #redmini #redcol{margin:0}
+@media (orientation:landscape) and (max-height:500px){#redp{width:min(620px,calc(100% - 24px))}#rpl #redp .rtt,#rpl #redp .rtt i{height:30px!important}#rpl #redp .rtt b{height:34px!important}#rpl #redp .rtt s{height:40px!important}#redplay{width:36px!important;height:36px!important}#redp .redchip,#redp .redsmc button{padding:9px 3px!important}#redexp.mini{padding:8px 6px 7px!important}}`;document.head.appendChild(st);
+ const CH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>';
+ function build(){const p=$('redp');if(!p||p.dataset.v2)return;p.dataset.v2=1;
+  const row=p.querySelector('.redrow'),ctl=p.querySelector('.redctl'),smc=$('redsmc'),fit=$('redfit'),exp=$('redexp');
+  /* header: clip length · time · [full 45 s] · collapse */
+  if(fit)row.appendChild(fit);
+  const col=document.createElement('button');col.type='button';col.id='redcol';col.innerHTML=CH;col.setAttribute('aria-label','Hide editor');row.appendChild(col);
+  /* controls row: play · speed · cam · + slow-mo · export */
+  if(smc){const add=smc.querySelector('.add');if(add){add.className='redchip slo';add.id='redsloadd';ctl.appendChild(add);}}
+  if(exp){exp.classList.add('mini');exp.lastChild.textContent='EXPORT';ctl.appendChild(exp);}
+  /* slow-mo edit row: label · ½× · ¼× · delete · done */
+  if(smc){const lab=document.createElement('span');lab.className='lab';lab.textContent='Slow-mo';smc.insertBefore(lab,smc.firstChild);const rm=smc.querySelector('.rm');if(rm)rm.textContent='DELETE';
+   const ok=document.createElement('button');ok.type='button';ok.className='ok';ok.textContent='DONE';smc.appendChild(ok);ok.onclick=()=>{RPL.smSel=-1;sloPaint();sync();};
+   smc.querySelectorAll('[data-s]').forEach(b=>b.textContent=b.dataset.s==='.5'?'½× SPEED':'¼× SPEED');}
+  /* collapsed bar */
+  const m=document.createElement('div');m.id='redmini';m.innerHTML='<button type="button" class="mp" aria-label="Play or pause"></button><div class="bar"><i></i></div><b></b>';p.insertBefore(m,p.firstChild);
+  m.querySelector('.mp').onclick=()=>$('rply').click();
+  const setCol=c=>{p.classList.toggle('col',c);try{localStorage.setItem('fbredcol',c?'1':'0');}catch(e){}const b=$('redcol');(c?m:row).appendChild(b);b.setAttribute('aria-label',c?'Show editor':'Hide editor');FR.k=null;};
+  col.onclick=()=>{setCol(!p.classList.contains('col'));try{AU.sfx('tick');}catch(e){}};
+  let c0=false;try{c0=localStorage.getItem('fbredcol')==='1';}catch(e){}setCol(c0);
+  $('redsloadd').onclick=()=>{const n=RPL.sm.length;sloAdd();if(RPL.sm.length>n){const g=RPL.sm[RPL.smSel];if(g){RPL.pt=Math.max(RPL.in,g.a-SLO_R);RPL.play=true;try{rplBtns();}catch(e){}}if(p.classList.contains('col'))setCol(false);}sync();};}
+ function sync(){const p=$('redp');if(!p||!p.dataset.v2)return;p.classList.toggle('smed',RPL.smSel>=0&&!!RPL.sm[RPL.smSel]);
+  {const sp=({2:'2X',1:'1X',.5:'½X',.25:'¼X'})[RPL.sp]||'1X',cn=(RPL_CAMS[RPL.cm]||'').toString();for(const[id,cap,v]of[['redspd','SPEED',sp],['redcam','CAMERA',cn]]){const e=$(id);if(e&&(e.dataset.k!==cap+v||!e.querySelector('b'))){e.dataset.k=cap+v;e.classList.add('two');e.innerHTML='<small>'+cap+'</small><b></b>';e.lastChild.textContent=v;}}}
+  const m=$('redmini');if(m){const D=Math.max(.01,RPL.out-RPL.in);m.querySelector('i').style.width=(100*clamp((RPL.pt-RPL.in)/D,0,1)).toFixed(1)+'%';m.querySelector('b').textContent=redFmt(RPL.pt-RPL.in)+' / '+redFmt(D);m.querySelector('.mp').classList.toggle('on',!!RPL.play);}}
+ /* hints fade out after a few seconds */
+ let hT=0;const hint=()=>{const h=$('rhint');if(!h)return;h.classList.remove('gone');clearTimeout(hT);hT=setTimeout(()=>h.classList.add('gone'),3200);};
+ {const _b=rplBtns;rplBtns=function(){const k=RPL.cm,r=_b.apply(this,arguments);if(RPL._hcm!==k){RPL._hcm=k;hint();}try{sync();}catch(e){}return r;};}
+ {const _p=sloPaint;sloPaint=function(){const r=_p.apply(this,arguments);try{sync();}catch(e){}return r;};}
+ {const _u=rplUI;rplUI=function(){const r=_u.apply(this,arguments);try{sync();}catch(e){}return r;};}
+ /* while a slow-mo section is open, playback loops over it (with a little lead-in) */
+ {const _s=rplStep;rplStep=function(dt){const g=RPL.sm&&RPL.smSel>=0?RPL.sm[RPL.smSel]:null;if(g&&RPL.play&&!RPL.drag&&!RPL.clip){const a=Math.max(RPL.in,g.a-SLO_R-.15),b=Math.min(RPL.out,g.b+SLO_R);if(RPL.pt<a-.05||RPL.pt>b){RPL.pt=a;RPL.tri=null;RPL.fl=null;}}return _s.apply(this,arguments);};}
+ /* framing: draw the rider in the free space between the title and the panel */
+ const FR={y:0,k:null,top:0,bot:0},V=new THREE.Vector3();
+ function frame(){const w=innerWidth,h=innerHeight;if(!RPL.on){return;}
+  let target=0;if(!document.body.classList.contains('rex')){
+   if(FR.k!==w+'x'+h+(($('redp')||{}).className||'')){const p=$('redp'),hd=document.querySelector('#rpl .rl');FR.top=(hd?hd.getBoundingClientRect().bottom:60)+12;FR.bot=(p?p.getBoundingClientRect().top:h)-14;FR.k=w+'x'+h+(p?p.className:'');}
+   const vc=(FR.top+FR.bot)/2;let ys=h/2;try{deck.getWorldPosition(V);V.y+=.12;const pv=V.clone().project(cam0());ys=(1-pv.y)/2*h;}catch(e){}
+   target=clamp(ys-vc,-h*.4,h*.45);}
+  if(FR.lt==null||document.body.classList.contains('rex'))FR.y=target;FR.y+=(target-FR.y)*Math.min(1,(performance.now()-(FR.lt||performance.now()))/1000*7);FR.lt=performance.now();
+  cam.setViewOffset(w,h,0,FR.y,w,h);cam.updateProjectionMatrix();}
+ /* the rider's screen spot without our offset: project with a copy of the camera that has no view offset */
+ const C0=new THREE.PerspectiveCamera();function cam0(){C0.copy(cam);C0.clearViewOffset();C0.updateProjectionMatrix();C0.updateMatrixWorld();return C0;}
+ {const _a=rplApply;rplApply=function(){const r=_a.apply(this,arguments);try{frame();}catch(e){}return r;};}
+ {const _s=rplStart;rplStart=function(){const r=_s.apply(this,arguments);try{if(RPL.on){FR.view=cam.view&&cam.view.enabled?Object.assign({},cam.view):null;FR.lt=null;FR.k=null;build();sync();hint();}}catch(e){console.warn('replay editor',e);}return r;};}
+ {const _x=rplStop;rplStop=function(){try{const v=FR.view;if(v)cam.setViewOffset(v.fullWidth,v.fullHeight,v.offsetX,v.offsetY,v.width,v.height);else cam.clearViewOffset();cam.updateProjectionMatrix();FR.view=null;FR.lt=null;}catch(e){}return _x.apply(this,arguments);};}
+ addEventListener('resize',()=>{FR.k=null;});
+})();
 
 
 /* ===== achievements: 13 per ride, each ride its own list (Game Center IDs ds.ach.<ride>.<key>). Unlocked locally, shown in
