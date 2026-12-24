@@ -3805,7 +3805,7 @@ function air180(){return(__VK==='sk'?air180__SK:air180__BX).apply(this,arguments
    into 0.4 s with a fast-middle curve, too quick to see. Now the pop gets a touch more height, the board and body turn use the whole jump, and the spin starts
    out of the pop and slows into the catch, so you can watch the board come round */
 function bigSlow(){const td=S.td;if(__VK!=='sk'||!td||!td.air||!/\bBig/.test(td.n)||td.slow||S.mode!=='air')return;td.slow=1;
- if(S.vy>0&&(S.popT||0)<.25)S.vy*=1.12;const al=airLeft(),D=Math.max(.32,Math.min(al-.05,al*.93));
+ if(S.vy>0&&(S.popT||0)<.25)S.vy*=1.3;const al=airLeft(),D=Math.max(.32,al-.04);   /* v101: a bigger pop and the spin uses all of it, slower again */
  if(S.bya&&D>S.bya.d){S.bya={a0:S.by,a1:S.bya.a1,t:0,d:D,h:1};}
  if(S.ya&&S.ya.t<S.ya.d){S.ya={a0:S.yaw,a1:S.ya.a1,t:0,d:D,h:1};}
  if(S.fa&&S.fa.t<S.fa.d&&D>S.fa.d){S.fa={a0:S.flip,a1:S.fa.a1,t:0,d:D};}}
@@ -6645,7 +6645,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
  const tv=(()=>{const e=document.createElement('div');e.className='vrow';e.id='oturn';e.innerHTML='<span>Turning</span><input type="range" min="50" max="150" step="5" aria-label="Turning sensitivity"><b></b>';const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(TURNK*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',((v-50))+'%');};ri.oninput=()=>{TURNK=Math.max(.5,Math.min(1.5,ri.value/100));try{localStorage.setItem('fbturn',TURNK.toFixed(2));}catch(e){}syn();};ri.onchange=ri.oninput;syn();return e;})();   /* v78: how quick and how hard the rides turn, 50-150% */
- const extra={oturn:tv,omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (100)';
+ const extra={oturn:tv,omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (101)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','oturn','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
