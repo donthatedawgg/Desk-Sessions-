@@ -6578,7 +6578,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
  const tv=(()=>{const e=document.createElement('div');e.className='vrow';e.id='oturn';e.innerHTML='<span>Turning</span><input type="range" min="50" max="150" step="5" aria-label="Turning sensitivity"><b></b>';const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(TURNK*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',((v-50))+'%');};ri.oninput=()=>{TURNK=Math.max(.5,Math.min(1.5,ri.value/100));try{localStorage.setItem('fbturn',TURNK.toFixed(2));}catch(e){}syn();};ri.onchange=ri.oninput;syn();return e;})();   /* v78: how quick and how hard the rides turn, 50-150% */
- const extra={oturn:tv,omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (86)';
+ const extra={oturn:tv,omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (87)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','oturn','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
@@ -7262,13 +7262,21 @@ function bkClassify(key,g){const P={pedals:[],frame:[],fsat:[],bars:[],bsat:[],g
 /* v82 scooter pegs: real street scooters run pegs - a short fat steel peg each side of the front axle (outside the fork) and each
    side of the back axle (outside the deck's dropouts). About 32 mm across and 50 mm long, measured off the scooter itself so every
    deck width gets them in the right place. They are what an icepick, nosegrind, 50-50, smith or feeble grinds on. */
-function scPegs(key,M,I){const pm=bkStd({color:0xc9ccd1,metalness:1,roughness:.3}),sc=I.wbs||.48,r=.0105/sc,len=.032/sc,geo=new THREE.CylinderGeometry(r,r,len,16).rotateX(HP),v=new THREE.Vector3();
- M.updateMatrixWorld(true);const iv=new THREE.Matrix4().copy(M.matrixWorld).invert();let zf=0,zr=0;
- M.traverse(m=>{if(!m.isMesh||!m.geometry||!m.geometry.attributes.position)return;const gr=(m.name||'').split(':')[0];if(gr==='FW'||gr==='RW')return;let top=m;while(top.parent&&top.parent!==M)top=top.parent;const fr=((top.name||'').split(':')[0])==='F';
-  const A=m.geometry.attributes.position,W=new THREE.Matrix4().multiplyMatrices(iv,m.matrixWorld),st=Math.max(1,A.count/4000|0);
-  for(let i=0;i<A.count;i+=st){v.fromBufferAttribute(A,i).applyMatrix4(W);if(fr){if(Math.abs(v.x-I.fa[0])<.05&&Math.abs(v.y-I.fa[1])<.05)zf=Math.max(zf,Math.abs(v.z));}else if(Math.abs(v.x-I.ra[0])<.06&&Math.abs(v.y-I.ra[1])<.06)zr=Math.max(zr,Math.abs(v.z));}});
- if(zf<.03)zf=.06;if(zr<.03)zr=.11;
- [[I.fa,'F',zf],[I.ra,'R',zr]].forEach(([a,gr,z0])=>[-1,1].forEach(s=>{const p=new THREE.Mesh(geo,pm);p.position.set(a[0],a[1],s*(z0+.002/sc+len/2));p.name=gr+':peg';p.userData.bkp='pegs';M.add(p);}));}
+function scPegs(key,M,I){   /* v87: pegs bolt onto the axles like a real street scooter's: each peg slides over the axle bolt and sits flat against the outside
+   of the fork dropout (front) or the deck's rear dropout (back), the axle bolt head showing in its open end. The faces are found by casting rays at the
+   model's own dropouts (not by sampling vertices, which missed the flat sides and left the pegs floating), and the size matches the peg the model
+   already carries on the front left, which the new front-left peg sleeves over completely. Proportions from real street pegs: about 1/2 the wheel's diameter long. */
+ const pm=bkStd({color:0xc9ccd1,metalness:1,roughness:.34}),bm=bkStd({color:0x1a1a1c,metalness:.6,roughness:.45}),r=.0165,len=.08,
+  geo=new THREE.CylinderGeometry(r,r,len,20).rotateX(HP),ring=new THREE.CylinderGeometry(r*1.06,r*1.06,.004,20).rotateX(HP),bolt=new THREE.CylinderGeometry(.0088,.0088,.005,6).rotateX(HP),hole=new THREE.CircleGeometry(r*.72,20);
+ M.updateMatrixWorld(true);const W=M.matrixWorld,iv=new THREE.Matrix4().copy(W).invert(),rc=new THREE.Raycaster();
+ const meshes=gr=>{const L=[];M.children.forEach(top=>{if(((top.name||'').split(':')[0])!==gr)return;top.traverse(m=>{if(m.isMesh&&!/screw|chrome|logo/i.test(m.name||''))L.push(m);});});return L;};
+ const face=(gr,a,s,fb)=>{const L=meshes(gr);let best=0;for(const[ox,oy]of[[0,.022],[0,-.022],[.022,0],[-.022,0],[.016,.016],[-.016,.016]]){const o=new THREE.Vector3(a[0]+ox,a[1]+oy,s*.5).applyMatrix4(W),d=new THREE.Vector3(0,0,-s).transformDirection(W);
+   rc.set(o,d);rc.far=1e3;const h=rc.intersectObjects(L,false)[0];if(!h)continue;const z=Math.abs(h.point.clone().applyMatrix4(iv).z);if(z>.025&&z<.16)best=Math.max(best,z);}return best||fb;};
+ [[I.fa,'F',.046],[I.ra,'R',.085]].forEach(([a,gr,fb])=>[-1,1].forEach(s=>{const z0=face(gr,a,s,fb);
+  const p=new THREE.Mesh(geo,pm);p.position.set(a[0],a[1],s*(z0+len/2));p.name=gr+':peg';p.userData.bkp='pegs';M.add(p);
+  const c=new THREE.Mesh(ring,pm);c.position.set(a[0],a[1],s*(z0+.002));c.name=gr+':pegcollar';c.userData.bkp='pegs';M.add(c);   /* the collar where it meets the dropout */
+  const e=new THREE.Mesh(hole,bm);e.position.set(a[0],a[1],s*(z0+len+.0004));e.rotation.y=s>0?0:Math.PI;e.name=gr+':pegend';M.add(e);   /* the open end of the tube */
+  const bo=new THREE.Mesh(bolt,bm);bo.position.set(a[0],a[1],s*(z0+len+.0015));bo.name=gr+':pegbolt';M.add(bo);}));}   /* the axle bolt head inside it */
 function bkPegs(key,M,I){if(I.scooter){try{scPegs(key,M,I);}catch(e){console.warn('scooter pegs',e);}return;}if(!I.pegs)return;const pm=bkStd({color:0xc9ccd1,metalness:1,roughness:.3}),geo=new THREE.CylinderGeometry(.024,.024,.13,14).rotateX(HP);
  [[I.fa,'F'],[I.ra,'R']].forEach(([a,gr])=>{if(gr==='R'&&key==='bmx12')return;   /* the Kiddo's training wheels are its back pegs */[-1,1].forEach(s=>{const p=new THREE.Mesh(geo,pm);p.position.set(a[0],a[1],s*.105);p.name=gr+':peg';p.userData.bkp='pegs';M.add(p);});});}
 const BKAX={T:new THREE.Matrix4(),R:new THREE.Matrix4(),v:new THREE.Vector3()};function bkMat4Axis(A,d,th,out){const T=(out||new THREE.Matrix4()).makeTranslation(A[0],A[1],0);BKAX.R.makeRotationAxis(BKAX.v.set(d[0],d[1],0).normalize(),th);T.multiply(BKAX.R);BKAX.T.makeTranslation(-A[0],-A[1],0);return T.multiply(BKAX.T);}
