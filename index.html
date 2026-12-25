@@ -6646,7 +6646,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
  const tv=(()=>{const e=document.createElement('div');e.className='vrow';e.id='oturn';e.innerHTML='<span>Turning</span><input type="range" min="50" max="150" step="5" aria-label="Turning sensitivity"><b></b>';const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(TURNK*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',((v-50))+'%');};ri.oninput=()=>{TURNK=Math.max(.5,Math.min(1.5,ri.value/100));try{localStorage.setItem('fbturn',TURNK.toFixed(2));}catch(e){}syn();};ri.onchange=ri.oninput;syn();return e;})();   /* v78: how quick and how hard the rides turn, 50-150% */
- const extra={oturn:tv,omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (102)';
+ const extra={oturn:tv,omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (103)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','oturn','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
@@ -7662,6 +7662,16 @@ function bkAimRail(q,g){const sp=Math.max(1.5,S.speed),Ht=q.top+.02,a=G/2,lo=Mat
    no line-up onto a gap rail, no carry off the end of one. (G_GAPASSIST brings the old helpers back if ever wanted.) */
 var G_GAPASSIST=true,G_GAPCARRY=true,G_PSLIDE=false;   /* every desk gap carries you across; aim at a rail over a gap and you lock onto its START and grind it instead */
 /* lining up a rail from close: once the pop has locked you onto a rail, clipping its start on the way up doesn't throw you - you rise onto it and grind */
+/* v103 stairs are always cleared, on every ride, popped or rolled off: each frame in the air, if the arc would come down on a step, the carry
+   stretches it so you land on the flat past the last step (the stair set is longer than a flat pop carries) */
+function stairClear(){if(MENU||PARK||S.mode!=='air'||S.aim||S.bailT>0)return;const sp=Math.max(1.5,S.speed);let k=S.gapK||1;
+ for(const o of obs){if(o.kind!=='stairs'||S.x>o.x1-.05||o.x0-S.x>3.4||!zin(o,.12))continue;
+  let land=null;for(let t=.016;t<1.8;t+=.016){const x=S.x+sp*k*t,y=S.h+S.vy*t-G*t*t/2;if(y<=gsurf(x)[0]+REST+.004){land=x;break;}}
+  if(land==null||land<o.x0+.02||land>o.x1+.2)return;
+  const tx=o.x1+.45,gb=gsurf(tx)[0]+REST,T=(S.vy+Math.sqrt(Math.max(0,S.vy*S.vy+2*G*(S.h-gb))))/G,need=(tx-S.x)/(sp*Math.max(.08,T));
+  if(need<=k)return;if(need<=2.4){S.gapK=need;return;}
+  const T2=(tx-S.x)/(sp*2.4),vy=(gb-S.h+G*T2*T2/2)/T2;S.gapK=2.4;if(vy>S.vy)S.vy=Math.min(7,vy);return;}}   /* rolled off the top with no pop: a little hop off the lip instead of a rocket-flat carry */
+{const _uS=update;update=function(){try{stairClear();}catch(e){}return _uS.apply(this,arguments);};}
 {const _bl=bail;bail=skW(bail,function(m){try{if(!MENU&&S.mode==='air'&&S.aim&&S.aim.o&&S.vy>0&&typeof m==='string'&&/^Hit the /.test(m)){const o=S.aim.o;if(m==='Hit the '+nmOf(o.kind)&&S.x<o.x0+1.2&&S.x>o.x0-1)return;}}catch(e){}return _bl.apply(this,arguments);});}
 /* no skateboard slides on a bike: the slap-in / straight-away slots become real BMX grinds */
 try{RSL.up=GN['Nose'+'grind'];RSL.down=GN['5'+'-0'];RSL.nb=GN['Wil'+'ly Grind'];RSL.bl=GN['Sus'+'ki Grind'];   /* by the stick names (the shown names are set later): Over Toothpick, Icepick, UnCrank Arm Grind, Crank Arm Grind */
