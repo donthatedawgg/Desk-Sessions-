@@ -2958,7 +2958,7 @@ bookCount();
 /* stance: goofy is the native mapping; regular mirrors every left/right on both sticks, the book, the hint and how to play */
 const HINT=$('hint').innerHTML;
 function stanceUI(){$('st').textContent='STANCE: '+(REG?'REGULAR':'GOOFY');$('mstance').textContent='STANCE: '+(REG?'REGULAR':'GOOFY');if(SHREADY)buildShoes();BOOK.forEach(b=>{const e=rows[b.n].children[1];if(b.t)e.innerHTML=gsvg(b.t,54);else e.textContent=mir(b.a);});$('hint').innerHTML=mir(HINT);}
-$('st').addEventListener('click',()=>{REG=!REG;try{localStorage.setItem('fbstance',REG?'r':'g');}catch(e){}try{MS.y0=REG?0:Math.PI;}catch(e){}stanceUI();});stanceUI();
+$('st').addEventListener('click',()=>{REG=!REG;try{CAMG=null;localStorage.removeItem('fbcam');}catch(e){}try{localStorage.setItem('fbstance',REG?'r':'g');}catch(e){}try{MS.y0=REG?0:Math.PI;}catch(e){}stanceUI();});stanceUI();
 $('bk').addEventListener('click',()=>{S.paused=true;$('bkp').classList.add('open');skEnd(SK.L);skEnd(SK.R);});
 $('bkx').addEventListener('click',()=>{S.paused=MENU?false:setOpen()||$('resp').classList.contains('open');$('bkp').classList.remove('open');});
 /* how to play: four short steps, shown once on the first visit and any time from the button */
@@ -3632,7 +3632,7 @@ function ftEnd(){return(__VK==='sk'?ftEnd__SK:ftEnd__BX).apply(this,arguments);}
 function rg(x,y,rel,now){const r=Math.hypot(x,y),a=Math.atan2(y,x),ux=r>1e-4?x/r:0,uy=r>1e-4?y/r:0;
  if(rel){if(PS.used&&!PS.on){PS.used=false;RG.on=RG.done=RG.cross=false;return;}if(RG.on&&!RG.done){
    if(RG.cross&&RG.fr>.22)flickFire(RG.fy>0?'o':'n',RG.fx,RG.fy,now);                                   /* thumb lifted mid-flick: use where it was heading */
-   else if(!RG.cross&&Math.abs(RG.sw)<70&&RG.rp>=.4&&!MANU.used&&S.mode==='ground'&&!S.man&&!S.rv&&now-(S.landAt||0)<520&&RG.y0>-.5&&RG.y1<.5)revert((REG?-Math.cos(RG.la):Math.cos(RG.la))<0?1:-1);   /* tap R ← or → as you land: revert */
+   else if(!RG.cross&&Math.abs(RG.sw)<70&&RG.rp>=.4&&!MANU.used&&S.mode==='ground'&&!S.man&&!S.rv&&now-(S.landAt||0)<520&&RG.y0>-.5&&RG.y1<.5)revert(Math.cos(RG.la)<0?1:-1);   /* tap R ← or → as you land: revert */
    else if(!RG.cross&&Math.abs(RG.sw)<70&&RG.rp>=.4&&!MANU.used&&RG.g0&&(!G_SAFEPOP||((RG.y0<=-.5||RG.y1>=.5)&&(RG.c0||now-RG.t0>=140)&&!(RG.t0-(S.landAt||-1e9)<180&&now-RG.t0<250))))fire(RG.y0<-.5?'o':RG.y1>.5?'n':'o',0,'',.2);
    else if(!RG.cross&&Math.abs(RG.sw)>=70&&(RG.y0<=-.55||RG.y1>=.55)){const f=RG.y0<=-.55?'o':'n',sr=Math.sign(RG.sw)*(f==='n'?-1:1),off=wrapA(RG.la-(f==='o'?-HP:HP))*DEG;fire(f,sr*((off*Math.sign(RG.sw)<=-30||Math.abs(RG.sw)>=230)?2:1),'',.5);}}   /* started on the far side of the bottom and dragged across = 360 shuvit (skate) */   /* rolled round the edge and let go: the shuvit */       /* pulled back and let go: plain ollie / nollie */
   RG.on=RG.done=RG.cross=false;return;}
@@ -3761,13 +3761,13 @@ const XFV=2.4;function grindTransfer(o0){const L=SK.L,lx=L.id!==null?(REG?-L.x:L
  S.noRail=o0;S.aim={z:best.tz,x:Math.min(best.o.x1-.3,Math.max(best.o.x0+.3,S.x+sp*T*.92)),o:best.o};}
 /* powerslide: rolling along, hold the RIGHT stick hard left or right - the board scrubs sideways under you; let go and it swings back straight */
 const PS={t:0,on:false,sg:0,pts:0,used:false};
-function psStep__BX(dt){const Rk=SK.R;if(PS.blk&&Rk.id===null)PS.blk=false;const ok=!PS.blk&&S.mode==='ground'&&!S.man&&!S.rv&&S.bailT<=0&&!MENU&&Rk.id!==null&&!RG.cross,x=ok?(REG?-Rk.x:Rk.x):0,y=ok?Rk.y:0;
+function psStep__BX(dt){const Rk=SK.R;if(PS.blk&&Rk.id===null)PS.blk=false;const ok=!PS.blk&&S.mode==='ground'&&!S.man&&!S.rv&&S.bailT<=0&&!MENU&&Rk.id!==null&&!RG.cross,x=ok?Rk.x:0,y=ok?Rk.y:0;
  if(G_PSLIDE&&ok&&Math.abs(x)>=.78&&Math.abs(y)<.38){PS.t+=dt;if(!PS.on&&PS.t>=.3){PS.on=true;PS.used=true;PS.sg=x<0?1:-1;PS.pts=0;}}else{PS.t=0;if(PS.on)psEnd();}
  if(PS.on){S.by+=(PS.sg*HP*SGN()-S.by)*Math.min(1,14*dt);PS.pts+=80*S.mult*dt;S.idle=0;if(Math.random()<.5)dust(S.x,S.h-REST,1);}
  else if(PS.back){S.by+=(0-S.by)*Math.min(1,12*dt);if(Math.abs(S.by)<.01){S.by=0;PS.back=false;}}
  else if(S.mode==='ground'&&!S.rv&&!S.bya&&!S.man&&S.bailT<=0&&Math.abs(S.by)>.01){S.by+=(0-S.by)*Math.min(1,12*dt);if(Math.abs(S.by)<.01)S.by=0;S.byT=S.by;}   /* rolling on the ground with nothing turning the board: it always settles straight */
  if(S.mode==='ground'&&!S.ya&&!S.rv&&S.bailT<=0){const n=Math.round(S.ry/Math.PI)*Math.PI,d=S.ry-n;if(Math.abs(d)>.002)S.ry=n+d*(1-Math.min(1,12*dt));}if(G_SLAPGND&&S.mode==='ground'&&!S.ya&&!S.rv&&!PS.on&&!MENU&&S.bailT<=0){const n=Math.round(S.yaw/Math.PI)*Math.PI,d=S.yaw-n;if(Math.abs(d)>.002){S.yaw=n+d*(1-Math.min(1,12*dt));S.yawT=S.yaw;}}}
-function psStep__SK(dt){const Rk=SK.R;if(PS.blk&&Rk.id===null)PS.blk=false;const ok=!PS.blk&&S.mode==='ground'&&!S.man&&!S.rv&&S.bailT<=0&&!MENU&&Rk.id!==null&&!RG.cross,x=ok?(REG?-Rk.x:Rk.x):0,y=ok?Rk.y:0;
+function psStep__SK(dt){const Rk=SK.R;if(PS.blk&&Rk.id===null)PS.blk=false;const ok=!PS.blk&&S.mode==='ground'&&!S.man&&!S.rv&&S.bailT<=0&&!MENU&&Rk.id!==null&&!RG.cross,x=ok?Rk.x:0,y=ok?Rk.y:0;
  if(ok&&Math.abs(x)>=.78&&Math.abs(y)<.38){PS.t+=dt;if(!PS.on&&PS.t>=.3){PS.on=true;PS.used=true;PS.sg=x<0?1:-1;PS.pts=0;}}else{PS.t=0;if(PS.on)psEnd();}
  if(PS.on){S.by+=(PS.sg*HP*SGN()-S.by)*Math.min(1,14*dt);PS.pts+=80*S.mult*dt;S.idle=0;if(Math.random()<.5)dust(S.x,S.h-REST,1);}
  else if(PS.back){S.by+=(0-S.by)*Math.min(1,12*dt);if(Math.abs(S.by)<.01){S.by=0;PS.back=false;}}
@@ -6648,7 +6648,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
  const tv=(()=>{const e=document.createElement('div');e.className='vrow';e.id='oturn';e.innerHTML='<span>Turning</span><input type="range" min="50" max="150" step="5" aria-label="Turning sensitivity"><b></b>';const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(TURNK*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',((v-50))+'%');};ri.oninput=()=>{TURNK=Math.max(.5,Math.min(1.5,ri.value/100));try{localStorage.setItem('fbturn',TURNK.toFixed(2));}catch(e){}syn();};ri.onchange=ri.oninput;syn();return e;})();   /* v78: how quick and how hard the rides turn, 50-150% */
- const extra={oturn:tv,omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (104)';
+ const extra={oturn:tv,omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (105)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','oturn','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
