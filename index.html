@@ -1242,6 +1242,8 @@ function dustStep(dt){const d=Math.pow(.08,dt);for(let i=0;i<ND;i++){if(dl[i]>0)
 /* contact shadow: a soft blob on whatever surface is under the board, so it never reads as floating */
 const blob=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:tex(128,128,(g,w,h)=>{const r=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);r.addColorStop(0,'rgba(0,0,0,.8)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,w,h);}),transparent:true,depthWrite:false}));
 blob.rotation.x=-HP;blob.renderOrder=1;scene.add(blob);
+/* v104: the contact shadow lies on the surface: it tilts with ramps and banks (it was flat, so half sank into the slope and half floated) */
+const BLQ=new THREE.Quaternion(),BLQ2=new THREE.Quaternion(),BLZ=new THREE.Vector3(0,0,1),BLX=new THREE.Vector3(1,0,0);function blobOrient(yaw,a){BLQ.setFromAxisAngle(BLZ,a||0);BLQ2.setFromAxisAngle(BLX,-HP);BLQ.multiply(BLQ2);BLQ2.setFromAxisAngle(BLZ,yaw);BLQ.multiply(BLQ2);blob.quaternion.copy(BLQ);}
 
 /* the endless desk: desks end to end, sometimes with a gap, a drop down or a kicker up to the next one.
    Obstacles are things on a desk: pen, pencil, pencil box and stapler to grind; magazine ramps, book platforms, book stairs and a tall book ledge;
@@ -3090,7 +3092,7 @@ function rplRec(){if(!G_RPL||MENU||S.paused||RPL.on||(typeof INTRO!=='undefined'
  if(RPL.tm.length&&RPL.clk-RPL.tm[RPL.tm.length-1]<1/60-.002)return;
  const b=[];const P=o=>b.push(o.position.x,o.position.y,o.position.z),Q=o=>{const q=o.quaternion;b.push(q.x,q.y,q.z,q.w);};
  P(deck);Q(deck);Q(yawG);P(prG);Q(prG);Q(pitchG);P(flipG);Q(flipG);P(SHG);Q(SHG);FEET.forEach(f=>{P(f);Q(f);});P(cam);Q(cam);b.push(cam.fov,deck.visible?1:0,SHG.visible?1:0);P(blob);b.push(blob.scale.x,blob.scale.y,blob.material.opacity,WROT.a);try{rplBkRec(b);}catch(e){}
- b.tl=TLR;   /* v100: the truck counter-lean is saved with each frame, so the replay keeps the wheels flat on the desk when the deck leans */
+ b.tl=TLR;b.bq=blob.quaternion.toArray();   /* v100: the truck counter-lean is saved with each frame, so the replay keeps the wheels flat on the desk when the deck leans */
  if(RPL.cut){b.cut=1;RPL.cut=0;}RPL.buf.push(b);RPL.tm.push(RPL.clk);while(RPL.tm.length>2&&RPL.clk-RPL.tm[0]>RPL.max){RPL.buf.shift();RPL.tm.shift();}while(RPL.ev.length&&RPL.ev[0].t<RPL.tm[0]-1)RPL.ev.shift();
  rplWorld(S.x,true);}
 
@@ -3133,7 +3135,7 @@ const RPV=new THREE.Vector3(),RPT=new THREE.Vector3();
 function rplApply(){const n=RPL.buf.length;if(n<2)return;const t=RPL.tm[0]+RPL.pt,i0=Math.min(n-2,rplIdx(t)),t0=RPL.tm[i0],t1=RPL.tm[i0+1],A=RPL.buf[i0],B=RPL.buf[i0+1],u=B.cut?0:t1>t0?clamp((t-t0)/(t1-t0),0,1):0;   /* across a respawn it cuts, never slides */let k=0;
  const L=j=>A[j]+(B[j]-A[j])*u,P=o=>{o.position.set(L(k),L(k+1),L(k+2));k+=3;},
   Q=o=>{const s=A[k]*B[k]+A[k+1]*B[k+1]+A[k+2]*B[k+2]+A[k+3]*B[k+3]<0?-1:1,q=j=>A[k+j]+(s*B[k+j]-A[k+j])*u;o.quaternion.set(q(0),q(1),q(2),q(3)).normalize();k+=4;};   /* the short way round, so a flip never spins backwards between samples */
- P(deck);Q(deck);Q(yawG);P(prG);Q(prG);Q(pitchG);P(flipG);Q(flipG);P(SHG);Q(SHG);FEET.forEach(f=>{P(f);Q(f);});P(cam);Q(cam);cam.fov=L(k);k++;deck.visible=L(k++)>.5;SHG.visible=L(k++)>.5;P(blob);blob.scale.set(L(k),L(k+1),1);blob.material.opacity=L(k+2);if(A.length>k+3)wheelSet(L(k+3));k+=4;try{rplBkApply(A,B,u,k);}catch(e){}if(__VK==='sk'&&A.tl!=null&&B.tl!=null){const fp=flipG.position.clone();truckLean(A.tl+(B.tl-A.tl)*u);flipG.position.copy(fp);}if(!G_RPLNT)try{rplTk();}catch(e){}
+ P(deck);Q(deck);Q(yawG);P(prG);Q(prG);Q(pitchG);P(flipG);Q(flipG);P(SHG);Q(SHG);FEET.forEach(f=>{P(f);Q(f);});P(cam);Q(cam);cam.fov=L(k);k++;deck.visible=L(k++)>.5;SHG.visible=L(k++)>.5;P(blob);blob.scale.set(L(k),L(k+1),1);blob.material.opacity=L(k+2);if(A.length>k+3)wheelSet(L(k+3));k+=4;try{rplBkApply(A,B,u,k);}catch(e){}if(A.bq&&B.bq){BLQ.fromArray(A.bq);BLQ2.fromArray(B.bq);blob.quaternion.copy(BLQ).slerp(BLQ2,u);}   /* v104: the shadow turns with the board in replays */if(__VK==='sk'&&A.tl!=null&&B.tl!=null){const fp=flipG.position.clone();truckLean(A.tl+(B.tl-A.tl)*u);flipG.position.copy(fp);}if(!G_RPLNT)try{rplTk();}catch(e){}
  const d=deck.position;RPT.set(d.x,d.y+.12,d.z);const z=RPL.zm;
  if(RPL.cm===0){cam.fov=clamp(cam.fov/z,12,100);}
  else if(RPL.cm===1){const r=RPL.dist,cp=Math.cos(RPL.pit);cam.position.set(RPT.x-r*cp*Math.cos(RPL.yaw),RPT.y+r*Math.sin(RPL.pit),RPT.z+r*cp*Math.sin(RPL.yaw));rplCol();cam.lookAt(RPT);cam.fov=50;}
@@ -3510,8 +3512,8 @@ function render__BX(dt){
  if(G_DARK&&!MENU&&(S.dk||S.dkv)){S.dkv+=(S.dk-S.dkv)*Math.min(1,16*dt);if(S.mode!=='grind'&&Math.abs(S.dk-S.dkv)<.04){S.dk=S.dkv=0;S.dkg=null;}flipG.rotation.x+=S.dkv;
   if(S.mode==='grind'&&S.on&&S.dkg){const pr=S.dkg==='p',fk=pr?Math.abs(Math.sin(S.dkv)):(1-Math.cos(S.dkv))/2;deck.position.y+=(S.on.top+(pr?.138:.004)-S.h)*fk;}}   /* darkslide: grip side down on the obstacle; primo: on the board's edge */
  if(S.mode==='grind'&&S.on&&!MENU&&G_CLEAR&&!S.dkg)gClear(S.on);
- let sg=0;for(const o of obs)if(o.grind&&o!==S.noRail&&S.x>o.x0-.1&&S.x<o.x1+.1&&zin(o,.1)&&S.h>o.top-.05)sg=o.top;
- const gs=gsurf(S.x)[0],sf=Math.max(sg,gs),hh=Math.max(0,sg>gs?S.h-sg-.075:S.h-REST-gs);blob.position.set(S.x,sf+.003,S.zo+(MENU?0:S.lz));blob.rotation.z=S.yaw+S.sy;blob.scale.set(.95+hh*.3,.5+hh*.2,1);blob.material.opacity=.7*(1-clamp(hh/1.6,0,1));
+ let sg=0;for(const o of obs)if(o.grind&&o!==S.noRail&&S.x>o.x0&&S.x<o.x1&&zin(o,0)&&S.h>o.top-.05)sg=o.top;
+ const GS=gsurf(S.x),gs=GS[0],sf=Math.max(sg,gs),hh=Math.max(0,sg>gs?S.h-sg-.075:S.h-REST-gs);blob.position.set(S.x,sf+.003,S.zo+(MENU?0:S.lz));blobOrient(S.yaw+S.sy,sg>gs?0:GS[2]);blob.scale.set(.95+hh*.3,.5+hh*.2,1);blob.material.opacity=.7*(1-clamp(hh/1.6,0,1));
 if(pvStep(dt))return;HERO.visible=MENU&&!PARK;if(MENU){if(INTRO)introCam(dt);else{menuCam();tagPos();}}else{
  /* chase camera: low behind the board and a little to the side, following the desk height smoothly */
  const por=cam.aspect<1,t=1-Math.pow(.002,dt),gb=S.mode==='bail'?Math.max(gs,S.gyp-.7,S.h-REST-1.2):Math.max(gs,S.h-REST-1.2);camB+=(gb-camB)*(1-Math.pow(.03,dt));const lift=Math.max(0,S.h-REST-camB);
@@ -3548,8 +3550,8 @@ function render__SK(dt){
  if(G_DARK&&!MENU&&(S.dk||S.dkv)){S.dkv+=(S.dk-S.dkv)*Math.min(1,16*dt);if(S.mode!=='grind'&&Math.abs(S.dk-S.dkv)<.04){S.dk=S.dkv=0;S.dkg=null;}flipG.rotation.x+=S.dkv;
   if(S.mode==='grind'&&S.on&&S.dkg){const pr=S.dkg==='p',fk=pr?Math.abs(Math.sin(S.dkv)):(1-Math.cos(S.dkv))/2;deck.position.y+=(S.on.top+(pr?.138:.004)-S.h)*fk;}}   /* darkslide: grip side down on the obstacle; primo: on the board's edge */
  if(S.mode==='grind'&&S.on&&!MENU&&G_CLEAR&&!S.dkg)gClear(S.on);
- let sg=0;for(const o of obs)if(o.grind&&o!==S.noRail&&S.x>o.x0-.1&&S.x<o.x1+.1&&zin(o,.1)&&S.h>o.top-.05)sg=o.top;
- const gs=gsurf(S.x)[0],sf=Math.max(sg,gs),hh=Math.max(0,sg>gs?S.h-sg-.075:S.h-REST-gs);blob.position.set(S.x,sf+.003,S.zo+(MENU?0:S.lz));blob.rotation.z=S.yaw+S.sy;blob.scale.set(.95+hh*.3,.5+hh*.2,1);blob.material.opacity=.7*(1-clamp(hh/1.6,0,1));
+ let sg=0;for(const o of obs)if(o.grind&&o!==S.noRail&&S.x>o.x0&&S.x<o.x1&&zin(o,0)&&S.h>o.top-.05)sg=o.top;
+ const GS=gsurf(S.x),gs=GS[0],sf=Math.max(sg,gs),hh=Math.max(0,sg>gs?S.h-sg-.075:S.h-REST-gs);blob.position.set(S.x,sf+.003,S.zo+(MENU?0:S.lz));blobOrient(S.yaw+S.sy,sg>gs?0:GS[2]);blob.scale.set(.95+hh*.3,.5+hh*.2,1);blob.material.opacity=.7*(1-clamp(hh/1.6,0,1));
 if(pvStep(dt))return;HERO.visible=MENU&&!PARK;if(MENU){if(INTRO)introCam(dt);else{menuCam();tagPos();}}else{
  /* chase camera: low behind the board and a little to the side, following the desk height smoothly */
  const por=cam.aspect<1,t=1-Math.pow(.002,dt),gb=S.mode==='bail'?Math.max(gs,S.gyp-.7,S.h-REST-1.2):Math.max(gs,S.h-REST-1.2);camB+=(gb-camB)*(1-Math.pow(.03,dt));const lift=Math.max(0,S.h-REST-camB);
@@ -6646,7 +6648,7 @@ $('drwb').onclick=()=>{const st=drw();if(!st.can)return;const a=DREW[st.day-1];P
   const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(get()*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',v+'%');};ri.oninput=()=>{set(ri.value/100);syn();};ri.onchange=ri.oninput;syn();return e;};
  const mv=mkVol('omvol','Menu music',AU.mvol,AU.setMVol),rv=mkVol('orvol','Game music',AU.rvol,AU.setRVol);
  const tv=(()=>{const e=document.createElement('div');e.className='vrow';e.id='oturn';e.innerHTML='<span>Turning</span><input type="range" min="50" max="150" step="5" aria-label="Turning sensitivity"><b></b>';const ri=e.querySelector('input'),rb=e.querySelector('b'),syn=()=>{const v=Math.round(TURNK*100);ri.value=v;rb.textContent=v+'%';ri.style.setProperty('--p',((v-50))+'%');};ri.oninput=()=>{TURNK=Math.max(.5,Math.min(1.5,ri.value/100));try{localStorage.setItem('fbturn',TURNK.toFixed(2));}catch(e){}syn();};ri.onchange=ri.oninput;syn();return e;})();   /* v78: how quick and how hard the rides turn, 50-150% */
- const extra={oturn:tv,omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (103)';
+ const extra={oturn:tv,omvol:mv,orvol:rv,orest:mk('orest','Restore purchases'),ocred:mk('ocred','Credits & licenses'),opriv:mk('opriv','Privacy')};const ver=document.createElement('div');ver.id='over';ver.textContent='Desk Sessions · Version 1.0 (104)';
  const SEC=[['Player',['mstance']],['Camera',['ocam','oang','ocht','ozoom']],['Gameplay',['ospd','oturn','opop','oslo','osty','oshoe','oshsz','onight','owx','ohap']],['Graphics',['ogfx']],['Music & sound',['omus','omute','omvol','orvol','onow','onext','osfx','oaddp','oaddr','oclr']],['Purchases',['orest']],['About',['ocred','opriv','over']]];
  const head=document.createElement('div');head.className='sh';head.appendChild($('opth'));head.appendChild($('optx'));const body=document.createElement('div');body.className='sb';
  SEC.forEach(([t,ids])=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h4');h.textContent=t;s.appendChild(h);ids.forEach(id=>{const e=$(id)||extra[id]||(id==='over'?ver:null);if(e)s.appendChild(e);});body.appendChild(s);});
